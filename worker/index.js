@@ -196,6 +196,15 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/gmail/config-check" && request.method === "GET") {
+      return json({
+        googleClientIdPresent: Boolean(env.GOOGLE_CLIENT_ID),
+        googleClientSecretPresent: Boolean(env.GOOGLE_CLIENT_SECRET),
+        oauthStateSecretPresent: Boolean(env.OAUTH_STATE_SECRET),
+        tokenEncryptionKeyPresent: Boolean(env.TOKEN_ENCRYPTION_KEY)
+      }, 200, origin);
+    }
+
     if (url.pathname === "/api/health" && request.method === "GET") {
       try {
         const row = await env.DB.prepare("SELECT 1 AS ok").first();
