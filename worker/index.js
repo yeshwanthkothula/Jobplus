@@ -1,3 +1,4 @@
+import { inbox } from './inbox.js';
 const corsHeaders = {
   "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
@@ -11,7 +12,7 @@ const JOBPLUS_APP_URL = "https://yeshwanthkothula.github.io/Jobplus/";
 function base64url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 function fromBase64url(value) {
@@ -74,7 +75,7 @@ function cors(origin) {
 function json(data, status = 200, origin = "") {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...cors(origin) }
+    headers: { "Cache-Control":"no-store", "Content-Type": "application/json; charset=utf-8", ...cors(origin) }
   });
 }
 
@@ -130,6 +131,42 @@ export default {
     }
 
 
+    if (url.pathname === '/api/live') {
+      const writing=request.method==='POST';
+      const secret=writing?env.FEED_KEY:env.OWNER_KEY;
+      if(!secret || request.headers.get('Authorization')!=='Bearer '+secret)
+        return json({error:'Access denied'},401,origin);
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS live_jobs (id TEXT PRIMARY KEY, payload TEXT, received INTEGER)').run();
+      if(writing){
+        const data=await request.json().catch(()=>null);
+        if(!data || !['role','company','description','url'].every(k=>typeof data[k]==='string' && data[k].trim()))
+          return json({error:'Provide role, company, description and url'},400,origin);
+        const match=data.url.match(/^https:\/\/(?:[\w-]+\.)?linkedin\.com\/jobs\/view\/(?:[\w-]+-)?(\d{6,})(?:[/?#]|$)/i);
+        if(!match)return json({error:'Expected a LinkedIn job URL'},400,origin);
+        const id=match[1],day=new Date(Date.now()+19800000).toISOString().slice(0,10);
+        const job={id,url:'https://www.linkedin.com/jobs/view/'+id,role:data.role.slice(0,150),
+          company:data.company.slice(0,150),description:data.description.slice(0,12000),
+          location:String(data.location||'See listing').slice(0,150),mode:String(data.mode||'Not stated').slice(0,60),
+          source:'LinkedIn',foundOn:day,posted:day,fit:null,why:'Save résumé text to score this listing.'};
+        await env.DB.prepare('INSERT OR REPLACE INTO live_jobs VALUES (?,?,?)').bind(id,JSON.stringify(job),Date.now()).run();
+        return json({id},201,origin);
+      }
+      const rows=await env.DB.prepare('SELECT payload FROM live_jobs ORDER BY received DESC LIMIT 100').all();
+      return json({jobs:rows.results.map(r=>JSON.parse(r.payload))},200,origin);
+    }
+    if (url.pathname.startsWith("/api/gmail/") && url.pathname !== "/api/gmail/callback") {
+      if (!env.OWNER_KEY || request.headers.get("Authorization") !== "Bearer " + env.OWNER_KEY)
+        return json({error:"Owner access required"},401,origin);
+    }
+    if (url.pathname === "/api/gmail/inbox" && request.method === "POST") {
+      try {
+        await ensureGmailTable(env);
+        const row = await env.DB.prepare("SELECT * FROM gmail_connections WHERE id='primary'").first();
+        if (!row || !env.OWNER_EMAIL || row.email_address.toLowerCase() !== env.OWNER_EMAIL.toLowerCase())
+          return json({error:"Connect your Gmail account"},409,origin);
+        return json(await inbox(env,row,fromBase64url),200,origin);
+      } catch { return json({error:"Sync failed. Check Gmail access and retry."},503,origin); }
+    }
     if (url.pathname === "/api/gmail/status" && request.method === "GET") {
       try {
         await ensureGmailTable(env);
@@ -155,7 +192,7 @@ export default {
       auth.searchParams.set("prompt", "consent");
       auth.searchParams.set("include_granted_scopes", "true");
       auth.searchParams.set("state", state);
-      return Response.redirect(auth.toString(), 302);
+      return json({url:auth.toString()},200,origin);
     }
 
     if (url.pathname === "/api/gmail/callback" && request.method === "GET") {
@@ -185,6 +222,7 @@ export default {
         });
         const profile = await profileResponse.json();
         if (!profileResponse.ok || !profile.email) throw new Error("Could not verify the Google account email.");
+        if (!env.OWNER_EMAIL || profile.email.toLowerCase() !== env.OWNER_EMAIL.toLowerCase()) return new Response("Owner account required",{status:403});
         const encrypted = await encryptToken(tokens.refresh_token, env.TOKEN_ENCRYPTION_KEY);
         await ensureGmailTable(env);
         await env.DB.prepare(
