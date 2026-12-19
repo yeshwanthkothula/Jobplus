@@ -269,6 +269,106 @@
 #setup textarea,#setup input,#setup select{color:var(--fg)}
 #setup textarea{display:block;width:95%}
 #setup p{margin:14px 0 6px}
+/* Dashboard */
+:root{--bg:#f5f7f6;--fg:#172825;--mute:#596c67;--dim:#657770;--acc:#087561;--acc-soft:#e0f3ea;--grn:#087561;--line:#e3e9e6;--line2:#d8dfdb}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1716;--card:#162321;--card2:#21332f;--fg:#f7fcfa;--acc:#71e2bd;--grn:#71e2bd;--mute:#aec2bd;--dim:#a1b5b0;--line:#2b3c38;--line2:#3e514c;--acc-soft:#213f35}}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.app{padding:0;--space:clamp(18px,4vw,60px)}
+header,.heading,.app>section,footer{max-width:1280px;margin:auto;padding:0 var(--space)}
+header{position:relative;inset:auto;flex-direction:row;align-items:center;justify-content:space-between;height:78px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;gap:12px}
+header .logo{padding:0;font-size:26px;letter-spacing:-1.6px;font-weight:750}
+header .who,header .logo small,.app>section[id]::before,.app>section[id]::after{display:none}
+nav{flex-direction:row;gap:6px}
+nav button{min-height:38px;font-size:14px;gap:8px!important;flex:none}
+nav button .nav-icon{background:none}
+nav button[aria-selected=true]{background:var(--card);color:var(--fg);box-shadow:0 1px 4px #13392c14}
+#profile{flex:none;width:38px;height:38px;border-radius:50%;background:#d4ebdf;color:#125944;border:none;font-weight:650;cursor:pointer}
+.heading,.filters,.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.heading{justify-content:space-between;padding-block:32px 24px}
+h1{font-size:34px;letter-spacing:-1.5px;margin:0 0 7px;line-height:1.1}
+.status{gap:8px;color:var(--mute);font-size:12px}
+.status i{height:7px;width:7px;background:#19ac73;border-radius:100%;box-shadow:0 0 0 3px #19ac7319}
+.filters label,#review,#allSeg select{background:var(--card);border:1px solid var(--line2);color:var(--fg);padding:0 14px;margin:0;height:38px;border-radius:11px;display:flex;align-items:center;font-size:13px;gap:8px}
+#cutoff{font-weight:600;border:0;background:none;color:var(--acc);cursor:pointer}
+#review,#browse{color:var(--acc);font-weight:550;cursor:pointer}
+#browse,.stage,#dismiss{border:0;background:none;cursor:pointer;padding:0}
+.hero{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:30px 3%;overflow:hidden;background:linear-gradient(112deg,#102c2a,#12493e 68%,#0a5f49);border-radius:22px;color:white;margin-bottom:22px}
+.hero svg{position:absolute;top:0;right:0;width:62%;height:100%;opacity:.35;mask-image:linear-gradient(90deg,transparent,#000)}
+.hero div{position:relative;padding-left:14%;border-left:1px solid #ffffff2e}
+.hero div:first-of-type{padding:0;border:0}
+.hero span{font-size:14px;color:#d6eee7}
+.hero b{display:block;font-size:42px;letter-spacing:-1.9px;line-height:1.1;margin-top:10px;font-weight:550}
+#bestTotal{color:#94f4cc}
+.workspace,.extra,.rail{display:grid;gap:20px;align-items:start;min-width:0}
+.workspace{grid-template-columns:minmax(0,1fr) minmax(330px,32%)}
+.extra{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card,.jc{min-width:0;border-radius:20px;padding:24px;border:1px solid var(--line);box-shadow:0 3px 8px #183c3004}
+.card .chead{flex-wrap:wrap;gap:10px}
+.card h3{font-size:19px;letter-spacing:-.65px;font-weight:600}
+.ranked .chead{margin-bottom:10px}
+#topList{margin:0;max-height:none;overflow:visible}
+#topList .item{padding:18px 0;gap:16px;border-radius:0}
+.item .t b{font-size:16px;letter-spacing:-.25px;font-weight:600;white-space:normal}
+.item .tag{font-size:13px}.item .tags{margin-top:5px}
+.logo-t{width:46px;height:46px;border-radius:14px;font-size:15px}
+.score,.score.hi{border-radius:30px;font-size:14px;background:var(--card2);padding:6px 11px;color:var(--mute);text-align:center}
+.score.hi{color:var(--acc);background:var(--acc-soft)}
+.launch{font-size:18px;color:var(--mute);border:1px solid var(--line);width:33px;height:33px;display:grid;place-items:center;border-radius:50%}
+.item:hover .launch,a.apply{background:#10654f;color:white;border-color:transparent}
+#calNav{width:100%;margin:0}
+#calTitle{font-size:17px;font-weight:600}
+#cal{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;justify-items:center}
+#cal .d{width:100%;max-width:35px;min-width:0;min-height:0;aspect-ratio:1;padding:0;font-size:13px}
+#cal .d.has{background:var(--acc-soft);color:var(--acc)}
+#cal .d.today{color:white;background:#10654f;box-shadow:none}
+#cal .n{display:none}
+.calfoot{padding:14px;margin-top:18px}
+.calfoot .big{font-size:23px!important}
+.calfoot .sub{font-size:11px}
+.stage{display:grid;grid-template-columns:82px 1fr 26px;gap:10px;align-items:center;width:100%;color:var(--mute);text-align:left;font-size:13px;padding:8px 0}
+.stage span+span,.stage i{background:var(--line);height:7px;border-radius:7px;display:block}
+.stage i{background:var(--acc)}.stage b{text-align:right;color:var(--fg)}
+#insights{margin-top:24px}
+#insights summary{cursor:pointer;font-size:16px;font-weight:600;padding-bottom:18px}
+#pipe{overflow:auto}.pcol{min-width:60px}.plab{overflow-wrap:anywhere}
+#prefs{width:min(520px,92vw);background:var(--card);color:var(--fg);border:none;border-radius:22px;padding:25px;margin:auto;line-height:1.6}
+#prefs::backdrop{background:#06211e77;backdrop-filter:blur(5px)}
+#dismiss{float:right;font-size:24px;color:var(--fg)}
+#setup{padding:0}#setup textarea{width:100%;max-width:100%;margin:12px 0}
+#setup #scoreNow{background:#10654f;color:white;margin:0}
+#setup summary{font-weight:600}#setup a,.tbl a:not(.apply){color:var(--acc)}
+#allSeg{padding:0;background:none;max-width:60%}
+#allSeg select{max-width:100%}
+.tbl td{padding:16px 10px}.tbl td .why{max-width:460px}
+footer{margin:32px auto;padding-bottom:24px;gap:15px}
+@media(max-width:900px){
+.workspace,.extra{grid-template-columns:1fr}.rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+header nav button .nav-icon{display:none}.hero div{padding-left:10%}
+}
+@media(max-width:720px){
+header{display:grid;height:auto;grid-template-columns:1fr auto;padding-block:15px 11px;gap:12px}
+nav{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:0;overflow:auto}
+nav button{padding:8px 5px!important;font-size:12px;gap:3px!important}
+#newCount{display:none}#profile{width:32px;height:32px}
+.heading{padding-block:20px 16px}h1{font-size:28px}
+.filters{justify-content:space-between;width:100%;gap:4px}
+.filters label,#review{padding:0 9px;font-size:12px}
+.hero{grid-template-columns:1fr 1fr;row-gap:22px;padding:22px;border-radius:18px;margin-bottom:14px}
+.hero div:nth-of-type(odd){border:none;padding:0}
+.hero b{font-size:30px;margin-top:5px}.hero span{font-size:12px}
+.hero svg{width:75%;opacity:.2}
+.rail,.newcard,.mapwrap{grid-template-columns:1fr}
+.workspace,.rail{gap:14px}.card,.jc{padding:17px;border-radius:17px}
+.card h3{font-size:17px}#browse{font-size:12px}
+#topList .item{gap:10px;padding:15px 0}.launch{display:none}
+.item .t b{font-size:14px}.item .tag{font-size:12px}.logo-t{width:36px;height:36px;font-size:12px}
+.score,.score.hi{font-size:12px;padding:5px 7px}
+.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%;min-width:0;white-space:normal}
+.tbl thead{display:none}.tbl tr{border-top:1px solid var(--line);padding:12px 0}
+.tbl td{padding:5px 0;border:0;overflow-wrap:anywhere}
+.tbl td[data-label]:before{content:attr(data-label);font-size:12px;color:var(--mute);margin-right:10px}
+#allSeg{max-width:100%}.jc .foot{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -293,17 +393,13 @@
       <button role="tab" aria-selected="false" data-tab="new"><svg class="nav-icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span>New jobs</span><span id="newCount" class="chip l"></span></button>
       <button role="tab" aria-selected="false" data-tab="all"><svg class="nav-icon" aria-hidden="true"><use href="#i-search"/></svg><span>All roles</span></button>
     </nav>
+    <button id="profile" aria-label="Résumé and Gmail settings" title="Résumé and Gmail settings">YK</button>
     <div class="who">
       <div class="avatar">YK</div>
       <div><b>Yeshwanth Kothula</b><small>Senior Product Designer · Hyderabad</small></div>
     </div>
   </header>
-  <div style="padding:18px 4vw 0;font-size:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-    <label>Minimum fit <select id="cutoff" style="padding:6px;border-radius:8px"><option value="0">Any score</option><option value="0.5">50%</option><option value="0.7" selected>70%</option><option value="0.8">80%</option><option value="0.9">90%</option></select></label>
-    <span id="boardState" role="status">Checking free employer boards…</span><span hidden id="liveState"></span>
-    <button id="review" class="editJD">Needs a JD</button>
-  </div>
-  <details id="setup">
+  <dialog id="prefs"><button aria-label="Close settings" id="dismiss">×</button>  <details id="setup" open>
     <summary>Résumé & Gmail <small id="syncState" role="status">Browser only</small></summary>
     <p>Jobs with descriptions are scored automatically using a starter product design profile. Paste your résumé to replace it. Résumé text, pasted descriptions and application history stay in this browser.</p>
     <textarea id="resume" rows="4" placeholder="Résumé text" aria-label="Résumé text"></textarea>
@@ -316,15 +412,43 @@
   </details>
 
 
+</dialog>
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="job-drawer" id="jobDrawer" aria-hidden="true" aria-label="Matching jobs">
     <div class="drawer-head"><div><h2 id="drawerTitle">Matching jobs</h2><p id="drawerSub">Your best matches for this selection</p></div><button class="drawer-close" id="drawerClose" aria-label="Close"><svg class="ui-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="drawer-list" id="drawerList"></div>
   </aside>
 
+  <div class="heading"><div><h1 id="title">Overview</h1><div class="status"><i></i><span id="boardState" role="status">Checking free employer boards…</span><span hidden id="liveState"></span>
+    </div></div><div class="filters"><button id="review" class="editJD">Needs a JD</button><label>Minimum fit <select id="cutoff" style="padding:6px;border-radius:8px"><option value="0">Any score</option><option value="0.5">50%</option><option value="0.7" selected>70%</option><option value="0.8">80%</option><option value="0.9">90%</option></select></label></div></div>
   <section id="tab-overview">
-    <div class="grid row1">
-      <div class="card fade">
+    <div class="hero">
+      <svg viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="#86f8c4" stroke-width="1"><path d="M0 220 C210 220 200 -80 410 95 S640 100 800 10"/><path d="M0 217 C210 215 200 -73 410 98 S640 92 800 12"/><path d="M0 214 C210 210 200 -66 410 101 S640 84 800 14"/><path d="M0 211 C210 205 200 -59 410 104 S640 76 800 16"/><path d="M0 208 C210 200 200 -52 410 107 S640 68 800 18"/><path d="M0 205 C210 195 200 -45 410 110 S640 60 800 20"/><path d="M0 202 C210 190 200 -38 410 113 S640 52 800 22"/><path d="M0 199 C210 185 200 -31 410 116 S640 44 800 24"/><path d="M0 196 C210 180 200 -24 410 119 S640 36 800 26"/><path d="M0 193 C210 175 200 -17 410 122 S640 28 800 28"/><path d="M0 190 C210 170 200 -10 410 125 S640 20 800 30"/><path d="M0 187 C210 165 200 -3 410 128 S640 12 800 32"/><path d="M0 184 C210 160 200 4 410 131 S640 4 800 34"/><path d="M0 181 C210 155 200 11 410 134 S640 -4 800 36"/><path d="M0 178 C210 150 200 18 410 137 S640 -12 800 38"/><path d="M0 175 C210 145 200 25 410 140 S640 -20 800 40"/><path d="M0 172 C210 140 200 32 410 143 S640 -28 800 42"/><path d="M0 169 C210 135 200 39 410 146 S640 -36 800 44"/><path d="M0 166 C210 130 200 46 410 149 S640 -44 800 46"/><path d="M0 163 C210 125 200 53 410 152 S640 -52 800 48"/><path d="M0 160 C210 120 200 60 410 155 S640 -60 800 50"/><path d="M0 157 C210 115 200 67 410 158 S640 -68 800 52"/><path d="M0 154 C210 110 200 74 410 161 S640 -76 800 54"/><path d="M0 151 C210 105 200 81 410 164 S640 -84 800 56"/><path d="M0 148 C210 100 200 88 410 167 S640 -92 800 58"/><path d="M0 145 C210 95 200 95 410 170 S640 -100 800 60"/><path d="M0 142 C210 90 200 102 410 173 S640 -108 800 62"/><path d="M0 139 C210 85 200 109 410 176 S640 -116 800 64"/><path d="M0 136 C210 80 200 116 410 179 S640 -124 800 66"/><path d="M0 133 C210 75 200 123 410 182 S640 -132 800 68"/><path d="M0 130 C210 70 200 130 410 185 S640 -140 800 70"/><path d="M0 127 C210 65 200 137 410 188 S640 -148 800 72"/><path d="M0 124 C210 60 200 144 410 191 S640 -156 800 74"/><path d="M0 121 C210 55 200 151 410 194 S640 -164 800 76"/><path d="M0 118 C210 50 200 158 410 197 S640 -172 800 78"/><path d="M0 115 C210 45 200 165 410 200 S640 -180 800 80"/><path d="M0 112 C210 40 200 172 410 203 S640 -188 800 82"/><path d="M0 109 C210 35 200 179 410 206 S640 -196 800 84"/></svg>
+      <div><span>Open matches</span><b id="openTotal"></b></div>
+      <div><span>Best fit</span><b id="bestTotal"></b></div>
+      <div><span>Applied</span><b id="appliedTotal"></b></div>
+      <div><span>Recruiter replies</span><b id="replyTotal"></b></div>
+    </div>
+    <div class="workspace">
+      <div class="card ranked">
+        <div class="chead"><h3>Top matches</h3><button id="browse">View all roles →</button></div>
+        <div class="list" id="topList"></div>
+      </div>
+      <div class="rail"><div class="card calendar">
+        <div class="chead">
+          <span class="sel" id="calTitle">December 2026</span>
+          
+        </div>
+        <div class="cal" id="cal"></div>
+        <div class="calfoot">
+          <div><div class="big" style="font-size:32px" id="kMonth">—</div><div class="sub" style="margin-top:4px">roles found this month</div></div>
+          <div style="text-align:right"><div class="big" style="font-size:32px;color:var(--grn)" id="kAppMonth">—</div><div class="sub" style="margin-top:4px">applications sent</div></div>
+          
+        </div>
+      </div>
+      <div class="card stages"><div class="chead"><h3>Application progress</h3></div><div id="progress"></div></div></div>
+    </div>
+    <details id="insights"><summary>More insights</summary><div class="extra"><div class="card">
         <div class="chead">
           <h3>Resume match</h3>
           <div class="seg" id="fitSeg">
@@ -338,22 +462,7 @@
           <div class="kpi"><div class="top"><span class="big" id="kBest">—</span><span class="chip y" id="kAvg">—</span></div><div class="sub">Best fit · dashed line is the average</div></div>
         </div>
         <div class="chart" id="fitChart" style="height:230px"></div>
-      </div>
-
-      <div class="card fade">
-        <div class="chead">
-          <span class="sel" id="calTitle">December 2026</span>
-          
-        </div>
-        <div class="cal" id="cal"></div>
-        <div class="calfoot">
-          <div><div class="big" style="font-size:32px" id="kMonth">—</div><div class="sub" style="margin-top:4px">roles found this month</div></div>
-          <div style="text-align:right"><div class="big" style="font-size:32px;color:var(--grn)" id="kAppMonth">—</div><div class="sub" style="margin-top:4px">applications sent</div></div>
-          
-        </div>
-      </div>
-
-      <div class="card fade">
+      </div><div class="card forecast">
         <div class="chead">
           <h3>Applications</h3>
           <span class="badge-upd">Status from your tracker</span>
@@ -367,19 +476,10 @@
           </div>
         </div>
         <div class="pipe" id="pipe"></div>
-      </div>
-    </div>
-
-    <div class="grid row2">
-      <div class="card fade">
-        <div class="chead"><h3>Top matches</h3><span class="badge-upd">Best fit first</span></div>
-        <div class="list" id="topList"></div>
-      </div>
-      <div class="card fade">
+      </div><div class="card">
         <div class="chead"><h3>Work mode</h3></div>
         <div class="chart" id="bubbles" style="height:250px"></div>
-      </div>
-      <div class="card fade">
+      </div><div class="card geography">
         <div class="mapwrap">
           <div>
             <div class="chead"><h3>Where the roles are</h3></div>
@@ -390,10 +490,8 @@
             <div id="cityList"></div>
           </div>
         </div>
-      </div>
-    </div>
+      </div></div></details>
   </section>
-
   <section id="tab-applications" hidden>
     <div class="card">
       <div class="chead"><h3>Application tracker</h3><span class="badge-upd" id="trackNote"></span></div>
@@ -509,6 +607,7 @@
     const avg = rows.reduce((s, r) => s + (r.fit ?? 0.7), 0) / rows.length;
     svg.appendChild(sv('line', {x1: m.l, x2: W - m.r, y1: y(avg), y2: y(avg), stroke: C('--org'), 'stroke-width': 1.5, 'stroke-dasharray': '4 4'}));
     rows.forEach((r, i) => {
+      if(i % Math.ceil(rows.length/Math.max(1,Math.floor(iw/35))))return;
       const lab = sv('text', {x: x(i), y: H - 6, 'text-anchor': 'middle', fill: C('--dim'), 'font-size': 10.5}); lab.textContent = i + 1; svg.appendChild(lab);
     });
     const cur = sv('line', {y1: m.t, y2: m.t + ih, stroke: C('--dim'), 'stroke-dasharray': '3 3', opacity: 0});
@@ -600,13 +699,17 @@
       t.appendChild(el('b', {}, j.role));
       const tags = el('div', {class: 'tags'});
       tags.append(el('span', {class: 'tag'}, j.company.replace(/\s*\(.*\)/, '')), el('span', {class: 'tag'}, j.city || j.location));
-      if (status(j) !== 'Not applied') tags.appendChild(el('span', {class: 'tag g'}, status(j)));
-      else tags.appendChild(el('span', {class: 'tag l'}, pct(funnel(j, 'Applied').interview) + ' interview chance'));
+
+
       t.append(tags);
       if(safe(j.url))applyLink(j,a);
+      a.setAttribute('aria-label','Start application for '+j.role+' at '+j.company);
+      a.title='Open listing and start tracking';
       a.append(lg, t, el('div', {class: 'score' + (j.fit >= 0.8 ? ' hi' : '')}, pct(j.fit)));
+      a.append(el('span',{class:'launch'},'↗'));
       host.appendChild(a);
     }
+    if(!rows.length)host.append(el('p',{class:'empty'},'No matches at this threshold. Try a lower minimum fit.'));
   }
 
   function openJobDrawer(title, subtitle, rows) {
@@ -746,6 +849,15 @@
     const expInt = basis.reduce((s, j) => s + funnel(j, status(j) === 'Not applied' ? 'Applied' : null).interview, 0);
     $('#kInt').textContent = '≈ ' + (Math.round(expInt * 10) / 10);
     $('#kOffer').textContent = pct(anyOf(basis, 'offer'));
+    for(const [to,from] of [['openTotal','kRoles'],['bestTotal','kBest'],['appliedTotal','kApplied'],['replyTotal','kReplies']])$('#'+to).textContent=$('#'+from).textContent;
+    const stages=$('#progress');stages.replaceChildren();
+    const counts=[['Started',['Started']],['Applied',['Applied','Viewed by recruiter']],['Shortlisted',['Shortlisted']],['Interview',['Interview','Final round']],['Offer',['Offer']]];
+    for(const [name,group] of counts){
+      const jobs=DATA.jobs.filter(j=>group.includes(status(j)));
+      const row=el('button',{class:'stage'});
+      const track=el('span');track.append(el('i',{style:'width:'+100*jobs.length/Math.max(1,applied.length+DATA.jobs.filter(j=>status(j)==='Started').length)+'%'}));
+      row.append(el('span',{},name),track,el('b',{},jobs.length));row.onclick=()=>openJobDrawer(name,'Applications',jobs);stages.append(row);
+    }
     const fresh = newest();
     $('#newCount').textContent = fresh.length;
     const u = DATA.updated ? new Date(DATA.updated) : null;
@@ -786,6 +898,8 @@
       const fn = funnel(j);
       const bar = (v) => { const td = el('td', {class: 'fcell'}); const w = el('div', {class: 'fbar'}); const i = el('i', {style: `width:${Math.round((v || 0) * 100)}%`}); if (v >= 1) i.classList.add('done'); w.appendChild(i); td.append(el('span', {}, v >= 1 ? '✓' : pct(v)), w); return td; };
       tr.append(c1, c2, el('td', {}, pct(j.fit)), bar(fn.view), bar(fn.short), bar(fn.interview), bar(fn.offer), c5, c6, c7);
+      const headings=tb.closest?.('table')?.querySelectorAll('th');
+      if(headings)Array.from(tr.children).forEach((cell,i)=>{if(headings[i].textContent)cell.dataset.label=headings[i].textContent;});
       tb.appendChild(tr);
     }
     const n = Object.keys(local).length;
@@ -819,11 +933,10 @@
     $('#review').textContent=reviewOnly?'Show all roles':'Needs review · '+pending.length;
     $('#tab-all h3').textContent=reviewOnly?'Unscored roles':'All open roles';
     const seg = $('#allSeg'); seg.replaceChildren();
-    const cities = [...new Set(DATA.jobs.map((j) => j.city || j.location))];
-    for (const c of ['', ...cities]) {
-      const b = el('button', {'aria-pressed': String(c === allCity)}, c || 'All');
-      b.addEventListener('click', () => { allCity = c; drawAll(); }); seg.appendChild(b);
-    }
+    const cities = [...new Set(DATA.jobs.map((j) => j.city || j.location).filter(Boolean))].sort();
+    const filter=el('select',{'aria-label':'Filter by location'});
+    for(const c of ['',...cities])filter.append(new Option(c||'All locations',c,false,c===allCity));
+    filter.onchange=()=>{allCity=filter.value;drawAll();};seg.append(filter);
     const tb = $('#allBody'); tb.replaceChildren();
     for (const j of DATA.jobs.filter((j) => status(j)==="Not applied" && (!reviewOnly || j.fit==null) && (!allCity || (j.city || j.location) === allCity)).sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1))) {
       const tr = el('tr');
@@ -832,6 +945,8 @@
       const fit = el('td'); fit.appendChild(el('span', {class: 'chip ' + (j.fit == null ? 'g' : j.fit >= 0.8 ? '' : j.fit >= 0.65 ? 'y' : 'g')}, j.fit == null ? '—' : pct(j.fit)));
       ap.append(addJD(j));
       tr.append(fit, r, el('td', {}, j.location), el('td', {}, j.mode), el('td', {}, j.experience), el('td', {}, j.posted), el('td', {}, j.source), ap);
+      const headings=tb.closest?.('table')?.querySelectorAll('th');
+      if(headings)Array.from(tr.children).forEach((cell,i)=>{if(headings[i].textContent)cell.dataset.label=headings[i].textContent;});
       tb.appendChild(tr);
     }
   }
@@ -841,6 +956,7 @@
   document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('nav button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
     document.querySelectorAll('main section, .app > section').forEach((s) => s.hidden = s.id !== 'tab-' + b.dataset.tab);
+    $('#title').textContent=({overview:'Overview',applications:'Applications',new:'New jobs',all:'All roles'})[b.dataset.tab];
     try { history.replaceState(null, '', '#' + b.dataset.tab); } catch (e) {}
     renderAll();
   }));
@@ -1050,6 +1166,10 @@
   setInterval(poll,60000);
   document.addEventListener('visibilitychange',poll);
 
+  $('#profile').onclick=()=>$('#prefs').showModal();
+  $('#dismiss').onclick=()=>$('#prefs').close();
+  $('#browse').onclick=()=>{reviewOnly=false;allCity='';$('nav button[data-tab="all"]').click();};
+  $('#insights').ontoggle=()=>{if($('#insights').open)renderAll();};
   let start = ''; try { start = location.hash.slice(1); } catch (e) {}
   if (start) { const b = document.querySelector(`nav button[data-tab="${CSS.escape(start)}"]`); if (b) b.click(); }
   refresh(); poll();
