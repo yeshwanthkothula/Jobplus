@@ -131,6 +131,29 @@ export default {
     }
 
 
+    if (url.pathname === '/api/live') {
+      const writing=request.method==='POST';
+      const secret=writing?env.FEED_KEY:env.OWNER_KEY;
+      if(!secret || request.headers.get('Authorization')!=='Bearer '+secret)
+        return json({error:'Access denied'},401,origin);
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS live_jobs (id TEXT PRIMARY KEY, payload TEXT, received INTEGER)').run();
+      if(writing){
+        const data=await request.json().catch(()=>null);
+        if(!data || !['role','company','description','url'].every(k=>typeof data[k]==='string' && data[k].trim()))
+          return json({error:'Provide role, company, description and url'},400,origin);
+        const match=data.url.match(/^https:\/\/(?:[\w-]+\.)?linkedin\.com\/jobs\/view\/(?:[\w-]+-)?(\d{6,})(?:[/?#]|$)/i);
+        if(!match)return json({error:'Expected a LinkedIn job URL'},400,origin);
+        const id=match[1],day=new Date(Date.now()+19800000).toISOString().slice(0,10);
+        const job={id,url:'https://www.linkedin.com/jobs/view/'+id,role:data.role.slice(0,150),
+          company:data.company.slice(0,150),description:data.description.slice(0,12000),
+          location:String(data.location||'See listing').slice(0,150),mode:String(data.mode||'Not stated').slice(0,60),
+          source:'LinkedIn',foundOn:day,posted:day,fit:null,why:'Save résumé text to score this listing.'};
+        await env.DB.prepare('INSERT OR REPLACE INTO live_jobs VALUES (?,?,?)').bind(id,JSON.stringify(job),Date.now()).run();
+        return json({id},201,origin);
+      }
+      const rows=await env.DB.prepare('SELECT payload FROM live_jobs ORDER BY received DESC LIMIT 100').all();
+      return json({jobs:rows.results.map(r=>JSON.parse(r.payload))},200,origin);
+    }
     if (url.pathname.startsWith("/api/gmail/") && url.pathname !== "/api/gmail/callback") {
       if (!env.OWNER_KEY || request.headers.get("Authorization") !== "Bearer " + env.OWNER_KEY)
         return json({error:"Owner access required"},401,origin);
