@@ -31,7 +31,7 @@ def get_json(url):
 
 def clean(value):
     value = re.sub(r"<[^>]+>", " ", str(value or ""))
-    return re.sub(r"\\s+", " ", unescape(value)).strip()
+    return re.sub(r"\s+", " ", unescape(value)).strip()
 
 def score(title, description):
     text = (title + " " + description).lower()
@@ -48,7 +48,7 @@ def normalize(title, company, location, description, url, source, date, mode="No
     city = "Hyderabad" if "hyderabad" in location.lower() else location.split(",")[0].strip()
     return {
         "id": re.sub(r"[^a-zA-Z0-9]", "", url)[-48:],
-        "fit": fit / 100, "role": title, "company": company,
+        "description": description[:8000], "fit": fit / 100, "role": title, "company": company,
         "status": "Not applied", "appliedOn": None, "recruiterResponse": "",
         "location": location or "Not stated", "city": city or "Not stated",
         "posted": "Recently listed", "experience": "Not stated", "mode": mode,
@@ -86,7 +86,9 @@ def main():
     for name, fetcher in (("Arbeitnow", fetch_arbeitnow), ("Remotive", fetch_remotive)):
         try:
             for job in fetcher():
-                if job and job["url"] not in by_url:
+                if job and job["url"] in by_url:
+                    by_url[job["url"]]["description"] = job["description"]
+                elif job:
                     by_url[job["url"]] = job
         except Exception as exc:
             errors.append(f"{name}: {type(exc).__name__}: {exc}")
