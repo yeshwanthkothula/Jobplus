@@ -48,13 +48,13 @@ export async function inbox(env,row,fromBase64url) {
     return result.json();
   }
   const query = 'newer_than:14d {from:linkedin.com subject:application subject:interview subject:"thank you for applying" subject:"not moving forward"}';
-  const list = await read('?maxResults=30&q='+encodeURIComponent(query));
+  const list = await read('?maxResults=100&q='+encodeURIComponent(query));
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS inbox_cache (id TEXT PRIMARY KEY, payload TEXT, created INTEGER)').run();
   const now=Date.now();
   await env.DB.prepare('DELETE FROM inbox_cache WHERE created < ?').bind(now-14*86400000).run();
   const cached = await env.DB.prepare('SELECT id,payload FROM inbox_cache').all();
   const records = new Map(cached.results.map(r=>[r.id,JSON.parse(r.payload)]));
-  const pending = (list.messages||[]).filter(m=>!records.has(m.id));
+  const pending = (list.messages||[]).filter(m=>!records.has(m.id)).slice(0,30);
   const writes=[];
   for (let i=0;i<pending.length;i+=4) {
     await Promise.all(pending.slice(i,i+4).map(async m=>{
@@ -66,6 +66,15 @@ export async function inbox(env,row,fromBase64url) {
   }
   writes.push(env.DB.prepare("UPDATE gmail_connections SET last_synced_at=CURRENT_TIMESTAMP WHERE id='primary'"));
   await env.DB.batch(writes);
-  const data=[...records.values()];
-  return {jobs:data.flatMap(r=>r.jobs),replies:data.map(r=>r.reply).filter(Boolean)};
+  return summarize([...records.values()],new Date().toISOString());
+}
+
+export async function cachedInbox(env,syncedAt) {
+  const cached=await env.DB.prepare('SELECT payload FROM inbox_cache WHERE created >= ?').bind(Date.now()-14*86400000).all();
+  return summarize(cached.results.map(r=>JSON.parse(r.payload)),syncedAt);
+}
+
+function summarize(data,syncedAt){
+  data.sort((a,b)=>(b.jobs[0]?.foundOn||'').localeCompare(a.jobs[0]?.foundOn||''));
+  return {syncedAt,jobs:[...new Map(data.reverse().flatMap(r=>r.jobs).map(job=>[job.id,job])).values()],replies:data.map(r=>r.reply).filter(Boolean)};
 }
