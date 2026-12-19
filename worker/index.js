@@ -57,7 +57,7 @@ async function ensureGmailTable(env) {
     token_iv TEXT NOT NULL
   )`).run();
 }
-\nconst JOB_FEED = "https://raw.githubusercontent.com/yeshwanthkothula/Jobplus/main/jobs.json";
+const JOB_FEED = "https://raw.githubusercontent.com/yeshwanthkothula/Jobplus/main/jobs.json";
 
 function cors(origin) {
   const allowed = new Set([
