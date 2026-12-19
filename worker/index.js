@@ -1,4 +1,4 @@
-import { inbox } from './inbox.js';
+import { inbox, cachedInbox } from './inbox.js';
 const corsHeaders = {
   "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
@@ -164,6 +164,9 @@ export default {
         const row = await env.DB.prepare("SELECT * FROM gmail_connections WHERE id='primary'").first();
         if (!row || !env.OWNER_EMAIL || row.email_address.toLowerCase() !== env.OWNER_EMAIL.toLowerCase())
           return json({error:"Connect your Gmail account"},409,origin);
+        const last=Date.parse((row.last_synced_at||'').replace(' ','T')+'Z');
+        if(url.searchParams.get('auto')==='1' && last>=Math.floor(Date.now()/300000)*300000)
+          return json(await cachedInbox(env,new Date(last).toISOString()),200,origin);
         return json(await inbox(env,row,fromBase64url),200,origin);
       } catch { return json({error:"Sync failed. Check Gmail access and retry."},503,origin); }
     }
@@ -289,6 +292,16 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(syncJobs(env));
+    if(new Date(controller.scheduledTime).getUTCMinutes()===15)ctx.waitUntil(syncJobs(env));
+    if(!env.OWNER_EMAIL || !env.OWNER_KEY || !env.TOKEN_ENCRYPTION_KEY ||
+       !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET)return;
+    ctx.waitUntil((async()=>{
+      await ensureGmailTable(env);
+      const row=await env.DB.prepare("SELECT * FROM gmail_connections WHERE id='primary'").first();
+      if(!row || row.email_address.toLowerCase()!==env.OWNER_EMAIL.toLowerCase())return;
+      const last=Date.parse((row.last_synced_at||'').replace(' ','T')+'Z');
+      if(last>=controller.scheduledTime)return;
+      await inbox(env,row,fromBase64url);
+    })());
   }
 };
