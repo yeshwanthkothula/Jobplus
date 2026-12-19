@@ -11,17 +11,22 @@ function body(part) {
 export function parseMail(message) {
   const header = key => message.payload.headers.find(h=>h.name.toLowerCase()===key)?.value || '';
   const subject = header('subject');
-  const text = body(message.payload);
+  const text = body(message.payload)
+    .replace(/https%3A%2F%2F(?:[\w-]+(?:%2E|\.))*linkedin(?:%2E|\.)com%2F[^\s"'<> &]+/gi, encoded=>{
+      try{return decodeURIComponent(encoded)}catch{return encoded}
+    }).replace(/&amp;/gi,'&');
   const day = new Date(Number(message.internalDate)+19800000).toISOString().slice(0,10);
   const jobs = new Map();
   if (/@(?:[\w-]+\.)*linkedin\.com>?\s*$/i.test(header('from'))) {
     const links = /https:\/\/(?:[\w-]+\.)?linkedin\.com\/(?:comm\/)?jobs\/view\/(?:[\w-]+-)?(\d{6,})[^\s"<>]*/gi;
     for (const match of text.matchAll(links)) {
       const id = match[1];
-      if (jobs.has(id)) continue;
+      const existing=jobs.get(id);
       const tail = text.slice(match.index+match[0].length,match.index+match[0].length+1800);
       const label = tail.match(/^[^>]*>([\s\S]*?)<\/a>/i)?.[1]?.replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
-      jobs.set(id,{id,role:label?.slice(0,120)||subject||'LinkedIn role',company:'LinkedIn alert',
+      const title=label && !/^(view|apply|see job|see more|learn more)\b/i.test(label)?label.slice(0,120):null;
+      if(existing && (!title || existing.role!==subject))continue;
+      jobs.set(id,{id,role:title||subject||'LinkedIn role',company:'LinkedIn alert',
         location:'See listing',city:'See listing',source:'LinkedIn',posted:day,foundOn:day,
         url:'https://www.linkedin.com/jobs/view/'+id,fit:null,why:'Paste the job description to score this alert.'});
     }
@@ -47,7 +52,7 @@ export async function inbox(env,row,fromBase64url) {
     if (!result.ok) throw Error('Gmail unavailable');
     return result.json();
   }
-  const query = 'newer_than:14d {from:linkedin.com subject:application subject:interview subject:"thank you for applying" subject:"not moving forward"}';
+  const query = 'newer_than:14d {from:linkedin.com from:jobs-noreply@linkedin.com from:jobalerts-noreply@linkedin.com subject:application subject:interview subject:"thank you for applying" subject:"not moving forward"}';
   const list = await read('?maxResults=100&q='+encodeURIComponent(query));
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS inbox_cache (id TEXT PRIMARY KEY, payload TEXT, created INTEGER)').run();
   const now=Date.now();
