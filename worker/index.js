@@ -32,12 +32,12 @@ export default {
       return new Response(null, { status: 204, headers: cors(origin) });
     }
 
-    if (url.pathname === "/api/health") {
+    if (url.pathname === "/api/health" && request.method === "GET") {
       try {
         const row = await env.DB.prepare("SELECT 1 AS ok").first();
         return json({ ok: true, service: "Jobplus API", database: row?.ok === 1 ? "connected" : "unavailable" }, 200, origin);
-      } catch (error) {
-        return json({ ok: false, service: "Jobplus API", database: "not_ready", detail: "D1 binding or schema is not configured yet." }, 503, origin);
+      } catch {
+        return json({ ok: false, service: "Jobplus API", database: "not_ready" }, 503, origin);
       }
     }
 
@@ -48,8 +48,8 @@ export default {
           "SELECT id, role, company, location, city, mode, fit, source, url, status, posted_at, updated_at FROM jobs ORDER BY fit DESC, updated_at DESC LIMIT ?"
         ).bind(limit).all();
         return json({ jobs: result.results || [] }, 200, origin);
-      } catch (error) {
-        return json({ error: "Jobs are not available until the database is configured." }, 503, origin);
+      } catch {
+        return json({ error: "Jobs are not available yet." }, 503, origin);
       }
     }
 
@@ -59,11 +59,12 @@ export default {
           "SELECT id, job_id, company, role, status, applied_at, updated_at FROM applications ORDER BY updated_at DESC LIMIT 250"
         ).all();
         return json({ applications: result.results || [] }, 200, origin);
-      } catch (error) {
-        return json({ error: "Applications are not available until the database is configured." }, 503, origin);
+      } catch {
+        return json({ error: "Applications are not available yet." }, 503, origin);
       }
     }
 
+    if (env.ASSETS) return env.ASSETS.fetch(request);
     return json({ error: "Not found", path: url.pathname }, 404, origin);
   }
 };
