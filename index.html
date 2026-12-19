@@ -230,6 +230,19 @@
     .job-drawer{width:100vw;border-radius:0}
   }
 
+
+  .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .cal-nav button{border:1px solid var(--line);background:var(--card2);color:var(--fg);border-radius:9px;width:30px;height:30px;font-size:20px;line-height:1;cursor:pointer}
+  .cal-nav #calTitle{margin:0;flex:1;text-align:center}
+  .cal-day{border:0;font:inherit;color:var(--fg);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:37px;cursor:pointer;border-radius:9px;position:relative}
+  .cal-day:hover,.cal-day:focus-visible{background:var(--acc-soft);outline:2px solid var(--acc);outline-offset:-2px}
+  .cal-day.has{font-weight:650}
+  .cal-day .n{color:var(--grn);font-size:17px;line-height:8px}
+  nav button:before{content:none!important}
+  nav button{gap:9px}
+  nav button .nav-icon{width:18px;height:18px;display:inline-grid;place-items:center;border-radius:6px;background:var(--card2);font-size:11px;color:var(--mute)}
+  nav button[aria-selected=true] .nav-icon{background:transparent;color:var(--acc)}
+  
 </style>
 </head>
 <body>
@@ -459,31 +472,50 @@
     host.appendChild(svg);
   }
 
+  let calCursor = null;
   function drawCal() {
     const host = $('#cal'); host.replaceChildren();
-    const dates = DATA.jobs.filter((j) => j.tracked !== 'applied').map((j) => j.foundOn).filter(Boolean).sort();
-    const appliedDates = DATA.jobs.map((j) => local[j.id]?.appliedOn || j.appliedOn).filter(Boolean);
-    const apc = {}; for (const d of appliedDates) apc[d] = (apc[d] || 0) + 1;
-    const ref = dates.length ? new Date(dates.at(-1) + 'T00:00:00') : new Date();
-    const Y = ref.getFullYear(), M = ref.getMonth();
-    $('#calTitle').textContent = ref.toLocaleString('en-IN', {month: 'long', year: 'numeric'});
-    const counts = {}; for (const d of dates) counts[d] = (counts[d] || 0) + 1;
-    for (const w of ['M','T','W','T','F','S','S']) host.appendChild(el('div', {class: 'dow'}, w));
+    const found = DATA.jobs.filter(j => j.foundOn).map(j => j.foundOn);
+    const applied = DATA.jobs.map(j => local[j.id]?.appliedOn || j.appliedOn).filter(Boolean);
+    const counts = {}, apc = {};
+    for (const d of found) counts[d] = (counts[d] || 0) + 1;
+    for (const d of applied) apc[d] = (apc[d] || 0) + 1;
+    const dates = [...found, ...applied].sort();
+    if (!calCursor) { const latest = dates.at(-1); const ref = latest ? new Date(latest + 'T00:00:00') : new Date(); calCursor = new Date(ref.getFullYear(), ref.getMonth(), 1); }
+    const Y = calCursor.getFullYear(), M = calCursor.getMonth();
+    $('#calTitle').textContent = calCursor.toLocaleString('en-IN', {month: 'long', year: 'numeric'});
     const first = new Date(Y, M, 1), lead = (first.getDay() + 6) % 7, days = new Date(Y, M + 1, 0).getDate();
     const todayKey = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
+    for (const w of ['M','T','W','T','F','S','S']) host.appendChild(el('div', {class: 'dow'}, w));
     for (let i = 0; i < lead; i++) host.appendChild(el('div', {class: 'd out'}, String(new Date(Y, M, i - lead + 1).getDate())));
     let month = 0, amonth = 0;
     for (let d = 1; d <= days; d++) {
       const key = `${Y}-${String(M + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const c = el('div', {class: 'd' + (counts[key] ? ' has' : '') + (key === todayKey ? ' today' : '')}, String(d));
-      if (counts[key]) { month += counts[key]; c.title = counts[key] + ' roles found'; }
-      if (apc[key]) { amonth += apc[key]; c.appendChild(el('span', {class: 'n ap'}, '●'.repeat(Math.min(3, apc[key])))); c.title = (c.title ? c.title + ' · ' : '') + apc[key] + ' applied'; }
+      const total = counts[key] || 0, apps = apc[key] || 0;
+      month += total; amonth += apps;
+      const c = el('button', {type:'button',class:'d cal-day' + (total || apps ? ' has' : '') + (key === todayKey ? ' today' : ''), 'aria-label': key + ': ' + total + ' jobs found, ' + apps + ' applications'});
+      c.appendChild(document.createTextNode(String(d)));
+      if (total || apps) c.appendChild(el('span', {class:'n ap'}, '•'));
+      c.title = total + ' jobs found · ' + apps + ' applications';
+      c.addEventListener('click', () => {
+        const rows = DATA.jobs.filter(j => j.foundOn === key || (local[j.id]?.appliedOn || j.appliedOn) === key);
+        openJobDrawer(new Date(key + 'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long'}) + ' activity', 'Jobs found or applications recorded on this day', rows);
+      });
       host.appendChild(c);
     }
     const tail = (7 - ((lead + days) % 7)) % 7;
     for (let i = 1; i <= tail; i++) host.appendChild(el('div', {class: 'd out'}, String(i)));
     $('#kMonth').textContent = month;
     $('#kAppMonth').textContent = amonth;
+  }
+  function moveCalendar(delta) { calCursor = new Date((calCursor || new Date()).getFullYear(), (calCursor || new Date()).getMonth() + delta, 1); drawCal(); }
+  const calTitle = $('#calTitle');
+  if (calTitle && !$('#calNav')) {
+    const nav = el('div',{id:'calNav',class:'cal-nav'});
+    const prev = el('button',{type:'button','aria-label':'Previous month'},'‹');
+    const next = el('button',{type:'button','aria-label':'Next month'},'›');
+    prev.addEventListener('click',()=>moveCalendar(-1)); next.addEventListener('click',()=>moveCalendar(1));
+    calTitle.parentElement.insertBefore(nav,calTitle); nav.append(prev,calTitle,next);
   }
 
   function drawPipe() {
