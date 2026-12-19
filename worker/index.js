@@ -121,6 +121,11 @@ async function syncJobs(env) {
   return { imported: statements.length, feedUpdated: feed.updated || null };
 }
 
+async function configuredOwner(env){
+  if(env.OWNER_EMAIL)return env.OWNER_EMAIL.trim().toLowerCase();
+  return (await env.DB.prepare("SELECT email_address FROM gmail_connections WHERE id='primary'").first().catch(()=>null))?.email_address?.toLowerCase();
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -153,6 +158,12 @@ export default {
       }
       const rows=await env.DB.prepare('SELECT payload FROM live_jobs ORDER BY received DESC LIMIT 100').all();
       return json({jobs:rows.results.map(r=>JSON.parse(r.payload))},200,origin);
+    }
+    if(url.pathname==='/api/gmail/readiness' && request.method==='GET'){
+      const google=Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+      const storage=Boolean(env.DB && env.OAUTH_STATE_SECRET && env.TOKEN_ENCRYPTION_KEY);
+      const owner=Boolean(env.DB && await configuredOwner(env));
+      return json({google,storage,owner},200,origin);
     }
     if (url.pathname.startsWith("/api/gmail/") && url.pathname !== "/api/gmail/callback") {
       if (!env.OWNER_KEY || request.headers.get("Authorization") !== "Bearer " + env.OWNER_KEY)
