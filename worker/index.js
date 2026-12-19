@@ -6,7 +6,7 @@ const corsHeaders = {
 };
 
 
-const GMAIL_REDIRECT_URI = "https://jobplus.yeshwanthkothula1.workers.dev/api/gmail/callback";
+const GMAIL_REDIRECT_URI = "https://jobplus.yeshwanth-kothula.workers.dev/api/gmail/callback";
 const JOBPLUS_APP_URL = "https://yeshwanthkothula.github.io/Jobplus/";
 
 function base64url(bytes) {
@@ -63,7 +63,7 @@ const JOB_FEED = "https://raw.githubusercontent.com/yeshwanthkothula/Jobplus/mai
 function cors(origin) {
   const allowed = new Set([
     "https://yeshwanthkothula.github.io",
-    "https://jobplus.yeshwanthkothula1.workers.dev"
+    "https://jobplus.yeshwanth-kothula.workers.dev"
   ]);
   return {
     ...corsHeaders,
@@ -80,6 +80,22 @@ function json(data, status = 200, origin = "") {
 }
 
 async function syncJobs(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS jobs (
+  id TEXT PRIMARY KEY,
+  role TEXT NOT NULL,
+  company TEXT NOT NULL,
+  location TEXT,
+  city TEXT,
+  mode TEXT,
+  fit REAL NOT NULL DEFAULT 0,
+  source TEXT,
+  url TEXT NOT NULL UNIQUE,
+  description TEXT,
+  status TEXT NOT NULL DEFAULT 'Not applied',
+  posted_at TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);`).run();
   const response = await fetch(JOB_FEED, { headers: { "Accept": "application/json" } });
   if (!response.ok) throw new Error("Could not read the public Jobplus job feed.");
   const feed = await response.json();
