@@ -111,6 +111,24 @@
   .city+.city{border-top:.5px solid var(--line)}
   .city:hover,.city.hl{background:var(--card2)}
   .city .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block;margin-right:10px}
+  .job-drawer{position:fixed;inset:0 0 0 auto;width:min(440px,100vw);height:100dvh;background:var(--card);z-index:30;box-shadow:-18px 0 55px rgba(0,0,0,.16);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+  .job-drawer.open{transform:translateX(0)}
+  .drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:29;opacity:0;pointer-events:none;transition:opacity .2s}
+  .drawer-backdrop.open{opacity:1;pointer-events:auto}
+  .drawer-head{padding:26px 24px 18px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .drawer-head h2{font-size:22px;letter-spacing:-.5px;margin:0;font-weight:650}
+  .drawer-head p{margin:6px 0 0;color:var(--mute);font-size:13px}
+  .drawer-close{border:0;border-radius:50%;width:34px;height:34px;background:var(--card2);color:var(--fg);font-size:20px;cursor:pointer}
+  .drawer-list{padding:12px 18px 30px;overflow:auto}
+  .drawer-job{padding:15px 8px;border-bottom:1px solid var(--line)}
+  .drawer-job strong{display:block;font-size:14px;font-weight:600}
+  .drawer-job small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+  .drawer-job .drawer-actions{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:12px}
+  .drawer-job a{background:var(--acc);color:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:600}
+  .drawer-job button{border:0;background:var(--card2);color:var(--fg);border-radius:999px;padding:7px 12px;font-size:12px;cursor:pointer}
+  .city{cursor:pointer}
+  #bubbles svg g{cursor:pointer}
+  #map svg g{cursor:pointer}
   section[hidden]{display:none}
   .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
   .tbl th{font-weight:500;color:var(--mute);text-align:left;padding:8px 12px;font-size:12px;white-space:nowrap;border-bottom:.5px solid var(--line2)}
@@ -153,6 +171,12 @@
       <div><b>Yeshwanth Kothula</b><small>Senior Product Designer · Hyderabad</small></div>
     </div>
   </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="job-drawer" id="jobDrawer" aria-hidden="true" aria-label="Matching jobs">
+    <div class="drawer-head"><div><h2 id="drawerTitle">Matching jobs</h2><p id="drawerSub">Your best matches for this selection</p></div><button class="drawer-close" id="drawerClose" aria-label="Close">×</button></div>
+    <div class="drawer-list" id="drawerList"></div>
+  </aside>
 
   <section id="tab-overview">
     <div class="grid row1">
@@ -420,6 +444,30 @@
     }
   }
 
+  function openJobDrawer(title, subtitle, rows) {
+    const host = $('#drawerList'); host.replaceChildren();
+    $('#drawerTitle').textContent = title;
+    $('#drawerSub').textContent = subtitle + ' · ' + rows.length + ' roles';
+    rows.slice().sort((a,b)=>(b.fit??0)-(a.fit??0)).slice(0,20).forEach((j) => {
+      const item = el('article', {class:'drawer-job'});
+      item.append(el('strong', {}, j.role), el('small', {}, j.company + ' · ' + (j.location || j.city || 'Location not stated')));
+      const actions = el('div', {class:'drawer-actions'});
+      actions.append(el('span', {class:'chip l'}, j.fit == null ? 'Not scored' : pct(j.fit) + ' match'));
+      const u = safe(j.url);
+      if (u) actions.appendChild(el('a', {href:u,target:'_blank',rel:'noopener noreferrer'}, 'View & apply ↗'));
+      item.appendChild(actions); host.appendChild(item);
+    });
+    $('#jobDrawer').classList.add('open'); $('#jobDrawer').setAttribute('aria-hidden','false');
+    $('#drawerBackdrop').classList.add('open');
+  }
+  function closeJobDrawer() {
+    $('#jobDrawer').classList.remove('open'); $('#jobDrawer').setAttribute('aria-hidden','true');
+    $('#drawerBackdrop').classList.remove('open');
+  }
+  $('#drawerClose').addEventListener('click', closeJobDrawer);
+  $('#drawerBackdrop').addEventListener('click', closeJobDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeJobDrawer(); });
+
   function drawBubbles() {
     const host = $('#bubbles'); host.replaceChildren();
     const norm = (m) => /remote/i.test(m) ? 'Remote' : /hybrid/i.test(m) ? 'Hybrid' : /office|onsite|on-site/i.test(m) ? 'Office' : 'Not stated';
@@ -451,8 +499,11 @@
       const t1 = sv('text', {x: cx, y: cy + (big ? 4 : 2), 'text-anchor': 'middle', fill: '#fff', 'font-size': big ? 26 : 15, 'font-weight': 600}); t1.textContent = Math.round(v / tot * 100) + '%';
       g.appendChild(t1);
       const t2 = sv('text', {x: cx, y: cy + (big ? 22 : 16), 'text-anchor': 'middle', fill: '#fff', 'font-size': big ? 11.5 : 9.5, opacity: .92}); t2.textContent = k; g.appendChild(t2);
+      g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label',k+' jobs');
       g.addEventListener('pointermove', () => showTip(host, cx, cy - r + 4, [line(k, v + (v === 1 ? ' role' : ' roles'))]));
       g.addEventListener('pointerleave', () => hideTip(host));
+      const choose = () => openJobDrawer(k + ' roles', 'Work mode · ' + k, DATA.jobs.filter(j => (/remote/i.test(j.mode||'')?'Remote':/hybrid/i.test(j.mode||'')?'Hybrid':/office|onsite|on-site/i.test(j.mode||'')?'Office':'Not stated') === k));
+      g.addEventListener('click', choose); g.addEventListener('keydown', e => {if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
       svg.appendChild(g);
     });
     host.appendChild(svg);
@@ -487,8 +538,11 @@
       const g = sv('g');
       g.appendChild(sv('circle', {cx: X(lo), cy: Y(la), r: 5 + counts[k] * 1.6, fill: 'none', stroke: C('--card'), 'stroke-width': 2}));
       g.appendChild(sv('circle', {cx: X(lo), cy: Y(la), r: 3, fill: C('--card')}));
+      g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label','Show jobs in '+k);
       g.addEventListener('pointermove', () => showTip(host, X(lo), Y(la) - 8, [line(k, counts[k] + (counts[k] === 1 ? ' role' : ' roles'))]));
       g.addEventListener('pointerleave', () => hideTip(host));
+      const choose = () => { hlCity = k; drawCities(); openJobDrawer(k + ' jobs', 'Location · ' + k, DATA.jobs.filter(j => (j.city||j.location||'').toLowerCase() === k.toLowerCase())); };
+      g.addEventListener('click', choose); g.addEventListener('keydown', e => {if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
       svg.appendChild(g);
     }
     host.appendChild(svg);
@@ -505,6 +559,8 @@
       d.append(l, el('b', {style: 'font-weight:500'}, String(v)));
       const on = () => { hlCity = k; drawMap(); host.querySelectorAll('.city').forEach((n) => n.classList.toggle('hl', n === d)); };
       const off = () => { hlCity = null; drawMap(); d.classList.remove('hl'); };
+      const choose = () => openJobDrawer(k + ' jobs', 'Location · ' + k, DATA.jobs.filter(j => (j.city||j.location||'').toLowerCase() === k.toLowerCase()));
+      d.addEventListener('click', choose); d.addEventListener('keydown', e => {if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
       d.addEventListener('pointerenter', on); d.addEventListener('pointerleave', off); d.addEventListener('focus', on); d.addEventListener('blur', off);
       host.appendChild(d);
     }
