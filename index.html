@@ -259,6 +259,13 @@
   button:focus-visible{outline:3px solid var(--acc-soft)!important;outline-offset:2px!important}
   @media(max-width:760px){nav button{gap:7px!important;min-height:36px;padding:8px 10px!important}nav button .nav-icon{width:16px;height:16px}}
 
+
+  .apply-state{appearance:none;border:1px solid var(--line2);background:var(--card2);color:var(--fg);border-radius:8px;padding:7px 10px;font:600 11.5px inherit;cursor:pointer;white-space:nowrap}
+  .apply-state:hover:not(:disabled){border-color:var(--acc);color:var(--acc);background:var(--acc-soft)}
+  .apply-state:disabled{color:var(--grn);border-color:color-mix(in srgb,var(--grn) 28%,transparent);background:color-mix(in srgb,var(--grn) 9%,transparent);cursor:default}
+  .drawer-actions .apply-state{margin-left:auto}
+  .foot .apply-state{margin-left:6px}
+
 </style>
 </head>
 <body>
@@ -434,6 +441,22 @@
   const chance = (j) => funnel(j).offer;
   const anyOf = (list, key) => list.length ? 1 - list.reduce((p, j) => p * (1 - funnel(j, status(j) === 'Not applied' ? 'Applied' : null)[key]), 1) : null;
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(local)); } catch (e) {} };
+  function markApplied(j) {
+    local[j.id] = Object.assign(local[j.id] || {}, {
+      status: 'Applied',
+      appliedOn: new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'})
+    });
+    save();
+    renderAll();
+  }
+  function appliedAction(j) {
+    const b = el('button', {class: 'apply-state' + (status(j) === 'Not applied' ? '' : ' is-done'),
+      type: 'button', 'aria-label': status(j) === 'Not applied' ? 'Mark ' + j.role + ' at ' + j.company + ' as applied' : 'Application marked as applied'});
+    b.textContent = status(j) === 'Not applied' ? 'Mark applied' : 'Applied ✓';
+    b.disabled = status(j) !== 'Not applied';
+    if (!b.disabled) b.addEventListener('click', () => markApplied(j));
+    return b;
+  }
 
   function tipFor(host) { let t = host.querySelector('.tip'); if (!t) { t = el('div', {class: 'tip', hidden: ''}); host.appendChild(t); } return t; }
   function showTip(host, x, y, html) { const t = tipFor(host); t.replaceChildren(...html); t.hidden = false; t.style.left = x + 'px'; t.style.top = y + 'px'; }
@@ -591,6 +614,7 @@
       actions.append(el('span', {class:'chip l'}, j.fit == null ? 'Not scored' : pct(j.fit) + ' match'));
       const u = safe(j.url);
       if (u) actions.appendChild(el('a', {href:u,target:'_blank',rel:'noopener noreferrer'}, 'View & apply ↗'));
+      actions.appendChild(appliedAction(j));
       item.appendChild(actions); host.appendChild(item);
     });
     $('#jobDrawer').classList.add('open'); $('#jobDrawer').setAttribute('aria-hidden','false');
@@ -774,6 +798,7 @@
       const f = el('div', {class: 'foot'}); const u = safe(j.url);
       f.append(el('span', {class: 'why', style: 'margin:0'}, j.source));
       if (u) f.appendChild(el('a', {class: 'apply', href: u, target: '_blank', rel: 'noopener noreferrer'}, 'Apply'));
+      f.appendChild(appliedAction(j));
       c.append(h, tags, el('div', {class: 'why'}, j.why), el('div', {class: 'why warn'}, j.watch ? '⚠︎ ' + j.watch : ''), f);
       host.appendChild(c);
     }
@@ -791,7 +816,7 @@
     for (const j of DATA.jobs.filter((j) => !allCity || (j.city || j.location) === allCity).sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1))) {
       const tr = el('tr');
       const r = el('td'); r.append(el('div', {style: 'font-weight:500'}, j.role + ' · ' + j.company), el('div', {class: 'why'}, j.why));
-      const ap = el('td'); const u = safe(j.url); if (u) ap.appendChild(el('a', {class: 'apply', href: u, target: '_blank', rel: 'noopener noreferrer'}, 'Apply'));
+      const ap = el('td'); const u = safe(j.url); if (u) ap.appendChild(el('a', {class: 'apply', href: u, target: '_blank', rel: 'noopener noreferrer'}, 'Apply')); ap.appendChild(appliedAction(j));
       const fit = el('td'); fit.appendChild(el('span', {class: 'chip ' + (j.fit == null ? 'g' : j.fit >= 0.8 ? '' : j.fit >= 0.65 ? 'y' : 'g')}, j.fit == null ? '—' : pct(j.fit)));
       tr.append(fit, r, el('td', {}, j.location), el('td', {}, j.mode), el('td', {}, j.experience), el('td', {}, j.posted), el('td', {}, j.source), ap);
       tb.appendChild(tr);
