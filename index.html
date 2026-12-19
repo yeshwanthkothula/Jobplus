@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -369,7 +369,32 @@ nav button{box-sizing:border-box}
 @media(max-width:720px){.tbl td[data-label]:before{display:block;margin-bottom:4px}.tbl td:empty{display:none}.tbl td .editJD{margin-left:8px}}
 #mailStatus{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-align:left}
 #mailStatus:hover{text-decoration:underline}
+.appearance{display:flex;align-items:center;gap:14px}
+#theme{display:flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:24px;padding:9px 12px;background:var(--card);color:var(--fg);cursor:pointer;font:inherit;font-size:13px}
+#theme svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#theme .sun,html[data-theme=midnight] #theme .moon{display:none}
+html[data-theme=midnight] #theme .sun{display:block}
+html[data-theme=midnight]{color-scheme:dark;--bg:#0c0d15;--card:#161722;--card2:#202231;--fg:#f5f4fe;--mute:#b5b6cb;--dim:#a2a4be;--line:#292b3b;--line2:#393b51;--acc:#b9a3ff;--acc-soft:#332a51;--grn:#72e3c6;--org:#ffbf77;--grid:#35364d;--dot:#494962;--ind:#939eff;--red:#ff8d9a;--pur:#e397fa;--teal:#6bdbff}
+[data-theme=midnight] body{background:radial-gradient(ellipse at 73% 0%,#211c37 0,transparent 50%) no-repeat var(--bg);background-size:100% 840px}
+[data-theme=midnight] #profile{background:#413362;color:#e7dcff}
+[data-theme=midnight] .hero{background:radial-gradient(ellipse 30% 165% at 89% 116%,#ca81ed 0%,transparent 77%),radial-gradient(ellipse 55% 270% at 79% -86%,#7156de 10%,transparent 72%),linear-gradient(116deg,#26203f,#382a70 74%,#4b3584);box-shadow:inset 0 0 0 1px #bb9bff35}
+[data-theme=midnight] .hero svg{stroke:#ecd7ff;opacity:.42;transform:scaleY(-1)}
+[data-theme=midnight] .hero span{color:#e2dcfb}
+[data-theme=midnight] #bestTotal{color:#b9f7e4}
+[data-theme=midnight] .score.hi{color:#87ebcf;background:#173631}
+[data-theme=midnight] .item:hover .launch,[data-theme=midnight] a.apply,[data-theme=midnight] #cal .d.today,[data-theme=midnight] #scoreNow{background:#bea7ff;color:#1e133a}
+[data-theme=midnight] .item:hover{background:#ffffff05}
+[data-theme=midnight] .card,[data-theme=midnight] .jc{box-shadow:0 8px 32px #0001}
+[data-theme=midnight] .stage i{background:linear-gradient(90deg,#876be7,#c7baff)}
+[data-theme=midnight] nav button[aria-selected=true]{background:var(--acc-soft);color:#e4d9ff}
+[data-theme=midnight] .seg button[aria-pressed=true]{background:#42355c;color:white}
+@media(max-width:970px){#theme span{display:none}#theme{padding:9px}.appearance{gap:8px}}
+@media(max-width:720px){#theme span{display:inline}#theme{padding:7px 10px;font-size:12px}}
 </style>
+
+<script type="text/javascript">
+try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement.dataset.theme='forest'}catch{}
+</script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
@@ -393,7 +418,9 @@ nav button{box-sizing:border-box}
       <button role="tab" aria-selected="false" data-tab="new"><svg class="nav-icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span>New jobs</span><span id="newCount" class="chip l"></span></button>
       <button role="tab" aria-selected="false" data-tab="all"><svg class="nav-icon" aria-hidden="true"><use href="#i-search"/></svg><span>All roles</span></button>
     </nav>
-    <button id="profile" aria-label="Résumé and Gmail settings" title="Résumé and Gmail settings">YK</button>
+    <div class="appearance"><button id="theme" type="button" aria-label="Switch theme">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span id="themeLabel">Forest</span></button>
+    <button id="profile" aria-label="Résumé and Gmail settings" title="Résumé and Gmail settings">YK</button></div>
     <div class="who">
       <div class="avatar">YK</div>
       <div><b>Yeshwanth Kothula</b><small>Senior Product Designer · Hyderabad</small></div>
@@ -1228,6 +1255,20 @@ nav button{box-sizing:border-box}
   document.addEventListener('visibilitychange',()=>{poll();resumeMail();});
   resumeMail();restoreGoogle();if(!document.hidden)checkSetup();
 
+  const themeRoot=document.documentElement;
+  function themeLabel(){
+    const next=themeRoot.dataset.theme==='midnight'?'Forest':'Midnight';
+    $('#themeLabel').textContent=next;
+    $('#theme').title='Switch to '+next;
+    $('#theme').setAttribute('aria-label','Switch to '+next+' theme');
+  }
+  themeLabel();
+  $('#theme').onclick=()=>{
+    const theme=themeRoot.dataset.theme==='midnight'?'forest':'midnight';
+    themeRoot.dataset.theme=theme;
+    try{localStorage.setItem('jobplus-theme',theme)}catch{}
+    themeLabel();renderAll();
+  };
   $('#profile').onclick=()=>{checkSetup();$('#prefs').showModal();};
   $('#dismiss').onclick=()=>$('#prefs').close();
   $('#browse').onclick=()=>{reviewOnly=false;allCity='';$('nav button[data-tab="all"]').click();};
