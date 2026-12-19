@@ -195,7 +195,8 @@ export default {
         return new Response("Gmail connection failed: " + (error.message || "Unknown error"), { status: 400 });
       }
     }
-\n    if (url.pathname === "/api/health" && request.method === "GET") {
+
+    if (url.pathname === "/api/health" && request.method === "GET") {
       try {
         const row = await env.DB.prepare("SELECT 1 AS ok").first();
         return json({ ok: true, service: "Jobplus API", database: row?.ok === 1 ? "connected" : "unavailable" }, 200, origin);
