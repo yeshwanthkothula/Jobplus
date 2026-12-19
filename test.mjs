@@ -53,7 +53,7 @@ assert.ok(Date.parse(summary.syncedAt))
 assert.equal(summary.replies[0].stage,'Applied')
 assert.equal(reads,1)
 console.log('Scheduled sync and cache passed')
-const base='https://jobplus.yeshwanthkothula1.workers.dev/api/gmail/'
+const base='https://jobplus.yeshwanth-kothula.workers.dev/api/gmail/'
 const visit=(path,headers={})=>worker.fetch(new Request(base+path,{headers}),env)
 env.OAUTH_STATE_SECRET='test-only'
 const start=await visit('login')
