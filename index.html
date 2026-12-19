@@ -367,6 +367,8 @@ nav button{box-sizing:border-box}
 .explain summary{cursor:pointer;font-size:12px;color:var(--acc);margin-top:5px}
 .tbl .editJD{margin:4px 0;white-space:nowrap}
 @media(max-width:720px){.tbl td[data-label]:before{display:block;margin-bottom:4px}.tbl td:empty{display:none}.tbl td .editJD{margin-left:8px}}
+#mailStatus{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+#mailStatus:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -403,7 +405,7 @@ nav button{box-sizing:border-box}
     <textarea id="resume" rows="4" placeholder="Résumé text" aria-label="Résumé text"></textarea>
     <button id="scoreNow">Update matches</button>
     <p><a href="https://mail.google.com/mail/u/0/#search/from%3Alinkedin.com%20newer_than%3A14d" target="_blank" rel="noreferrer">View recent LinkedIn emails in Gmail ↗</a></p>
-    <details><summary>Optional Gmail sync · requires Worker setup</summary><p>Read LinkedIn alerts and review application emails. Your owner key lasts for this tab.</p>
+    <details><summary>Optional Gmail sync · requires Worker setup</summary><p>Gmail checks every 5 minutes after connection. LinkedIn jobs appear after the alert email arrives. Your owner key lasts for this tab.</p>
     <input type="password" autocomplete="off" placeholder="Worker owner key" aria-label="Worker owner key" id="owner">
     <button hidden id="enableLive">Enable live feed</button> <button id="connect">Connect Gmail</button> <button id="sync">Sync now</button> <button id="lock">Lock inbox</button>
     <div id="mail"></div></details>
@@ -417,7 +419,7 @@ nav button{box-sizing:border-box}
     <div class="drawer-list" id="drawerList"></div>
   </aside>
 
-  <div class="heading"><div><h1 id="title">Overview</h1><div class="status"><i></i><span id="boardState" role="status">Checking free employer boards…</span><span hidden id="liveState"></span>
+  <div class="heading"><div><h1 id="title">Overview</h1><div class="status"><i></i><span id="boardState" role="status">Checking free employer boards…</span><button type="button" id="mailStatus" title="Open Gmail settings">Gmail & LinkedIn alerts · Offline</button><span hidden id="liveState"></span>
     </div></div><div class="filters"><button id="review" class="editJD">Needs a JD</button><label>Minimum fit <select id="cutoff" style="padding:6px;border-radius:8px"><option value="0">Any score</option><option value="0.5">50%</option><option value="0.7" selected>70%</option><option value="0.8">80%</option><option value="0.9">90%</option></select></label></div></div>
   <section id="tab-overview">
     <div class="hero">
@@ -1059,22 +1061,35 @@ nav button{box-sizing:border-box}
     return b;
   }
   const api='https://jobplus.yeshwanthkothula1.workers.dev/api/gmail/';
-  let generation=0, busy=false;
-  async function sync(connect=false) {
+  let generation=0, busy=false, mailTimer;
+  const mailInterval=5*60*1000;
+  const mailStatus=$('#mailStatus');
+  const mailTime=value=>new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:true})+' IST';
+  mailStatus.onclick=()=>{
+    $('#prefs').showModal();$('#setup').open=true;$('#setup details').open=true;
+  };
+  function queueMail(){
+    clearTimeout(mailTimer);
+    if(!sessionStorage.getItem('owner'))return;
+    const wait=mailInterval-Date.now()%mailInterval+12000;
+    mailTimer=setTimeout(()=>{if(!document.hidden)sync(false,true);},wait);
+  }
+  async function sync(connect=false,automatic=false) {
     if(busy)return;
-    const key=$('#owner').value.trim()||sessionStorage.getItem('owner')||sessionStorage.getItem('liveKey');
+    const key=automatic?sessionStorage.getItem('owner'):$('#owner').value.trim()||sessionStorage.getItem('owner')||sessionStorage.getItem('liveKey');
     const state=$('#syncState');
     if(!key){state.textContent='Enter your owner key';return;}
     busy=true;
     const current=++generation;
-    state.textContent='Checking Gmail…';
+    state.textContent='Checking Gmail…';mailStatus.textContent='Checking Gmail & LinkedIn alerts…';
     try {
-      const r=await fetch(api+(connect?'start':'inbox'),{method:connect?'GET':'POST',headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(30000)});
+      const r=await fetch(api+(connect?'start':automatic?'inbox?auto=1':'inbox'),{method:connect?'GET':'POST',headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(30000)});
       const data=await r.json();
       if(current!==generation)return;
       if(!r.ok)throw Error(data.error||'Check owner key');
       sessionStorage.setItem('owner',key);$('#owner').value='';
       if(connect){location.assign(data.url);return;}
+      if(!Array.isArray(data.jobs)||!Array.isArray(data.replies))throw Error('Invalid inbox response');
       alerts=data.jobs;refresh();
       const host=$('#mail');host.replaceChildren();
       for(const m of data.replies.sort((a,b)=>b.day.localeCompare(a.day))) {
@@ -1091,13 +1106,18 @@ nav button{box-sizing:border-box}
         };
         if(!Object.values(local).some(x=>x.mail===m.id)){row.append(select,link);host.append(row);}
       }
-      state.textContent='Synced '+new Date().toLocaleTimeString()+' · '+host.childElementCount+' emails to review';
-    } catch(e){if(current===generation)state.textContent=e.message;}
-    finally{busy=false;}
+      mailStatus.textContent='Gmail & LinkedIn alerts · '+mailTime(data.syncedAt||Date.now())+' · Every 5 min';
+      state.textContent='Synced '+mailTime(data.syncedAt||Date.now())+' · '+host.childElementCount+' emails to review';
+    } catch(e){if(current===generation){
+      state.textContent=e.message;
+      mailStatus.textContent='Gmail sync failed · Check settings';
+    }}
+    finally{busy=false;if(current===generation)queueMail();}
   }
   $('#connect').onclick=()=>sync(true);
   $('#sync').onclick=()=>sync();
   $('#lock').onclick=()=>{
+    clearTimeout(mailTimer);mailStatus.textContent='Gmail & LinkedIn alerts · Locked';
     generation++;sessionStorage.removeItem('liveKey');live=[];$('#liveState').textContent='Live feed disconnected';sessionStorage.removeItem('owner');$('#owner').value='';alerts=[];$('#mail').replaceChildren();refresh();$('#syncState').textContent='Inbox locked';
   };
   async function checkLive(){
@@ -1167,7 +1187,7 @@ nav button{box-sizing:border-box}
     checkBoards();
     checkLive();
     if(document.hidden)return;
-    if(sessionStorage.getItem('owner'))sync();
+
     try{
       const r=await fetch('jobs.json',{cache:'no-store'});
       const d=await r.json();
@@ -1175,7 +1195,11 @@ nav button{box-sizing:border-box}
     }catch{}
   }
   setInterval(poll,60000);
-  document.addEventListener('visibilitychange',poll);
+  function resumeMail(){
+    if(!document.hidden&&sessionStorage.getItem('owner'))sync(false,true);
+  }
+  document.addEventListener('visibilitychange',()=>{poll();resumeMail();});
+  resumeMail();
 
   $('#profile').onclick=()=>$('#prefs').showModal();
   $('#dismiss').onclick=()=>$('#prefs').close();
