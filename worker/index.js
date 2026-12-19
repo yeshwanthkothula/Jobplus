@@ -28,7 +28,7 @@ async function signState(payload, secret) {
   return base64url(data) + "." + base64url(new Uint8Array(signature));
 }
 
-async function verifyState(state, secret) {
+async function verifyState(state, secret, purpose='gmail-connect',owner) {
   const [payloadPart, signaturePart] = String(state || "").split(".");
   if (!payloadPart || !signaturePart) return false;
   const data = fromBase64url(payloadPart);
@@ -36,7 +36,7 @@ async function verifyState(state, secret) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
   if (!await crypto.subtle.verify("HMAC", key, signature, data)) return false;
   const payload = JSON.parse(new TextDecoder().decode(data));
-  return payload.exp > Date.now() && payload.purpose === "gmail-connect";
+  return payload.exp > Date.now() && payload.purpose === purpose && (!owner || payload.owner===owner);
 }
 
 async function encryptToken(token, secret) {
@@ -121,9 +121,26 @@ async function syncJobs(env) {
   return { imported: statements.length, feedUpdated: feed.updated || null };
 }
 
-async function configuredOwner(env){
-  if(env.OWNER_EMAIL)return env.OWNER_EMAIL.trim().toLowerCase();
-  return (await env.DB.prepare("SELECT email_address FROM gmail_connections WHERE id='primary'").first().catch(()=>null))?.email_address?.toLowerCase();
+function configuredOwner(env){
+  return env.OWNER_EMAIL?.trim().toLowerCase();
+}
+
+const appOrigin = new URL(GMAIL_REDIRECT_URI).origin;
+const cookie = (req,name)=> (req.headers.get('Cookie')||'').split(';').map(v=>v.trim()).find(v=>v.startsWith(name+'='))?.slice(name.length+1);
+const sessionName='__Host-jobplus';
+const stateName='__Host-gmailstate';
+function redirectWithCookie(location,name,value,seconds){
+  return new Response(null,{status:303,headers:{
+    Location:location,'Cache-Control':'no-store','Referrer-Policy':'no-referrer',
+    'Set-Cookie':name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+seconds
+  }});
+}
+async function sessionAllowed(request,env){
+  const value=cookie(request,sessionName);
+  if(!value || !env.OAUTH_STATE_SECRET || !configuredOwner(env))return false;
+  if(request.method==='POST' && request.headers.get('Origin')!==appOrigin)return false;
+  try{return await verifyState(value,env.OAUTH_STATE_SECRET,'owner-session',configuredOwner(env));}
+  catch{return false;}
 }
 
 export default {
@@ -163,17 +180,23 @@ export default {
       const google=Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
       const storage=Boolean(env.DB && env.OAUTH_STATE_SECRET && env.TOKEN_ENCRYPTION_KEY);
       const owner=Boolean(env.DB && await configuredOwner(env));
-      return json({google,storage,owner},200,origin);
+      return json({google,storage,owner,db:Boolean(env.DB),state:Boolean(env.OAUTH_STATE_SECRET),encryption:Boolean(env.TOKEN_ENCRYPTION_KEY),client:Boolean(env.GOOGLE_CLIENT_ID),secret:Boolean(env.GOOGLE_CLIENT_SECRET)},200,origin);
     }
-    if (url.pathname.startsWith("/api/gmail/") && url.pathname !== "/api/gmail/callback") {
-      if (!env.OWNER_KEY || request.headers.get("Authorization") !== "Bearer " + env.OWNER_KEY)
+    if(url.pathname==='/api/gmail/logout' && request.method==='POST' && origin===appOrigin)
+      return redirectWithCookie('/',sessionName,'',0);
+    if(url.pathname==='/api/gmail/session' && request.method==='GET')
+      return json({active:await sessionAllowed(request,env)},200,origin);
+    const interactive=url.pathname==='/api/gmail/login' && request.method==='GET';
+    if (!interactive && url.pathname.startsWith("/api/gmail/") && url.pathname !== "/api/gmail/callback") {
+      if (!(env.OWNER_KEY && request.headers.get("Authorization")==="Bearer "+env.OWNER_KEY)
+          && !await sessionAllowed(request,env))
         return json({error:"Owner access required"},401,origin);
     }
     if (url.pathname === "/api/gmail/inbox" && request.method === "POST") {
       try {
         await ensureGmailTable(env);
         const row = await env.DB.prepare("SELECT * FROM gmail_connections WHERE id='primary'").first();
-        if (!row || !env.OWNER_EMAIL || row.email_address.toLowerCase() !== env.OWNER_EMAIL.toLowerCase())
+        if (!row || !env.OWNER_EMAIL || row.email_address.toLowerCase() !== configuredOwner(env))
           return json({error:"Connect your Gmail account"},409,origin);
         const last=Date.parse((row.last_synced_at||'').replace(' ','T')+'Z');
         if(url.searchParams.get('auto')==='1' && last>=Math.floor(Date.now()/300000)*300000)
@@ -191,11 +214,13 @@ export default {
       }
     }
 
-    if (url.pathname === "/api/gmail/start" && request.method === "GET") {
+    if (interactive || (url.pathname === "/api/gmail/start" && request.method === "GET")) {
+      if(!configuredOwner(env)||!env.DB||!env.GOOGLE_CLIENT_SECRET||!env.TOKEN_ENCRYPTION_KEY)
+        return json({error:'Configure owner email, Gmail OAuth and D1 in Cloudflare first.'},503,origin);
       if (!env.GOOGLE_CLIENT_ID || !env.OAUTH_STATE_SECRET) {
         return json({ error: "Google OAuth is not configured yet. Add GOOGLE_CLIENT_ID and OAUTH_STATE_SECRET as Worker secrets." }, 503, origin);
       }
-      const payload = JSON.stringify({ purpose: "gmail-connect", exp: Date.now() + 10 * 60 * 1000 });
+      const payload = JSON.stringify({ purpose: "gmail-connect", interactive, nonce:crypto.randomUUID(), exp: Date.now() + 10 * 60 * 1000 });
       const state = await signState(payload, env.OAUTH_STATE_SECRET);
       const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
       auth.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
@@ -204,8 +229,9 @@ export default {
       auth.searchParams.set("scope", "openid email https://www.googleapis.com/auth/gmail.readonly");
       auth.searchParams.set("access_type", "offline");
       auth.searchParams.set("prompt", "consent");
-      auth.searchParams.set("include_granted_scopes", "true");
+
       auth.searchParams.set("state", state);
+      if(interactive)return redirectWithCookie(auth.toString(),stateName,state,600);
       return json({url:auth.toString()},200,origin);
     }
 
@@ -218,6 +244,9 @@ export default {
       }
       try {
         if (!await verifyState(state, env.OAUTH_STATE_SECRET)) return new Response("Invalid or expired OAuth state. Please start again from Jobplus.", { status: 400 });
+        const flow=JSON.parse(new TextDecoder().decode(fromBase64url(state.split('.')[0])));
+        if(flow.interactive && cookie(request,stateName)!==state)
+          return new Response('Please restart Google sign-in in this browser.',{status:400});
         const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -235,14 +264,23 @@ export default {
           headers: { Authorization: "Bearer " + tokens.access_token }
         });
         const profile = await profileResponse.json();
-        if (!profileResponse.ok || !profile.email) throw new Error("Could not verify the Google account email.");
-        if (!env.OWNER_EMAIL || profile.email.toLowerCase() !== env.OWNER_EMAIL.toLowerCase()) return new Response("Owner account required",{status:403});
+        if(!tokens.scope?.split(' ').includes('https://www.googleapis.com/auth/gmail.readonly'))
+          return new Response('Gmail read access was not granted. Return to Jobplus to reconnect.',{status:403});
+        if (!profileResponse.ok || !profile.email_verified || !profile.email) throw new Error("Could not verify the Google account email.");
+        if (!env.OWNER_EMAIL || profile.email.toLowerCase() !== configuredOwner(env)) return new Response("Owner account required",{status:403});
         const encrypted = await encryptToken(tokens.refresh_token, env.TOKEN_ENCRYPTION_KEY);
         await ensureGmailTable(env);
+        const prior=await env.DB.prepare("SELECT email_address FROM gmail_connections WHERE id='primary'").first();
+        if(prior && prior.email_address.toLowerCase()!==configuredOwner(env))return new Response('Clear the previous mailbox before switching owner.',{status:409});
         await env.DB.prepare(
-          "INSERT INTO gmail_connections (id, email_address, scope, encrypted_refresh_token, token_iv) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET email_address=excluded.email_address, scope=excluded.scope, encrypted_refresh_token=excluded.encrypted_refresh_token, token_iv=excluded.token_iv, connected_at=CURRENT_TIMESTAMP"
+          "INSERT INTO gmail_connections (id, email_address, scope, encrypted_refresh_token, token_iv) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET email_address=excluded.email_address, scope=excluded.scope, encrypted_refresh_token=excluded.encrypted_refresh_token, token_iv=excluded.token_iv, last_synced_at=NULL, connected_at=CURRENT_TIMESTAMP"
         ).bind("primary", profile.email, tokens.scope || "https://www.googleapis.com/auth/gmail.readonly", encrypted.ciphertext, encrypted.iv).run();
-        return Response.redirect(JOBPLUS_APP_URL + "?gmail=connected", 302);
+        if(flow.interactive){
+          const lifetime=8*3600;
+          const signed=await signState(JSON.stringify({owner:configuredOwner(env),purpose:'owner-session',exp:Date.now()+lifetime*1000}),env.OAUTH_STATE_SECRET);
+          return redirectWithCookie('/?gmail=connected',sessionName,signed,lifetime);
+        }
+        return Response.redirect(JOBPLUS_APP_URL + "?gmail=connected" , 302);
       } catch (error) {
         return new Response("Gmail connection failed: " + (error.message || "Unknown error"), { status: 400 });
       }
@@ -304,12 +342,12 @@ export default {
 
   async scheduled(controller, env, ctx) {
     if(new Date(controller.scheduledTime).getUTCMinutes()===15)ctx.waitUntil(syncJobs(env));
-    if(!env.OWNER_EMAIL || !env.OWNER_KEY || !env.TOKEN_ENCRYPTION_KEY ||
+    if(!env.OWNER_EMAIL || !env.TOKEN_ENCRYPTION_KEY ||
        !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET)return;
     ctx.waitUntil((async()=>{
       await ensureGmailTable(env);
       const row=await env.DB.prepare("SELECT * FROM gmail_connections WHERE id='primary'").first();
-      if(!row || row.email_address.toLowerCase()!==env.OWNER_EMAIL.toLowerCase())return;
+      if(!row || row.email_address.toLowerCase()!==configuredOwner(env))return;
       const last=Date.parse((row.last_synced_at||'').replace(' ','T')+'Z');
       if(last>=controller.scheduledTime)return;
       await inbox(env,row,fromBase64url);
