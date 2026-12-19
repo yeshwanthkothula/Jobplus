@@ -53,3 +53,28 @@ assert.ok(Date.parse(summary.syncedAt))
 assert.equal(summary.replies[0].stage,'Applied')
 assert.equal(reads,1)
 console.log('Scheduled sync and cache passed')
+const base='https://jobplus.yeshwanthkothula1.workers.dev/api/gmail/'
+const visit=(path,headers={})=>worker.fetch(new Request(base+path,{headers}),env)
+env.OAUTH_STATE_SECRET='test-only'
+const start=await visit('login')
+assert.equal(start.status,303)
+const state=new URL(start.headers.get('location')).searchParams.get('state')
+const cookie=start.headers.get('set-cookie').split(';')[0]
+const callback='callback?code=mock&state='+encodeURIComponent(state)
+assert.equal((await visit(callback)).status,400)
+let address='other@example.org'
+globalThis.fetch=async url=>Response.json(url.includes('oauth2.googleapis.com')?
+ {access_token:'test',refresh_token:'test',scope:'https://www.googleapis.com/auth/gmail.readonly'}:
+ {email:address,email_verified:true})
+assert.equal((await visit(callback,{cookie})).status,403)
+address=env.OWNER_EMAIL
+const ok=await visit(callback,{cookie})
+assert.equal(ok.status,303)
+const ownerCookie=ok.headers.get('set-cookie').split(';')[0]
+assert.equal((await (await visit('session',{cookie:ownerCookie})).json()).active,true)
+assert.equal((await (await visit('session')).json()).active,false)
+const link='https://www.linkedin.com/jobs/view/456789012'
+const alert=parseMail({internalDate:Date.now(),payload:{headers:[{name:'From',value:'Jobs <jobs@linkedin.com>'},{name:'Subject',value:'Jobs'}],mimeType:'text/html',body:{data:btoa('<a href="'+encodeURIComponent(link)+'">View job</a><a href="'+link+'">Product Designer</a>')}}})
+assert.equal(alert.jobs.length,1)
+assert.equal(alert.jobs[0].role,'Product Designer')
+console.log('Google flow and LinkedIn alert tests passed')
