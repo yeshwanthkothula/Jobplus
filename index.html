@@ -405,9 +405,13 @@ nav button{box-sizing:border-box}
     <textarea id="resume" rows="4" placeholder="Résumé text" aria-label="Résumé text"></textarea>
     <button id="scoreNow">Update matches</button>
     <p><a href="https://mail.google.com/mail/u/0/#search/from%3Alinkedin.com%20newer_than%3A14d" target="_blank" rel="noreferrer">View recent LinkedIn emails in Gmail ↗</a></p>
-    <details><summary>Optional Gmail sync · requires Worker setup</summary><p>Gmail checks every 5 minutes after connection. LinkedIn jobs appear after the alert email arrives. Your owner key lasts for this tab.</p>
+    <details><summary>Gmail & LinkedIn alerts</summary><p>Gmail checks every 5 minutes after connection. LinkedIn jobs appear after the alert email arrives. Google sign-in opens the private inbox on the Cloudflare dashboard. Its local résumé and tracker are separate from GitHub Pages.</p>
+    <p id="mailSetup" role="status"></p>
+    <button type="button" id="googleLogin">Continue with Google</button>
+    <a href="https://www.linkedin.com/my-items/job-alerts/" target="_blank" rel="noreferrer">Manage LinkedIn alerts ↗</a>
+    <details><summary>Advanced · owner key</summary>
     <input type="password" autocomplete="off" placeholder="Worker owner key" aria-label="Worker owner key" id="owner">
-    <button hidden id="enableLive">Enable live feed</button> <button id="connect">Connect Gmail</button> <button id="sync">Sync now</button> <button id="lock">Lock inbox</button>
+    <button hidden id="enableLive">Enable live feed</button> <button id="connect">Connect Gmail</button> </details><button id="sync">Sync now</button> <button id="lock">Lock inbox</button>
     <div id="mail"></div></details>
   </details>
 
@@ -1061,16 +1065,38 @@ nav button{box-sizing:border-box}
     return b;
   }
   const api='https://jobplus.yeshwanthkothula1.workers.dev/api/gmail/';
-  let generation=0, busy=false, mailTimer;
+  let generation=0, busy=false, mailTimer, signedIn=false;
+  const onWorker=location.origin===new URL(api).origin;
+  async function checkSetup(){
+    const note=$('#mailSetup');
+    try{
+      const r=await fetch(api+'readiness',{cache:'no-store'});
+      if(!r.ok)throw Error();
+      const config=await r.json();
+      const missing=Object.entries({client:'GOOGLE_CLIENT_ID',secret:'GOOGLE_CLIENT_SECRET',owner:'OWNER_EMAIL',state:'OAUTH_STATE_SECRET',encryption:'TOKEN_ENCRYPTION_KEY',db:'DB binding'}).filter(([field])=>!config[field]).map(([,name])=>name);
+      note.textContent=missing.length?'Missing in Cloudflare: '+missing.join(', '):'Ready for owner sign-in. Gmail read access is required.';
+      $('#googleLogin').disabled=missing.length>0;
+      if(missing.length&&!signedIn)mailStatus.textContent='Gmail & LinkedIn · Setup required';
+      return !missing.length;
+    }catch{note.textContent='Could not check Gmail setup. Retry in a moment.';return false;}
+  }
+  $('#googleLogin').onclick=async()=>{if(await checkSetup())location.assign(api+'login');};
+  async function restoreGoogle(){
+    if(!onWorker || sessionStorage.getItem('owner'))return;
+    try{
+      signedIn=(await (await fetch(api+'session',{cache:'no-store'})).json()).active===true;
+      if(signedIn)resumeMail();
+    }catch{}
+  }
   const mailInterval=5*60*1000;
   const mailStatus=$('#mailStatus');
   const mailTime=value=>new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:true})+' IST';
   mailStatus.onclick=()=>{
-    $('#prefs').showModal();$('#setup').open=true;$('#setup details').open=true;
+    checkSetup();$('#prefs').showModal();$('#setup').open=true;$('#setup details').open=true;
   };
   function queueMail(){
     clearTimeout(mailTimer);
-    if(!sessionStorage.getItem('owner'))return;
+    if(!signedIn&&!sessionStorage.getItem('owner'))return;
     const wait=mailInterval-Date.now()%mailInterval+12000;
     mailTimer=setTimeout(()=>{if(!document.hidden)sync(false,true);},wait);
   }
@@ -1078,16 +1104,16 @@ nav button{box-sizing:border-box}
     if(busy)return;
     const key=automatic?sessionStorage.getItem('owner'):$('#owner').value.trim()||sessionStorage.getItem('owner')||sessionStorage.getItem('liveKey');
     const state=$('#syncState');
-    if(!key){state.textContent='Enter your owner key';return;}
+    if(!key&&(!signedIn||connect)){state.textContent='Continue with Google first';return;}
     busy=true;
     const current=++generation;
     state.textContent='Checking Gmail…';mailStatus.textContent='Checking Gmail & LinkedIn alerts…';
     try {
-      const r=await fetch(api+(connect?'start':automatic?'inbox?auto=1':'inbox'),{method:connect?'GET':'POST',headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(30000)});
+      const r=await fetch(api+(connect?'start':automatic?'inbox?auto=1':'inbox'),{method:connect?'GET':'POST',headers:key?{Authorization:'Bearer '+key}:{},signal:AbortSignal.timeout(30000)});
       const data=await r.json();
       if(current!==generation)return;
       if(!r.ok)throw Error(data.error||'Check owner key');
-      sessionStorage.setItem('owner',key);$('#owner').value='';
+      if(key)sessionStorage.setItem('owner',key);$('#owner').value='';
       if(connect){location.assign(data.url);return;}
       if(!Array.isArray(data.jobs)||!Array.isArray(data.replies))throw Error('Invalid inbox response');
       alerts=data.jobs;refresh();
@@ -1117,6 +1143,7 @@ nav button{box-sizing:border-box}
   $('#connect').onclick=()=>sync(true);
   $('#sync').onclick=()=>sync();
   $('#lock').onclick=()=>{
+    if(signedIn){signedIn=false;fetch(api+'logout',{method:'POST',redirect:'manual'}).catch(()=>{$('#syncState').textContent='Sign out failed. Close this browser session.';});}
     clearTimeout(mailTimer);mailStatus.textContent='Gmail & LinkedIn alerts · Locked';
     generation++;sessionStorage.removeItem('liveKey');live=[];$('#liveState').textContent='Live feed disconnected';sessionStorage.removeItem('owner');$('#owner').value='';alerts=[];$('#mail').replaceChildren();refresh();$('#syncState').textContent='Inbox locked';
   };
@@ -1196,12 +1223,12 @@ nav button{box-sizing:border-box}
   }
   setInterval(poll,60000);
   function resumeMail(){
-    if(!document.hidden&&sessionStorage.getItem('owner'))sync(false,true);
+    if(!document.hidden&&(signedIn||sessionStorage.getItem('owner')))sync(false,true);
   }
   document.addEventListener('visibilitychange',()=>{poll();resumeMail();});
-  resumeMail();
+  resumeMail();restoreGoogle();if(!document.hidden)checkSetup();
 
-  $('#profile').onclick=()=>$('#prefs').showModal();
+  $('#profile').onclick=()=>{checkSetup();$('#prefs').showModal();};
   $('#dismiss').onclick=()=>$('#prefs').close();
   $('#browse').onclick=()=>{reviewOnly=false;allCity='';$('nav button[data-tab="all"]').click();};
   $('#insights').ontoggle=()=>{if($('#insights').open)renderAll();};
