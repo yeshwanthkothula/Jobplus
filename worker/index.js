@@ -4,7 +4,60 @@ const corsHeaders = {
   "Access-Control-Max-Age": "86400"
 };
 
-const JOB_FEED = "https://raw.githubusercontent.com/yeshwanthkothula/Jobplus/main/jobs.json";
+
+const GMAIL_REDIRECT_URI = "https://jobplus.yeshwanthkothula1.workers.dev/api/gmail/callback";
+const JOBPLUS_APP_URL = "https://yeshwanthkothula.github.io/Jobplus/";
+
+function base64url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+}
+
+function fromBase64url(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+
+async function signState(payload, secret) {
+  const data = new TextEncoder().encode(payload);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, data);
+  return base64url(data) + "." + base64url(new Uint8Array(signature));
+}
+
+async function verifyState(state, secret) {
+  const [payloadPart, signaturePart] = String(state || "").split(".");
+  if (!payloadPart || !signaturePart) return false;
+  const data = fromBase64url(payloadPart);
+  const signature = fromBase64url(signaturePart);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+  if (!await crypto.subtle.verify("HMAC", key, signature, data)) return false;
+  const payload = JSON.parse(new TextDecoder().decode(data));
+  return payload.exp > Date.now() && payload.purpose === "gmail-connect";
+}
+
+async function encryptToken(token, secret) {
+  const material = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
+  const key = await crypto.subtle.importKey("raw", material, "AES-GCM", false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(token));
+  return { ciphertext: base64url(new Uint8Array(ciphertext)), iv: base64url(iv) };
+}
+
+async function ensureGmailTable(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS gmail_connections (
+    id TEXT PRIMARY KEY,
+    email_address TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    connected_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_synced_at TEXT,
+    encrypted_refresh_token TEXT NOT NULL,
+    token_iv TEXT NOT NULL
+  )`).run();
+}
+\nconst JOB_FEED = "https://raw.githubusercontent.com/yeshwanthkothula/Jobplus/main/jobs.json";
 
 function cors(origin) {
   const allowed = new Set([
@@ -76,7 +129,73 @@ export default {
       return new Response(null, { status: 204, headers: cors(origin) });
     }
 
-    if (url.pathname === "/api/health" && request.method === "GET") {
+
+    if (url.pathname === "/api/gmail/status" && request.method === "GET") {
+      try {
+        await ensureGmailTable(env);
+        const row = await env.DB.prepare("SELECT email_address, scope, connected_at, last_synced_at FROM gmail_connections ORDER BY connected_at DESC LIMIT 1").first();
+        return json({ connected: !!row, account: row?.email_address || null, scope: row?.scope || null, connectedAt: row?.connected_at || null, lastSyncedAt: row?.last_synced_at || null }, 200, origin);
+      } catch {
+        return json({ connected: false, error: "Gmail connection status is unavailable." }, 503, origin);
+      }
+    }
+
+    if (url.pathname === "/api/gmail/start" && request.method === "GET") {
+      if (!env.GOOGLE_CLIENT_ID || !env.OAUTH_STATE_SECRET) {
+        return json({ error: "Google OAuth is not configured yet. Add GOOGLE_CLIENT_ID and OAUTH_STATE_SECRET as Worker secrets." }, 503, origin);
+      }
+      const payload = JSON.stringify({ purpose: "gmail-connect", exp: Date.now() + 10 * 60 * 1000 });
+      const state = await signState(payload, env.OAUTH_STATE_SECRET);
+      const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+      auth.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
+      auth.searchParams.set("redirect_uri", GMAIL_REDIRECT_URI);
+      auth.searchParams.set("response_type", "code");
+      auth.searchParams.set("scope", "openid email https://www.googleapis.com/auth/gmail.readonly");
+      auth.searchParams.set("access_type", "offline");
+      auth.searchParams.set("prompt", "consent");
+      auth.searchParams.set("include_granted_scopes", "true");
+      auth.searchParams.set("state", state);
+      return Response.redirect(auth.toString(), 302);
+    }
+
+    if (url.pathname === "/api/gmail/callback" && request.method === "GET") {
+      const code = url.searchParams.get("code");
+      const state = url.searchParams.get("state");
+      if (url.searchParams.has("error")) return Response.redirect(JOBPLUS_APP_URL + "?gmail=denied", 302);
+      if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.OAUTH_STATE_SECRET || !env.TOKEN_ENCRYPTION_KEY) {
+        return new Response("Gmail OAuth configuration is incomplete. Check Worker secrets.", { status: 503 });
+      }
+      try {
+        if (!await verifyState(state, env.OAUTH_STATE_SECRET)) return new Response("Invalid or expired OAuth state. Please start again from Jobplus.", { status: 400 });
+        const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            code: code || "",
+            client_id: env.GOOGLE_CLIENT_ID,
+            client_secret: env.GOOGLE_CLIENT_SECRET,
+            redirect_uri: GMAIL_REDIRECT_URI,
+            grant_type: "authorization_code"
+          })
+        });
+        const tokens = await tokenResponse.json();
+        if (!tokenResponse.ok || !tokens.refresh_token) throw new Error("Google did not return a refresh token. Revoke the Jobplus grant in Google Account permissions and reconnect.");
+        const profileResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+          headers: { Authorization: "Bearer " + tokens.access_token }
+        });
+        const profile = await profileResponse.json();
+        if (!profileResponse.ok || !profile.email) throw new Error("Could not verify the Google account email.");
+        const encrypted = await encryptToken(tokens.refresh_token, env.TOKEN_ENCRYPTION_KEY);
+        await ensureGmailTable(env);
+        await env.DB.prepare(
+          "INSERT INTO gmail_connections (id, email_address, scope, encrypted_refresh_token, token_iv) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET email_address=excluded.email_address, scope=excluded.scope, encrypted_refresh_token=excluded.encrypted_refresh_token, token_iv=excluded.token_iv, connected_at=CURRENT_TIMESTAMP"
+        ).bind("primary", profile.email, tokens.scope || "https://www.googleapis.com/auth/gmail.readonly", encrypted.ciphertext, encrypted.iv).run();
+        return Response.redirect(JOBPLUS_APP_URL + "?gmail=connected", 302);
+      } catch (error) {
+        return new Response("Gmail connection failed: " + (error.message || "Unknown error"), { status: 400 });
+      }
+    }
+\n    if (url.pathname === "/api/health" && request.method === "GET") {
       try {
         const row = await env.DB.prepare("SELECT 1 AS ok").first();
         return json({ ok: true, service: "Jobplus API", database: row?.ok === 1 ? "connected" : "unavailable" }, 200, origin);
