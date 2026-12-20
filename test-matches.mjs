@@ -34,3 +34,27 @@ assert.equal(match({},jd,profile,null).fit,null)
 assert.match(match({},jd+' Sketch and React.').why,/Not found in résumé: sketch, react/)
 assert.ok(match({},jd+' Sketch and React.').fit<1)
 console.log('India, design title, résumé coverage and experience checks passed.')
+
+const merge=html.slice(html.indexOf('  function postingKey('),html.indexOf('  function refresh() {'))
+const local={'track':{status:'Interview',notes:'Keep notes'},'saved':{saved:true}}
+const {uniqueJobs}=runInNewContext(logic+'\n'+merge+'\n;({uniqueJobs})',{
+  URL,local,status:j=>local[j.id]?.status||j.status||'Not applied'
+})
+const base={company:'Example Pvt. Ltd.',role:'Sr. Product Designer',location:'Bangalore, Karnataka',id:'track',url:'https://in.linkedin.com/jobs/view/example-7654321?trk=test'}
+const copy={...base,id:'saved',company:'Example',role:'Senior Product Designer',location:'Bengaluru, India',description:jd,source:'Greenhouse',url:'https://boards.greenhouse.io/example/jobs/101?gh_src=abc'}
+const groups=uniqueJobs([copy,base,{...base,id:'alert',company:'LinkedIn alert',location:'See listing',url:'https://www.linkedin.com/jobs/view/7654321/'}])
+assert.equal(groups.length,1)
+assert.equal(groups[0].id,'track')
+assert.equal(groups[0].description,jd)
+assert.equal(local.track.notes,'Keep notes')
+assert.equal(local.track.saved,true)
+const distinct=attrs=>({...copy,id:'another',url:'https://example.com/careers/another',...attrs})
+assert.equal(uniqueJobs([copy,distinct({role:'Lead Product Designer'}),distinct({location:'Hyderabad',id:'third',url:''})]).length,3)
+assert.equal(uniqueJobs([copy,distinct({company:'Another',url:'https://example.com/?gh_jid=101'})]).length,1)
+assert.equal(uniqueJobs([base,distinct({url:base.url})]).length,1)
+assert.equal(uniqueJobs([copy,distinct({company:'Another'})]).length,2)
+assert.equal(uniqueJobs([copy,distinct({location:'London'})]).length,2)
+const weighted=match({},jd+' Analytics and Sketch.')
+assert.equal(Math.round(weighted.fit*100),77)
+assert.equal(weighted.missing.join(', '),'sketch, analytics')
+console.log('Posting identity, duplicate merging, tracker state and weighted scores passed.')
