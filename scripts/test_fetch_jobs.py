@@ -18,3 +18,32 @@ class CollectorTest(unittest.TestCase):
         for place in ("Remote", "Remote except India", "London", "Worldwide", "Indiana"):
             self.assertIsNone(self.candidate(place, jd="We have a team in India."))
         self.assertIsNotNone(self.candidate("Remote", jd="Open to applicants in India."))
+
+
+class BoardTest(unittest.TestCase):
+    def test_public_feeds_and_expiry(self):
+        from unittest.mock import patch
+        from scripts import fetch_jobs as jobs
+        base = dict(id=2, title="Product Designer")
+        url = "https://example.org/post/2"
+        jd = "Figma and prototyping"
+        for source, response in [
+            ("Greenhouse", {"jobs":[dict(base, location={"name":"Hyderabad, India"}, content=jd, absolute_url=url)]}),
+            ("Lever", [dict(text=base["title"], id=2, categories={"location":"Hyderabad"}, lists=[{"content":jd}], hostedUrl=url)]),
+            ("Ashby", {"jobs":[dict(base, location="India", descriptionPlain=jd, jobUrl=url)]}),
+        ]:
+            with patch.object(jobs, "get_json", return_value=response):
+                items = jobs.fetch_board(source, "test", "Example")
+                self.assertEqual(len(items), 1)
+                self.assertEqual(items[0]["description"], jd)
+                self.assertIsNone(items[0]["fit"])
+                self.assertEqual(items[0]["board"], source+"/test")
+        rows = {url:items[0], "manual":{"status":"Applied"}}
+        with patch.object(jobs, "BOARD_GROUPS", {"Ashby":{"test":"Example"}}):
+            with patch.object(jobs, "get_json", side_effect=TimeoutError):
+                self.assertEqual(jobs.refresh_boards(rows)["checked"], 0)
+                self.assertIn(url, rows)
+            with patch.object(jobs, "get_json", return_value={"jobs":[]}):
+                self.assertEqual(jobs.refresh_boards(rows)["checked"], 1)
+                self.assertNotIn(url, rows)
+                self.assertIn("manual", rows)
