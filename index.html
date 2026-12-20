@@ -197,7 +197,7 @@ body:has(dialog[open]){overflow:hidden}
 #setup #chooseResume .browse{color:var(--acc)}
 #setup #years{margin-left:8px}
 #setup #detected{line-height:1.6}
-#insights{display:grid;gap:20px}
+#insights{display:grid;gap:20px}#fitSummary button{display:block;margin-top:14px}
 #insights .pair{margin-bottom:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 #insights h2{margin-bottom:14px}
 #insights .seg{display:flex;gap:4px}
@@ -219,14 +219,14 @@ body.slim #sidebar{display:none}
 @media(max-width:1050px){#sidebar{display:none;--side:235px}body.menuOpen #sidebar{display:flex}.content{margin:0}#menu{display:flex}}
 @media(max-width:850px){.pair{grid-template-columns:minmax(0,1fr) 292px}.metrics svg{display:none}.metrics button{padding-left:9px}.jobrow{grid-template-columns:1.25fr 1.45fr .9fr .85fr 30px}.jobrow .loc{display:none}.activity,.calendar{padding:17px}.tabs{gap:16px}.tabs button{font-size:13px}}
 @media(max-width:740px){
-:root{--gutter:16px}.pair,#insights .pair,.mapwrap{grid-template-columns:minmax(0,1fr)}.bar{height:58px;gap:10px}.barEnd{gap:1px}.country,.searchBtn kbd{display:none}.searchBtn{font-size:13px;padding-left:10px;gap:6px;white-space:nowrap}.searchBtn span{width:105px;overflow:hidden;text-overflow:ellipsis;text-align:left}
+:root{--gutter:16px}.pair,#insights .pair,.mapwrap{grid-template-columns:minmax(0,1fr)}.bar{height:58px;gap:10px}.barEnd{gap:1px}.country,.searchBtn kbd{display:none}.searchBtn{font-size:13px;padding-left:10px;gap:6px;white-space:nowrap}.searchBtn span span{display:none}
 main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;font-size:12.5px;height:36px}#subtitle{font-size:12px;max-width:44vw}h1{font-size:24px}h2{font-size:16px}
 #overview{display:contents}main{display:flex;flex-direction:column;gap:16px}.mast{margin-bottom:2px}.calendar{order:4}.listPanel{order:3}footer{order:6;margin-top:2px;font-size:11px}.activity{order:2}.metrics b{font-size:23px}.metrics span{font-size:11.5px}.metrics{margin-top:18px}#activityChart{height:150px}.panel{border-radius:13px}.dow{font-size:12px}.d{width:34px;height:34px}
 .listHead,.toolbar,.listFoot{padding-inline:15px}.listHead{height:53px}.listHead .link{font-size:12px}.tabs{gap:15px;overflow-x:auto;scrollbar-width:none}.tabs button{font-size:12.5px}.tabs .counter{display:none}.tabs button:after{bottom:0}.tabs button{flex:none}.jobrow.head{display:none}
 .jobrow{grid-template-columns:36px minmax(0,1fr) auto 26px;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;padding:13px 14px}.jobrow .cell{display:contents}.jobrow .cell .logo{grid-row:1/3;grid-column:1}.jobrow .cell span:not(.logo){grid-row:2;grid-column:2;font-size:12px;font-weight:450;color:var(--mute)}.jobrow .role{grid-row:1;grid-column:2;color:var(--fg);font-weight:590}.jobrow .when{grid-row:2;grid-column:3;font-size:11px;text-align:right;color:var(--mute)}.jobrow .badge{grid-row:1;grid-column:3;justify-self:end;font-size:11px;padding:2px 6px;max-width:92px;display:block}.jobrow .iconBtn{grid-row:1/3;grid-column:4;width:28px}
-.toolbar{gap:8px;flex-wrap:nowrap;overflow-x:auto;padding-top:5px}.searchField{min-width:165px}.toolbar select{max-width:135px;font-size:12px;flex:none}.min{white-space:nowrap;flex:none}.fields{grid-template-columns:1fr}.field{gap:4px}.fields input,dialog textarea,dialog select{font-size:16px}dialog{padding:20px}#quick{margin-top:5vh}.chart{overflow:hidden}.quickTop input{font-size:16px}#toast{width:max-content}
+.toolbar{gap:8px;padding-top:5px}.searchField{flex-basis:100%;min-width:0}.searchField input{min-width:0;font-size:16px}.toolbar select{max-width:100%;font-size:12px}.toolbar>select{flex:1 1 42%;min-width:0}.min{white-space:nowrap;flex:none}.min select{width:auto}.fields{grid-template-columns:1fr}.field{gap:4px}.fields input,dialog textarea,dialog select{font-size:16px}dialog{padding:20px}#quick{margin-top:5vh}.chart{overflow:hidden}.quickTop input{font-size:16px}#toast{width:max-content}
 }
-@media(max-width:440px){.searchBtn span{width:71px}.tabs button{font-size:12px}.tabs{gap:13px}.listPanel.home .tabs button:nth-child(3):not([aria-pressed=true]){display:none}.listHead{gap:6px}.metrics span{font-size:11px}.metrics button{padding-left:7px}#period{font-size:11px;padding-left:7px}.listHead .link{font-size:11.5px}.activity{padding:15px 13px}.metrics{grid-template-columns:1fr 1.12fr 1fr .75fr}.resumeCall{margin-top:20px}#newApplication .ico{width:15px}.mast #subtitle{max-width:48vw}}
+@media(max-width:440px){.tabs button{font-size:12px}.tabs{gap:13px}.listPanel.home .tabs button:nth-child(3):not([aria-pressed=true]){display:none}.listHead{gap:6px}.metrics span{font-size:11px}.metrics button{padding-left:7px}#period{font-size:11px;padding-left:7px}.listHead .link{font-size:11.5px}.activity{padding:15px 13px}.metrics{grid-template-columns:1fr 1.12fr 1fr .75fr}.resumeCall{margin-top:20px}#newApplication .ico{width:15px}.mast #subtitle{max-width:48vw}}
 #setup #years{width:135px}
 #setup #chooseResume{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;max-width:100%;margin:16px 0 12px;padding:24px 12px;color:var(--fg);font:inherit;line-height:1.4;border:1px dashed var(--dim);border-radius:14px;background:var(--card2)}
 #chooseResume>*{pointer-events:none}
@@ -305,7 +305,7 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
   <div class="content">
     <header class="bar">
       <button class="iconBtn" id="menu" aria-label="Toggle navigation" aria-controls="sidebar"><i data-icon="panel"></i></button>
-      <button class="searchBtn" id="searchBtn"><i data-icon="search"></i><span>Search jobs or companies</span><kbd>Ctrl K</kbd></button>
+      <button class="searchBtn" id="searchBtn"><i data-icon="search"></i><span>Search<span> jobs or companies</span></span><kbd>Ctrl K</kbd></button>
       <div class="barEnd">
         <span class="country"><i data-icon="pin"></i>India</span>
         <button id="reloadJobs" class="iconBtn" title="Refresh job feeds" aria-label="Refresh job feeds"><i data-icon="refresh"></i></button>
@@ -348,8 +348,8 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
       <section id="insights" hidden>
         <div class="panel pad"><div class="row"><h2>Résumé fit</h2><div class="seg" id="fitSeg"><button data-f="all">All</button><button data-f="scored" aria-pressed="true">Open</button><button data-f="strong">80%+</button></div></div><p class="muted" id="fitSummary"></p><div class="chart" id="fitChart"></div></div>
         <div class="pair"><div class="panel pad"><h2>Applications by stage</h2><div id="stages"></div></div>
-        <div class="panel pad"><h2>Working arrangements</h2><div id="modes"></div></div></div>
-        <div class="panel pad"><h2>Job locations</h2><div class="mapwrap"><div id="map" class="chart"></div><div><p class="muted"><span id="kCities"></span> cities with matches</p><div id="cityList"></div></div></div></div>
+        <div class="panel pad"><h2 id="modeTitle">Working arrangements</h2><div id="modes"></div></div></div>
+        <div id="matchLocations" class="panel pad"><h2>Job locations</h2><div class="mapwrap"><div id="map" class="chart"></div><div><p class="muted"><span id="kCities"></span> cities with matches</p><div id="cityList"></div></div></div></div>
       </section>
       <footer><span id="boardState" role="status">Checking employer boards…</span><span id="updated"></span><span id="liveState" hidden></span></footer>
     </main>
@@ -438,8 +438,16 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
   function drawFit() {
     const host = $('#fitChart'); host.replaceChildren();
     let rows = DATA.jobs.filter(j=>typeof j.fit==='number' && (fitMode==='all'||status(j)==='Not applied'));
-    if (fitMode !== 'all') rows = rows.filter((j) => typeof j.fit === 'number');
-    if (fitMode === 'strong') rows = rows.filter((j) => j.fit >= 0.8);
+    if (fitMode === 'strong') rows = rows.filter(j=>j.fit >= 0.8);
+    const summary=$('#fitSummary');
+    $('#fitSeg').hidden=!DATA.jobs.some(j=>typeof j.fit==='number');
+    host.hidden=!rows.length;
+    if(!rows.length){
+      summary.textContent=!resume?'Upload a résumé to see how your skills compare with job requirements.':fitMode==='strong'?'No open roles meet the 80% threshold.':'No scored roles in this view.';
+      summary.append(button(resume?'View jobs':'Upload résumé',resume?()=>navigate('all'):showResume,'action'));
+      return;
+    }
+    summary.textContent=rows.length+(rows.length===1?' role':' roles')+' with an average fit of '+pct(rows.reduce((a,j)=>a+j.fit,0)/rows.length);
     rows.sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1));
     const W = host.clientWidth || 600, H = host.clientHeight || 230, m = {l: 30, r: 14, t: 34, b: 26};
     const svg = sv('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Fit score for each role, highest first'});
@@ -456,7 +464,6 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
       const t = sv('text', {x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', fill: C('--dim'), 'font-size': 11}); t.textContent = Math.round(v * 100); svg.appendChild(t);
     }
     const ty = y(0.8); const tl = sv('text', {x: W - m.r, y: ty - 6, 'text-anchor': 'end', fill: C('--grn'), 'font-size': 11, 'font-weight': 500}); tl.textContent = 'strong match'; svg.appendChild(tl);
-    if (!rows.length) { const t = sv('text', {x: W / 2, y: H / 2, 'text-anchor': 'middle', fill: C('--mute'), 'font-size': 13}); t.textContent = 'No roles in this view'; svg.appendChild(t); host.appendChild(svg); return; }
     const pts = rows.map((r, i) => [x(i), y(r.fit ?? 0.7)]);
     const path = smooth(pts);
     svg.appendChild(sv('path', {d: path + ` L${pts.at(-1)[0]},${m.t + ih} L${pts[0][0]},${m.t + ih} Z`, fill: 'url(#ga)'}));
@@ -868,12 +875,12 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
   }
   function insights(){
     const rows=matches();
-    $('#fitSummary').textContent=rows.length?rows.length+' open matches with an average fit of '+pct(rows.reduce((a,j)=>a+j.fit,0)/rows.length):'No scored matches yet.';
     drawFit();
     bars('#stages',tracked(),STAGES.slice(1),status);
-    bars('#modes',rows,['Remote','Hybrid','On-site','Not specified'],formatMode);
-    drawMap();drawCities();
-    if(!rows.length)$('#cityList').textContent='Location details will appear after matching.';
+    $('#modeTitle').textContent=rows.length?'Work modes for matches':'Work modes for applications';
+    bars('#modes',rows.length?rows:tracked(),['Remote','Hybrid','On-site','Not specified'],formatMode);
+    $('#matchLocations').hidden=!rows.length;
+    if(rows.length){drawMap();drawCities()}
   }
   document.querySelectorAll('#fitSeg button').forEach(b=>b.onclick=()=>{
     fitMode=b.dataset.f;document.querySelectorAll('#fitSeg button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));drawFit();
@@ -1314,7 +1321,7 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     }));
     checking=false;
     const count=results.filter(x=>x.status==='fulfilled').length;
-    $('#boardState').textContent=count?count+'/'+keys.length+' employer boards checked · '+new Date().toLocaleTimeString():'Employer boards unavailable · retrying in 1 min';
+    $('#boardState').textContent=count?count+'/'+keys.length+' employer boards checked at '+new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'})+' IST':'Employer boards unavailable · retrying in 1 min';
     const missing=keys.filter((_,i)=>results[i].status==='rejected').map(k=>boards[k]);
     if(missing.length)$('#boardState').textContent+=' · Retrying '+missing.join(', ');
     const next=[...listings.values()].flat();
