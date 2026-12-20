@@ -144,6 +144,14 @@ select{font-size:13px;min-height:34px;color:var(--second);padding:6px 28px 6px 1
 .logo svg{width:100%;height:100%}
 .jobrow .role{font-weight:480;color:var(--fg)}
 .jobrow .role small{display:none}
+#matchSummary{font-size:12.5px;color:var(--mute);padding:0 22px 15px;line-height:1.6}
+#matchSummary .link{font-size:inherit;margin-left:7px}
+.fitInfo{margin:14px 0;padding:16px;background:var(--card2);border-radius:10px}
+.fitInfo h3{margin:0;font-size:17px;letter-spacing:-.03em}
+.fitInfo progress{accent-color:var(--acc);height:8px;width:100%;margin-top:10px}
+.fitInfo p{line-height:1.55;margin:5px 0 10px;overflow-wrap:anywhere}
+.fitInfo p:last-child{margin-bottom:0}
+@media(max-width:740px){#matchSummary{padding-inline:15px}}
 .badge{display:inline-flex;width:fit-content;max-width:100%;align-items:center;border-radius:6px;color:var(--tone,var(--acc));font-size:12px;font-weight:550;padding:4px 9px;background:color-mix(in srgb,var(--tone,var(--acc)) 10%,var(--card));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jobrow .iconBtn{color:var(--mute)}
 .iconBtn[data-saved=true]{color:var(--acc)}
@@ -342,6 +350,7 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
           <select id="mode" aria-label="Work mode"><option value="">All work modes</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select>
           <label class="min" id="minFilter">Min. fit<select id="cutoff" aria-label="Minimum fit"><option value="0">Any</option><option value="0.5">50%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option></select></label>
         </div>
+        <div id="matchSummary" hidden role="status"></div>
         <div id="jobRows"></div>
         <div class="listFoot" id="listFoot" hidden></div>
       </section>
@@ -372,7 +381,7 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     <input type="number" min="0" max="80" step="any" id="years">
     <p id="detected" class="why"></p>
     <button id="scoreNow">Update matches</button>
-    <p class="muted">Your résumé stays in this browser.</p></div><div class="mailPane"><button id="mailStatus">Gmail connection</button><p><a href="https://mail.google.com/mail/u/0/#search/from%3Alinkedin.com%20newer_than%3A14d" target="_blank" rel="noreferrer">View recent LinkedIn emails in Gmail ↗</a></p>
+    <p class="muted">Your résumé stays in this browser. Choosing a new file updates your matches automatically.</p></div><div class="mailPane"><button id="mailStatus">Gmail connection</button><p><a href="https://mail.google.com/mail/u/0/#search/from%3Alinkedin.com%20newer_than%3A14d" target="_blank" rel="noreferrer">View recent LinkedIn emails in Gmail ↗</a></p>
     <details><summary>Gmail & LinkedIn alerts</summary><p>Gmail checks every 5 minutes after connection. LinkedIn jobs appear after the alert email arrives. Google sign-in opens the private inbox on the Cloudflare dashboard. Its local résumé and tracker are separate from GitHub Pages.</p>
     <p id="mailSetup" role="status"></p>
     <button type="button" id="googleLogin">Continue with Google</button>
@@ -619,10 +628,17 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
   const pretty=(day,opts={day:'numeric',month:'short',year:'numeric'})=>day&&/^\d{4}-\d\d-\d\d$/.test(day)?new Date(day+'T12:00:00').toLocaleDateString('en-GB',opts):'—';
   const appliedDate=j=>status(j)==='Started'||status(j)==='Not applied'?null:local[j.id]?.appliedOn||j.appliedOn;
   const tracked=()=>DATA.jobs.filter(j=>status(j)!=='Not applied').sort((a,b)=>(appliedDate(b)||b.foundOn||'').localeCompare(appliedDate(a)||a.foundOn||''));
-  const matches=()=>DATA.jobs.filter(qualifies).sort((a,b)=>b.fit-a.fit);
+  const matches=()=>DATA.jobs.filter(qualifies).sort((a,b)=>b.fit-a.fit||(b.foundOn||'').localeCompare(a.foundOn||''));
   const saved=()=>catalog.filter(j=>local[j.id]?.saved);
   const newest=()=>{const rows=matches(),day=rows.map(j=>j.foundOn||'').sort().at(-1);return rows.filter(j=>j.foundOn===day)};
-  const formatMode=j=>/remote/i.test(j.mode||j.location||'')||/remote/i.test(j.location)?'Remote':/hybrid/i.test(j.mode+' '+j.location)?'Hybrid':/office|on.?site/i.test(j.mode)?'On-site':'Not specified';
+  const formatMode=j=>{
+    const text=[j.mode,j.location,j.role].join(' ');
+    if(/\bhybrid\b/i.test(text))return 'Hybrid';
+    if(/\bremote\b/i.test(text))return 'Remote';
+    if(/\b(?:office|on.?site)\b/i.test(text))return 'On-site';
+    const mode=j.description?.match(/\b(?:work (?:mode|model|arrangement)|location|this (?:role|position) is)\s*[:–-]?\s*(?:a |fully |an )?(remote|hybrid|on.?site)\b/i)?.[1];
+    return mode?(/^hybrid/i.test(mode)?'Hybrid':/^remote/i.test(mode)?'Remote':'On-site'):'Not specified';
+  };
   const locationName=j=>j.city||j.location||'Not specified';
   const titles={overview:'Overview',all:'Job matches',applications:'Applications',saved:'Saved jobs',insights:'Insights'};
   const initial=location.hash.slice(1);
@@ -730,9 +746,22 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     const info=el('div',{class:'statusEdit'});info.append(chip(j));
     if(appliedDate(j))info.append(el('span',{class:'muted'},'Applied '+pretty(appliedDate(j))));
     body.append(info);
-    if(j.why)body.append(el('p',{},j.why));
+    if(j.fit!=null&&j.matched){
+      const panel=el('section',{class:'fitInfo'});
+      const n=j.matched.length, total=n+j.missing.length;
+      panel.append(el('h3',{},pct(j.fit)+' résumé fit'),el('progress',{value:j.fit,max:1,'aria-label':'Résumé skill fit'}),
+        el('p',{},n+' of '+total+' recognised skills match. Design skills count twice as much as other skills.'),
+        el('strong',{},'On your résumé'),el('p',{},j.matched.join(', ')));
+      if(j.missing.length)panel.append(el('strong',{},'Missing from your résumé'),el('p',{},j.missing.join(', ')));
+      if(j.minimum!=null){
+        const years=experienceYears();
+        panel.append(el('p',{},'Experience required: '+j.minimum+'+ years. '+(years==null?'Your experience is unconfirmed.':'You have '+years+' years.')));
+        if(years==null)panel.append(button('Add experience',showResume));
+      }
+      body.append(panel);
+    }else if(j.why)body.append(el('p',{},j.why));
     if(j.recruiterResponse)body.append(el('p',{},j.recruiterResponse));
-    if(j.watch)body.append(el('p',{},j.watch));
+    if(j.watch&&!j.description)body.append(el('p',{},j.watch));
     const actions=el('div',{class:'actions'}),url=safe(j.url);
     if(url){
       const a=el('a',{class:'action primary',target:'_blank',rel:'noopener noreferrer',href:url},status(j)==='Not applied'?'View & apply':'Open listing');
@@ -904,13 +933,36 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
       rows=filterText(rows,$('#query').value).filter(j=>apps?(!$('#stage').value||status(j)===$('#stage').value):
         (!$('#city').value||locationName(j)===$('#city').value)&&(!$('#mode').value||formatMode(j)===$('#mode').value));
     }
+    const summary=$('#matchSummary');
+    summary.hidden=page!=='all';
+    if(!summary.hidden){
+      const count=rows.length;
+      const total=catalog.filter(j=>status(j)==='Not applied'&&j.fit!=null).length;
+      const prefix=searching?'Checking job boards… ':partial?'Some sources are unavailable. ':'';
+      const info=review?'Listings need more information before they can be scored.':
+        !resume?'':count+' of '+total+' scored jobs shown, highest skill fit first.';
+      summary.textContent=prefix+info;
+      if(!review&&resume&&experienceYears()==null){
+        summary.append(' Experience unconfirmed.',button('Add years',showResume,'link'));
+      }
+      if(!summary.textContent)summary.hidden=true;
+    }
     const host=$('#jobRows');host.replaceChildren();
     const foot=$('#listFoot');foot.hidden=home||!rows.length;
     if(!rows.length){
       const empty=el('div',{class:'empty'});
       const noResume=!resume&&!apps&&!review&&tab!=='saved';
       empty.textContent=noResume?'Upload your résumé to see matching design roles in India.':tab==='saved'&&!saved().length?'Bookmark a job to keep it here.':apps?'No applications in this view.':review?'No roles need review.':'No jobs meet these filters yet.';
-      if(noResume)empty.append(button('Upload résumé',showResume,'action primary'));
+      if(page==='all'&&searching&&!noResume)empty.textContent='Looking for design roles in India…';
+      else if(noResume)empty.append(button('Upload résumé',showResume,'action primary'));
+      else if(page==='all'&&!review&&pending.length&&matches().length===0){
+        if(catalog.some(j=>j.fit!=null&&status(j)==='Not applied')){
+          empty.textContent='No jobs meet your minimum fit. Try a lower percentage.';
+        }else{
+          empty.textContent='No confirmed matches yet. You can review listings with incomplete requirements.';
+          empty.append(button('Review listings',()=>navigate('all','review')));
+        }
+      }
       else if(!home)empty.append(button('Reset filters',()=>navigate(page,tab)));
       host.append(empty);return;
     }
@@ -1002,17 +1054,17 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     const minimums=[listed,match].filter(Boolean).map(m=>Number(m[1]));
     return minimums.length?Math.max(...minimums):null;
   }
-  function assess(j,jd,have,years) {
+  function assess(j,jd,have,years,allowUnverifiedYears=false) {
     jd=String(jd||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
     if(!targetRole(j.role)||!indiaJob(j,jd))return null;
     const min=requiredYears(j,jd);
     const range=/\b\d{1,2}\s*(?:[-–—]|to)\s*(\d{1,2})\s*(?:years?|yrs?)\b/i.exec(j.experience||'');
     if(years!=null && ((min!=null && min>years)||(range && Math.floor(years)>Number(range[1]))))return null;
-    const review=why=>({fit:null,why});
+    const review=why=>({fit:null,why,matched:[],missing:[]});
     if(!jd||/^(Why it matches|Things to check|Posted):/i.test(jd))
       return review('Add the job description to check this role.');
     if(!have.size)return review('Add your design résumé to check this role.');
-    if(min!=null && years==null)return review('Enter your years of design experience to check the '+min+' year minimum.');
+    if(!allowUnverifiedYears&&min!=null && years==null)return review('Enter your years of design experience to check the '+min+' year minimum.');
     const required=terms(jd);
     const core=required.filter(s=>designSkills.includes(s)&&s!=='ui'&&s!=='ux'&&s!=='product design');
     if(core.length<2)return review('The description lists fewer than two specific design skills. Add the full requirements.');
@@ -1025,14 +1077,14 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     const fit=points(yes)/points(required);
     const why='Matched '+yes.length+' of '+required.length+' skills: '+yes.join(', ')+'. '
       +(no.length?'Not found in résumé: '+no.join(', ')+'. ':'')
-      +(min==null?'No minimum experience detected.':'Experience: '+years+' years, minimum '+min+'.');
-    return {fit,why};
+      +(min==null?'No minimum experience detected.':years==null?'Check experience. This role asks for '+min+'+ years.':'Experience: '+years+' years, minimum '+min+'.');
+    return {fit,why,matched:yes,missing:no,minimum:min};
   }
   let feed=SEED, employers=[], live=[], alerts=[], resume=localStorage.getItem(profileKey)||'';
   let catalog=[], pending=[];
   $('#years').value=localStorage.getItem(yearsKey)||'';
   function experienceYears(text=resume,saved=localStorage.getItem(yearsKey)) {
-    const stated=text.match(/\b(\d{1,2}(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:(?:professional|product|ux|ui|design|work|industry)\s+){0,3}experience\b/i);
+    const stated=text.match(/\b(\d{1,2}(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:(?:professional|product|ux|ui|design|work|industry)\s+){0,3}experience\b/i)||text.match(/\b(\d{1,2}(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s+(?:in|of|as)\s+(?:(?:a|an|senior|sr\.?|digital|professional)\s+)*(?:product design|user experience|ux\b|ui\b|interaction design)/i);
     return saved?Number(saved):stated?Number(stated[1]):null;
   }
   function profileSummary() {
@@ -1094,9 +1146,19 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
       const {readResume}=await import('./resume-reader.mjs?v=2');
       const text=await readResume(file);
       if(id!==importId)return;
+      if(!terms(text).some(s=>designSkills.includes(s))){
+        fileMessage('No design skills found. Check that the résumé contains selectable text. Your saved résumé is unchanged.',true);
+        return;
+      }
       draft=text;
+      const detected=experienceYears(text,'');
+      if($('#years').value===(localStorage.getItem(yearsKey)||'')){
+        $('#years').value=detected==null?'':String(detected);
+      }
       previewSkills();
-      fileMessage(file.name+' is ready. Select Update matches to save it.');
+      fileMessage(file.name+' is ready.');
+      setReading(false);
+      applyProfile();
     }catch(error){
       if(id!==importId)return;
       const hint=error?.name==='Error' && /^(Choose |The selected |This (?:file|document) |No readable )/.test(error.message)
@@ -1118,46 +1180,111 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
   });
   setReading(false);
   profileSummary();
-  let cutoff=Number(localStorage.getItem('minFit')||'0.7');
+  let cutoff=Number(localStorage.getItem('minFit')||'0');
   $('#cutoff').value=String(cutoff);
   const qualifies=j=>status(j)==='Not applied' && j.fit!=null && j.fit>=cutoff;
   $('#cutoff').onchange=()=>{
     cutoff=Number($('#cutoff').value);localStorage.setItem('minFit',String(cutoff));offset=0;refresh();
   };
-  function refresh() {
-    const map=new Map();
-    for(const j of [...live,...employers,...feed.jobs,...alerts,...Object.values(local).map(x=>x.job).filter(Boolean)]) {
-      const id=String(j.id);
-      if(!map.has(id)) map.set(id,{...j,id});
-      else if(!map.get(id).description && j.description)map.get(id).description=j.description;
-    }
-    const urls=new Map();
-    for(const [id,j] of map){
-      const key=j.url?.replace(/[?&]gh_src=[^&]*$/, '');
-      if(!key)continue;
-      const prev=urls.get(key);
-      if(prev && prev.id!==id){
-        if(status(j)==='Not applied' && !local[id]){prev.description ||= j.description;map.delete(id);continue;}
-        map.delete(prev.id);
-        j.description ||= prev.description;
+  function postingKey(raw) {
+    if(!raw)return '';
+    try {
+      const url=new URL(raw);
+      const host=url.hostname.toLowerCase().replace(/^www\./,'');
+      const path=url.pathname.replace(/\/+$/,'');
+      if(/(^|\.)linkedin\.com$/.test(host)){
+        const id=path.match(/\/jobs\/view\/(?:[^/]+-)?(\d+)$/i)?.[1]||url.searchParams.get('currentJobId');
+        return id?'li:'+id:'';
       }
-      urls.set(key,j);
+      if(/(^|\.)indeed\./.test(host)&&url.searchParams.has('jk'))return 'indeed:'+url.searchParams.get('jk');
+      const gh=url.searchParams.get('gh_jid')||(/(^|\.)greenhouse\.io$/.test(host)&&path.match(/\/jobs\/(\d+)$/)?.[1]);
+      if(gh)return 'gh:'+gh;
+      for(const key of Array.from(url.searchParams.keys())){
+        if(/^(utm_.*|gh_src|ref|refid|source|trackingid|trk|fbclid|gclid|lever-source|ashby_jid_source)$/i.test(key))url.searchParams.delete(key);
+      }
+      url.searchParams.sort();
+      if(!url.search&&/^(?:|\/jobs|\/careers|\/apply)$/i.test(path))return '';
+      return host+path+url.search;
+    }catch{return ''}
+  }
+  function roleKey(j){
+    const words=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    const company=words(j.company).replace(/(?: (?:inc|ltd|limited|pvt|private|llc|gmbh|corp))+$/,'');
+    if(!company||['linkedin alert','unknown','confidential','not stated'].includes(company))return '';
+    const role=words(j.role).replace(/\bsr\b/g,'senior')
+      .replace(/\buser experience\b/g,'ux').replace(/\buser interface\b/g,'ui')
+      .replace(/\bux ui\b/g,'ui ux').replace(/\bproduct designer ui ux\b/g,'product designer')
+      .replace(/\s+(?:remote|hybrid|on site|onsite|india)(?: india)?$/,'').trim();
+    const place=words([j.city,j.location].filter(Boolean).join(' ')).replace(/\bbangalore\b/g,'bengaluru')
+      .replace(/\bgurgaon\b/g,'gurugram').replace(/\bnew delhi\b/g,'delhi');
+    const cities=[...new Set(place.split(' ').filter(w=>indiaPlace.test(w)&&w!=='india'))];
+    const city=cities.filter(w=>!['karnataka','telangana','maharashtra','kerala','gujarat','rajasthan','haryana','odisha','assam'].includes(w)).sort().join('/')||
+      (/\bindia\b/.test(place)?'india':place);
+    return role&&city&&indiaJob(j,'')?company+'|'+role+'|'+city:'';
+  }
+  // Group across sources, even when a third record connects an alert and an employer listing.
+  function uniqueJobs(rows){
+    const groups=new Set(), byKey=new Map();
+    for(const row of rows){
+      const item={...row,id:String(row.id)};
+      const keys=['id:'+item.id,postingKey(item.url),roleKey(item)].filter(Boolean);
+      const hits=[...new Set(keys.map(k=>byKey.get(k)).filter(Boolean))];
+      const group=hits.shift()||{items:[],keys:new Set()};
+      for(const other of hits){
+        group.items.push(...other.items);
+        for(const key of other.keys){group.keys.add(key);byKey.set(key,group)}
+        groups.delete(other);
+      }
+      group.items.push(item);groups.add(group);
+      keys.forEach(key=>{byKey.set(key,group);group.keys.add(key)});
     }
+    return [...groups].map(({items})=>{
+      const rank=j=>(local[j.id]?.status?100:0)+(status(j)!=='Not applied'?50:0)+(local[j.id]?20:0)
+        +(j.description?5:0)+(j.company!=='LinkedIn alert'?2:0);
+      const first=items.reduce((a,b)=>rank(b)>rank(a)?b:a);
+      const job={...first};
+      // Keep the tracked identity while preferring the employer's current job description.
+      const full=items.find(j=>j.description&&['Greenhouse','Lever','Ashby'].includes(j.source))||items.find(j=>j.description);
+      if(full){
+        job.description=full.description;
+        if(status(job)==='Not applied'&&full.url){job.url=full.url;job.source=full.source}
+      }
+      for(const field of ['city','mode','location','experience','posted','url']){
+        const known=v=>v&&!/^(see listing|not stated|not specified|not read)$/i.test(v);
+        if(!known(job[field]))job[field]=items.find(j=>known(j[field]))?.[field]||job[field];
+      }
+      const dates=items.map(j=>j.foundOn).filter(Boolean).sort();
+      if(dates.length)job.foundOn=dates[0];
+      if(items.length>1){
+        const entry=local[job.id]||{};
+        for(const other of items){
+          const state=local[other.id];
+          if(!state||other.id===job.id)continue;
+          for(const k of ['jd','saved','mail','notes'])if(state[k]!=null&&entry[k]==null)entry[k]=state[k];
+        }
+        if(Object.keys(entry).length)local[job.id]=entry;
+      }
+      return job;
+    });
+  }
+  function refresh() {
+    const current=feed.jobs.filter(j=>!j.board?.startsWith('Greenhouse/')||!listings.has(j.board.slice(11)));
+    const raw=[...employers,...live,...current,...alerts,...Object.values(local).map(x=>x.job).filter(Boolean)];
+    catalog=uniqueJobs(raw);
     const have=new Set(terms(resume)), years=experienceYears();
-    catalog=[...map.values()];
     pending=[];
     const jobs=[];
     for(const j of catalog) {
-      const result=assess(j,local[j.id]?.jd||j.description,have,years);
-      Object.assign(j,result||{fit:null,why:''});
+      const result=assess(j,local[j.id]?.jd||j.description,have,years,true);
+      Object.assign(j,result||{fit:null,why:'',matched:[],missing:[]});
       if(status(j)!=='Not applied'||qualifies(j)) jobs.push(j);
       else if(result && result.fit==null) pending.push(j);
     }
     DATA={...feed,jobs};
-
     renderAll();
   }
-  $('#scoreNow').onclick=()=>{
+  $('#scoreNow').onclick=applyProfile;
+  function applyProfile(){
     if(!$('#years').reportValidity())return;
     if(dropZone.disabled || !draft)return;
     try{
@@ -1172,7 +1299,8 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     refresh();
     $('#prefs').close();
     navigate('all');
-    toast('Résumé saved and matches updated');
+    toast('Résumé saved. Checking for jobs…');
+    refreshSources();
   };
   function update(j,value) {
     const entry=local[j.id]||={};
@@ -1254,7 +1382,7 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     } catch(e){if(current===generation){
       state.textContent=e.message;
       mailStatus.textContent='Gmail sync failed · Check settings';
-    }}
+    }return false;}
     finally{busy=false;if(current===generation)queueMail();}
   }
   $('#connect').onclick=()=>sync(true);
@@ -1274,7 +1402,7 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
       if(key!==sessionStorage.getItem('liveKey'))return;
       if(JSON.stringify(jobs)!==JSON.stringify(live)){live=jobs;refresh();}
       $('#liveState').textContent='Feed checked '+new Date().toLocaleTimeString()+(jobs.length?'':' · awaiting provider');
-    }catch{if(key===sessionStorage.getItem('liveKey'))$('#liveState').textContent='Feed unavailable · check key or deployment';}
+    }catch{if(key===sessionStorage.getItem('liveKey'))$('#liveState').textContent='Feed unavailable · check key or deployment';return false;}
   }
   $('#enableLive').onclick=()=>{
     const key=$('#owner').value.trim()||sessionStorage.getItem('owner')||sessionStorage.getItem('liveKey');
@@ -1282,9 +1410,11 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     sessionStorage.setItem('liveKey',key);$('#owner').value='';checkLive();
   };
   setInterval(checkLive,10000);
-  const boards={coherehealth:'Cohere Health',starrez:'StarRez',smartsheet:'Smartsheet',karat:'Karat',razorpaysoftwareprivatelimited:'Razorpay',bitgo:'BitGo'};
+  const boards={coherehealth:'Cohere Health',starrez:'StarRez',smartsheet:'Smartsheet',karat:'Karat',razorpaysoftwareprivatelimited:'Razorpay',bitgo:'BitGo',
+    phonepe:'PhonePe',postman:'Postman',mongodb:'MongoDB',okta:'Okta',rubrik:'Rubrik',
+    twilio:'Twilio',databricks:'Databricks',stripe:'Stripe',coinbase:'Coinbase',airbnb:'Airbnb'};
   const listings=new Map();
-  let checking=false,lastCheck=0;
+  let lastCheck=0;
   function boardRoles(board,rows) {
     const jobs=[];
     for(const item of rows){
@@ -1299,44 +1429,87 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
       localStorage.setItem(id,foundOn);
       jobs.push({id,role,location,company:boards[board],source:'Greenhouse',url:item.absolute_url,
         foundOn,posted:item.first_published?.slice(0,10)||'See listing',mode:/remote/i.test(location)?'Remote':'See listing',
-        experience:'See listing',description,fit:null,why:'Save résumé text to compare this job.'});
+        experience:'See listing',description,fit:null,why:'Upload your résumé to compare this job.'});
     }
     return jobs;
   }
-  async function checkBoards(){
-    if(document.hidden||checking||Date.now()-lastCheck<55000)return;
-    checking=true;lastCheck=Date.now();
+  let boardRequest=null,feedRequest=null,manualRequest=null;
+  function checkBoards(force=false){
+    if(boardRequest)return boardRequest;
+    if(!force&&(document.hidden||Date.now()-lastCheck<300000))return;
+    lastCheck=Date.now();
     const keys=Object.keys(boards);
-    const results=await Promise.allSettled(keys.map(async board=>{
-      for(const suffix of ['?content=true','?content=true&per_page=100']){
-        try{
-      const r=await fetch('https://boards-api.greenhouse.io/v1/boards/'+board+'/jobs'+suffix,
-        {credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
-      if(!r.ok)throw Error();
-      const rows=boardRoles(board,(await r.json()).jobs);
-      listings.set(board,rows);
-      return;
-        }catch(e){if(suffix.includes('per_page'))throw e;}
+    $('#boardState').textContent='Checking employer boards…';
+    boardRequest=(async()=>{
+      const missing=[];
+      const queue=[...keys];
+      let changed=false;
+      function publishResults(){
+        if(!changed)return;
+        changed=false;
+        employers=[...listings.values()].flat();
+        refresh();
       }
-    }));
-    checking=false;
-    const count=results.filter(x=>x.status==='fulfilled').length;
-    $('#boardState').textContent=count?count+'/'+keys.length+' employer boards checked at '+new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'})+' IST':'Employer boards unavailable · retrying in 1 min';
-    const missing=keys.filter((_,i)=>results[i].status==='rejected').map(k=>boards[k]);
-    if(missing.length)$('#boardState').textContent+=' · Retrying '+missing.join(', ');
-    const next=[...listings.values()].flat();
-    if(JSON.stringify(next)!==JSON.stringify(employers)){employers=next;refresh();}
+      async function collect(){
+        while(queue.length){
+          const board=queue.shift();
+          try{
+            const r=await fetch('https://boards-api.greenhouse.io/v1/boards/'+board+'/jobs?content=true',
+              {credentials:'omit',referrerPolicy:'no-referrer',cache:force?'no-store':'default',signal:AbortSignal.timeout(12000)});
+            if(!r.ok)throw Error();
+            const rows=boardRoles(board,(await r.json()).jobs);
+            if(JSON.stringify(rows)!==JSON.stringify(listings.get(board))){
+              listings.set(board,rows);
+              changed=true;
+              if(rows.length&&searching)publishResults();
+            }
+          }catch{missing.push(boards[board])}
+        }
+      }
+      await Promise.all(Array.from({length:5},collect));
+      const count=keys.length-missing.length;
+      const stamp=new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});
+      $('#boardState').textContent=count+'/'+keys.length+' live boards checked at '+stamp+' IST';
+      $('#boardState').title=missing.length?'Unavailable: '+missing.join(', '):'All live boards responded';
+      publishResults();
+      return missing.length;
+    })().finally(()=>{boardRequest=null});
+    return boardRequest;
   }
-  async function poll(){
-    checkBoards();
-    checkLive();
+  function loadFeed(){
+    if(feedRequest)return feedRequest;
+    feedRequest=(async()=>{
+      try{
+        const r=await fetch('jobs.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+        const d=await r.json();
+        if(!r.ok||!Array.isArray(d.jobs))return false;
+        if(feed.updated!==d.updated){feed=d;refresh()}
+        return true;
+      }catch{return false}
+    })().finally(()=>{feedRequest=null});
+    return feedRequest;
+  }
+  function poll(){
     if(document.hidden)return;
-
-    try{
-      const r=await fetch('jobs.json',{cache:'no-store'});
-      const d=await r.json();
-      if(r.ok&&Array.isArray(d.jobs)&&feed.updated!==d.updated){feed=d;refresh();}
-    }catch{}
+    checkBoards();checkLive();loadFeed();
+  }
+  let searching=false,partial=false;
+  function refreshSources(){
+    if(manualRequest)return manualRequest;
+    if(document.hidden)return;
+    searching=true;
+    $('#reloadJobs').disabled=true;
+    renderAll();
+    const inbox=signedIn||sessionStorage.getItem('owner')?sync(false,true):null;
+    manualRequest=Promise.allSettled([checkBoards(true),loadFeed(),checkLive(),inbox]).then(results=>{
+      partial=results.some(r=>r.status==='rejected')||!!results[0].value||!results[1].value||results[2].value===false||results[3].value===false;
+    }).finally(()=>{
+      searching=false;manualRequest=null;
+      $('#reloadJobs').disabled=false;
+      refresh();
+      toast((resume?matches().length+' matches':'Job search updated')+(partial?' (some sources unavailable)':''));
+    });
+    return manualRequest;
   }
   setInterval(poll,60000);
   function resumeMail(){
@@ -1351,7 +1524,7 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     closeMenu();if(sheet.open)sheet.close();
     $('#prefs').classList.toggle('inbox',mail);
     $('#prefTitle').textContent=mail?'Email alerts':'My résumé';
-    $('#syncState').textContent=mail?'':resume?'Résumé saved on this device':'Upload a résumé to match with Indian design roles.';
+    $('#syncState').textContent=mail?'':resume?'Résumé saved on this device':'Find Product Design and UI/UX roles in India.';
     $('#prefs').showModal();
     if(mail)mailStatus.click();else $('#chooseResume').focus();
   }
@@ -1367,13 +1540,7 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
   $('#today').onclick=()=>{calCursor=null;drawCal()};
   $('#prev').onclick=()=>moveCalendar(-1);
   $('#next').onclick=()=>moveCalendar(1);
-  $('#reloadJobs').onclick=async()=>{
-    if(checking){toast('Employer boards are already refreshing.');return}
-    const b=$('#reloadJobs');b.disabled=true;
-    lastCheck=0;
-    try{await Promise.all([checkBoards(),poll()]);toast($('#boardState').textContent)}
-    finally{b.disabled=false}
-  };
+  $('#reloadJobs').onclick=()=>refreshSources();
   const themeRoot=document.documentElement;
   function themeLabel(){
     const dark=themeRoot.dataset.theme==='midnight';
