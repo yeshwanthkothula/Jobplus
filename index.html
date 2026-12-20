@@ -1268,7 +1268,11 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     });
   }
   function refresh() {
-    const current=feed.jobs.filter(j=>!j.board?.startsWith('Greenhouse/')||!listings.has(j.board.slice(11)));
+    const current=feed.jobs.filter(j=>{
+      if(!j.board?.startsWith('Greenhouse/'))return true;
+      const latest=listings.get(j.board.slice(11));
+      return !latest||latest.some(job=>job.id===j.id&&!job.description);
+    });
     const raw=[...employers,...live,...current,...alerts,...Object.values(local).map(x=>x.job).filter(Boolean)];
     catalog=uniqueJobs(raw);
     const have=new Set(terms(resume)), years=experienceYears();
@@ -1412,7 +1416,9 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
   setInterval(checkLive,10000);
   const boards={coherehealth:'Cohere Health',starrez:'StarRez',smartsheet:'Smartsheet',karat:'Karat',razorpaysoftwareprivatelimited:'Razorpay',bitgo:'BitGo',
     phonepe:'PhonePe',postman:'Postman',mongodb:'MongoDB',okta:'Okta',rubrik:'Rubrik',
-    twilio:'Twilio',databricks:'Databricks',stripe:'Stripe',coinbase:'Coinbase',airbnb:'Airbnb'};
+    twilio:'Twilio',databricks:'Databricks',stripe:'Stripe',coinbase:'Coinbase',airbnb:'Airbnb',
+    pay2dc:'PayPay India',tide:'Tide',zscaler:'Zscaler',emergentlabsinc:'Emergent Labs',instead:'Instead',
+    capco:'Capco',saigroup:'SAIGroup',atomicwork:'Atomicwork'};
   const listings=new Map();
   let lastCheck=0;
   function boardRoles(board,rows) {
@@ -1433,13 +1439,39 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     }
     return jobs;
   }
+  async function employerJobs(board,force){
+    const base='https://boards-api.greenhouse.io/v1/boards/'+board+'/jobs';
+    const get=async suffix=>{
+      const r=await fetch(base+suffix,{credentials:'omit',referrerPolicy:'no-referrer',
+        cache:force?'no-store':'default',signal:AbortSignal.timeout(12000)});
+      if(!r.ok)throw Error('Employer board unavailable');
+      return r.json();
+    };
+    try{
+      const data=await get('?content=true');
+      if(!Array.isArray(data.jobs))throw Error();
+      return boardRoles(board,data.jobs);
+    }catch{
+      // Some employers expose only a lightweight index and separate job descriptions.
+      const {jobs}=await get('');
+      const candidates=jobs.filter(j=>targetRole(j.title)&&Number.isInteger(j.id)&&
+        (indiaJob({role:j.title,location:j.location?.name},'')||/^(remote|worldwide|apac)?$/i.test(j.location?.name||'')));
+      const detailed=[];
+      for(const j of candidates){
+        const previous=listings.get(board)?.find(row=>row.id==='gh-'+board+'-'+j.id);
+        try{detailed.push({...j,...await get('/'+j.id)})}
+        catch{detailed.push({...j,content:previous?.description||j.content})}
+      }
+      return boardRoles(board,detailed);
+    }
+  }
   let boardRequest=null,feedRequest=null,manualRequest=null;
   function checkBoards(force=false){
     if(boardRequest)return boardRequest;
     if(!force&&(document.hidden||Date.now()-lastCheck<300000))return;
     lastCheck=Date.now();
     const keys=Object.keys(boards);
-    $('#boardState').textContent='Checking employer boards…';
+    $('#boardState').title='';$('#boardState').textContent='Checking employer boards…';
     boardRequest=(async()=>{
       const missing=[];
       const queue=[...keys];
@@ -1454,10 +1486,7 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
         while(queue.length){
           const board=queue.shift();
           try{
-            const r=await fetch('https://boards-api.greenhouse.io/v1/boards/'+board+'/jobs?content=true',
-              {credentials:'omit',referrerPolicy:'no-referrer',cache:force?'no-store':'default',signal:AbortSignal.timeout(12000)});
-            if(!r.ok)throw Error();
-            const rows=boardRoles(board,(await r.json()).jobs);
+            const rows=await employerJobs(board,force);
             if(JSON.stringify(rows)!==JSON.stringify(listings.get(board))){
               listings.set(board,rows);
               changed=true;
