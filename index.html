@@ -1,396 +1,232 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="midnight">
+<!doctype html>
+<html lang="en" data-theme="forest">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jobplus · Your personal job search</title>
-<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jobplus | Job search workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&amp;display=swap">
 <style>
-  :root{
-    --bg:#f5f5f7; --card:#ffffff; --card2:#f5f5f7; --line:rgba(0,0,0,.08); --line2:rgba(0,0,0,.10);
-    --fg:#1d1d1f; --mute:#6e6e73; --dim:#86868b; --grid:#e8e8ed; --dot:#d9d9de;
-    --acc:#0071e3; --acc-soft:rgba(0,113,227,.10); --grn:#34c759; --org:#ff9f0a; --red:#ff3b30; --pur:#af52de; --teal:#30b0c7; --ind:#5856d6;
-    --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.05);
-    --r:20px;
-  }
-  @media (prefers-color-scheme:dark){:root{
-    --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.12);
-    --fg:#f5f5f7; --mute:#98989d; --dim:#8e8e93; --grid:#2c2c2e; --dot:#3a3a3c;
-    --acc:#0a84ff; --acc-soft:rgba(10,132,255,.18); --grn:#30d158; --org:#ff9f0a; --red:#ff453a; --pur:#bf5af2; --teal:#40c8e0; --ind:#5e5ce6;
-    --shadow:none;
-  }}
-  *{box-sizing:border-box}
-  html,body{margin:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif;color:var(--fg);background:var(--bg);
-    -webkit-font-smoothing:antialiased;min-height:100vh;padding:clamp(14px,3vw,40px)}
-  .app{max-width:1320px;margin:0 auto}
-  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
-  .logo{font-size:30px;font-weight:700;letter-spacing:-.6px}
-  .logo span{color:var(--acc)}
-  .logo small{display:block;font-size:13px;font-weight:400;color:var(--mute);letter-spacing:0;margin-top:2px}
-  nav{display:flex;gap:2px;background:rgba(118,118,128,.12);border-radius:10px;padding:2px;flex-wrap:wrap}
-  nav button{all:unset;cursor:pointer;padding:7px 18px;border-radius:8px;color:var(--fg);font-size:13px;font-weight:500;transition:background .2s}
-  nav button[aria-selected="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
-  nav button:focus-visible,.seg button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--acc-soft);outline-offset:2px}
-  .who{display:flex;align-items:center;gap:10px}
-  .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6)}
-  .who b{display:block;font-size:14px;font-weight:600}
-  .who small{color:var(--mute);font-size:12px}
-  .badge-upd{font-size:12px;color:var(--mute)}
-  .grid{display:grid;gap:16px}
-  .row1{grid-template-columns:1.55fr 1fr 1.2fr}
-  .row2{grid-template-columns:1fr .95fr 1.6fr;margin-top:16px}
-  @media (max-width:1180px){.row1,.row2{grid-template-columns:1fr 1fr}.row1>.card:first-child,.row2>.card:last-child{grid-column:1/-1}}
-  @media (max-width:760px){.row1,.row2{grid-template-columns:1fr}}
-  .card{background:var(--card);border-radius:var(--r);padding:22px;position:relative;min-width:0;overflow:hidden;box-shadow:var(--shadow);border:.5px solid var(--line)}
-  .card h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.2px}
-  .chead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
-  .seg{display:flex;background:rgba(118,118,128,.12);border-radius:9px;padding:2px;flex-wrap:wrap}
-  .seg button{all:unset;cursor:pointer;font-size:12.5px;font-weight:500;color:var(--fg);padding:5px 12px;border-radius:7px}
-  .seg button[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-  .big{font-size:clamp(30px,3.2vw,40px);font-weight:600;letter-spacing:-1.2px;line-height:1;font-variant-numeric:tabular-nums}
-  .chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600;color:var(--grn);background:color-mix(in srgb,var(--grn) 14%,transparent)}
-  .chip.y{color:var(--org);background:color-mix(in srgb,var(--org) 14%,transparent)}
-  .chip.l{color:var(--acc);background:var(--acc-soft)}
-  .chip.g{color:var(--mute);background:rgba(118,118,128,.12)}
-  .sub{color:var(--mute);font-size:13px;margin-top:8px}
-  .kpis{display:flex;gap:44px;flex-wrap:wrap;margin-bottom:8px}
-  .kpi .top{display:flex;align-items:center;gap:10px}
-  svg text{font-family:inherit}
-  .chart{position:relative}
-  .tip{position:absolute;pointer-events:none;background:var(--card);border:.5px solid var(--line2);border-radius:12px;padding:8px 12px;font-size:12px;
-    box-shadow:0 8px 30px rgba(0,0,0,.12);max-width:240px;z-index:5;transform:translate(-50%,-110%)}
-  .tip[hidden]{display:none}
-  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-  .cal .dow{font-size:11px;color:var(--dim);text-align:center;font-weight:500}
-  .cal .d{aspect-ratio:1/1;border-radius:50%;display:grid;place-items:center;font-size:13.5px;color:var(--fg);position:relative;font-variant-numeric:tabular-nums}
-  .cal .d.has{background:var(--acc);color:#fff;font-weight:600}
-  .cal .d.today{box-shadow:0 0 0 2px var(--acc) inset}
-  .cal .d.has.today{box-shadow:0 0 0 2px var(--card) inset,0 0 0 2px var(--acc)}
-  .cal .d.out{color:var(--dim);opacity:.4}
-  .cal .d .n{position:absolute;bottom:-2px;font-size:7px;color:var(--acc)}
-  .cal .d .n.ap{color:var(--grn);letter-spacing:-1px}
-  .cal .d.has .n.ap{color:#fff}
-  .calfoot{margin-top:16px;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:var(--card2)}
-  .iconbtn{width:30px;height:30px;border-radius:50%;background:rgba(118,118,128,.12);display:grid;place-items:center;color:var(--mute);font-size:13px}
-  .sel{font-size:15px;font-weight:600}
-  .pipe{display:flex;align-items:flex-end;gap:8px;height:200px;margin-top:14px}
-  .pcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;height:100%;justify-content:flex-end}
-  .pbar{width:100%;border-radius:10px;position:relative;background:var(--grid);min-height:24px;display:flex;justify-content:center}
-  .pbar.hatch{background:var(--grid)}
-  .pbar.n0{background:rgba(118,118,128,.22)}
-  .pbar.on{background:var(--acc)}.pbar.on2{background:var(--org)}.pbar.on3{background:var(--grn)}.pbar.bad{background:var(--red)}
-  .pbar .v{position:absolute;top:5px;color:#fff;font-size:12px;font-weight:600}
-  .pbar .v.d{color:var(--mute)}
-  .plab{font-size:11px;color:var(--mute);text-align:center;line-height:1.2;height:28px}
-  .mini{display:flex;gap:10px}
-  .mini .box{border-radius:14px;padding:10px 14px;min-width:100px;background:var(--card2)}
-  .mini .box span{display:block;font-size:11.5px;color:var(--mute)}
-  .mini .box b{font-size:22px;font-weight:600;letter-spacing:-.5px}
-  .list{display:flex;flex-direction:column;max-height:320px;overflow:auto;margin:0 -8px}
-  .item{display:flex;align-items:center;gap:12px;border-radius:12px;padding:9px 8px;text-decoration:none;color:inherit;transition:background .15s}
-  .item+.item{border-top:.5px solid var(--line)}
-  .item:hover{background:var(--card2)}
-  .logo-t{width:42px;height:42px;border-radius:10px;flex:none;display:grid;place-items:center;font-weight:600;font-size:14px}
-  .item .t{flex:1;min-width:0}
-  .item .t b{display:block;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tags{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap}
-  .tag{font-size:11.5px;color:var(--mute)}
-  .tag+.tag::before{content:"· ";}
-  .jc .tags .tag,.tag.pill{padding:2px 8px;border-radius:6px;background:rgba(118,118,128,.12);font-weight:500}
-  .jc .tags .tag+.tag::before{content:""}
-  .tag.l{color:var(--acc)}.tag.g{color:var(--grn)}.tag.c{color:var(--teal)}
-  .jc .tags .tag.l{background:var(--acc-soft)}
-  .score{font-size:15px;font-weight:600;flex:none;font-variant-numeric:tabular-nums;color:var(--fg);min-width:44px;text-align:right}
-  .score.hi{color:var(--grn)}
-  .mapwrap{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:stretch}
-  @media (max-width:760px){.mapwrap{grid-template-columns:1fr}}
-  .citypanel{border-left:.5px solid var(--line);padding-left:18px}
-  @media (max-width:760px){.citypanel{border-left:0;padding-left:0}}
-  .city{display:flex;justify-content:space-between;align-items:center;border-radius:10px;padding:9px 10px;font-size:14px;cursor:default}
-  .city+.city{border-top:.5px solid var(--line)}
-  .city:hover,.city.hl{background:var(--card2)}
-  .city .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block;margin-right:10px}
-  .job-drawer{position:fixed;inset:0 0 0 auto;width:min(440px,100vw);height:100dvh;background:var(--card);z-index:30;box-shadow:-18px 0 55px rgba(0,0,0,.16);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
-  .job-drawer.open{transform:translateX(0)}
-  .drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:29;opacity:0;pointer-events:none;transition:opacity .2s}
-  .drawer-backdrop.open{opacity:1;pointer-events:auto}
-  .drawer-head{padding:26px 24px 18px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-  .drawer-head h2{font-size:22px;letter-spacing:-.5px;margin:0;font-weight:650}
-  .drawer-head p{margin:6px 0 0;color:var(--mute);font-size:13px}
-  .drawer-close{border:0;border-radius:50%;width:34px;height:34px;background:var(--card2);color:var(--fg);font-size:20px;cursor:pointer}
-  .drawer-list{padding:12px 18px 30px;overflow:auto}
-  .drawer-job{padding:15px 8px;border-bottom:1px solid var(--line)}
-  .drawer-job strong{display:block;font-size:14px;font-weight:600}
-  .drawer-job small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
-  .drawer-job .drawer-actions{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:12px}
-  .drawer-job a{background:var(--acc);color:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:600}
-  .drawer-job button{border:0;background:var(--card2);color:var(--fg);border-radius:999px;padding:7px 12px;font-size:12px;cursor:pointer}
-  .city{cursor:pointer}
-  #bubbles svg g{cursor:pointer}
-  #map svg g{cursor:pointer}
-  section[hidden]{display:none}
-  .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
-  .tbl th{font-weight:500;color:var(--mute);text-align:left;padding:8px 12px;font-size:12px;white-space:nowrap;border-bottom:.5px solid var(--line2)}
-  .tbl td{padding:12px;border-bottom:.5px solid var(--line);vertical-align:middle}
-  .tbl tr:hover td{background:color-mix(in srgb,var(--card2) 60%,transparent)}
-  .tblwrap{overflow-x:auto}
-  .stsel{font:inherit;font-size:12.5px;font-weight:500;border-radius:8px;padding:5px 8px;background:var(--card2);color:var(--fg);border:.5px solid var(--line2);cursor:pointer}
-  a.apply{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:500;white-space:nowrap}
-  a.apply:hover{filter:brightness(1.08)}
-  .why{color:var(--mute);font-size:12.5px;margin-top:4px;max-width:540px;line-height:1.45}
-  .warn{color:var(--org)}
-  .note{color:var(--dim);font-size:12px;margin-top:12px;line-height:1.5}
-  .fcell{min-width:92px;font-variant-numeric:tabular-nums;font-weight:500}
-  .fbar{height:4px;border-radius:4px;background:var(--grid);margin-top:5px;overflow:hidden}
-  .fbar i{display:block;height:100%;background:var(--acc);border-radius:4px}
-  .fbar i.done{background:var(--grn)}
-  .newcard{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
-  .jc{background:var(--card);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);border:.5px solid var(--line)}
-  .jc .h{display:flex;gap:12px;align-items:center}
-  .jc .h b{font-weight:600;font-size:15px;letter-spacing:-.2px}
-  .jc .h small{color:var(--mute);font-size:12.5px;display:block;margin-top:2px}
-  .jc .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px}
-  .empty{color:var(--mute);font-size:14px;padding:30px;text-align:center;border:1px dashed var(--line2);border-radius:var(--r)}
-  footer{margin-top:24px;color:var(--dim);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-  @media (prefers-reduced-motion:no-preference){.fade{animation:fade .45s cubic-bezier(.2,.8,.2,1) both}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
- 
-  /* Jobplus visual refresh: calm, editorial, Apple-inspired */
-  :root{--bg:#f5f5f7;--card:#fff;--card2:#f5f5f7;--line:#e8e8ed;--line2:#d2d2d7;--fg:#1d1d1f;--mute:#6e6e73;--dim:#86868b;--grid:#e8e8ed;--dot:#d9d9de;--acc:#0878e8;--acc-soft:#eaf3ff;--grn:#248a4b;--org:#b76e00;--red:#d9342b;--pur:#9454b8;--teal:#18899e;--ind:#5856d6;--shadow:0 2px 12px rgba(0,0,0,.035);--r:18px}
-  @media(prefers-color-scheme:dark){:root{--bg:#101114;--card:#191a1f;--card2:#22242a;--line:#303139;--line2:#41434d;--fg:#f5f5f7;--mute:#a1a1aa;--dim:#85858e;--grid:#303139;--dot:#3b3d45;--acc:#62a8ff;--acc-soft:#1c3049;--grn:#52c77b;--org:#f0ae4c;--red:#ff625b;--pur:#c18be0;--teal:#62c6d8;--ind:#9693ff;--shadow:none}}
-  html,body{min-height:100%;background:var(--bg)}
-  body{padding:0;font-size:14px}
-  .app{max-width:none;min-height:100vh;margin:0;display:block;padding:0 0 0 252px}
-  header{position:fixed;z-index:20;inset:0 auto 0 0;width:252px;margin:0;padding:30px 18px 22px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:30px;flex-wrap:nowrap}
-  .logo{font-size:25px;letter-spacing:-1.1px;padding:0 12px}
-  .logo span{color:var(--acc)}
-  .logo small{font-size:11px;line-height:1.45;margin-top:7px;max-width:175px;color:var(--dim)}
-  nav{display:flex;flex-direction:column;gap:5px;background:transparent;border-radius:0;padding:0;flex-wrap:nowrap}
-  nav button{padding:11px 13px;border-radius:10px;font-size:13px;text-align:left;color:var(--mute);display:flex;align-items:center;gap:10px}
-  nav button:before{display:inline-grid;place-items:center;width:20px;font-size:15px;color:var(--dim)}
-  nav button[data-tab="overview"]:before{content:"⌂"}nav button[data-tab="applications"]:before{content:"▤"}nav button[data-tab="new"]:before{content:"✳"}nav button[data-tab="all"]:before{content:"☷"}
-  nav button[aria-selected="true"]{background:var(--acc-soft);color:var(--acc);box-shadow:none;font-weight:600}
-  .who{margin-top:auto;border-top:1px solid var(--line);padding:18px 8px 0;gap:10px}
-  .avatar{width:36px;height:36px;font-size:12px}
-  .who b{font-size:12px}.who small{font-size:11px}
-  .app>section{margin:0 auto;padding:38px clamp(20px,4vw,64px) 50px;max-width:1600px}
-  .app>section[hidden]{display:none}
-  .grid{gap:14px}.row1{grid-template-columns:1.25fr .85fr 1.2fr}.row2{grid-template-columns:1fr .9fr 1.5fr;margin-top:14px}
-  .card{padding:22px;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
-  .card h3{font-size:15px;letter-spacing:-.25px}
-  .chead{margin-bottom:18px}
-  .big{font-size:34px;letter-spacing:-1.5px}
-  .sub{font-size:12px;color:var(--dim)}
-  .kpis{gap:34px}
-  .mini .box{border-radius:12px;padding:9px 11px;min-width:84px}
-  .mini .box b{font-size:19px}
-  .pipe{height:145px;gap:6px}
-  .pbar{border-radius:7px}
-  .row2>.card{min-height:300px}
-  .mapwrap{grid-template-columns:1.15fr .85fr;gap:12px}
-  .city{cursor:pointer;padding:10px 9px;font-size:12px}
-  .city:hover,.city.hl{background:var(--acc-soft);color:var(--acc)}
-  .city .dot{width:6px;height:6px}
-  .item{padding:11px 8px;gap:10px}
-  .item .t b{font-size:12.5px}
-  .logo-t{width:36px;height:36px;border-radius:10px;font-size:12px}
-  .score{font-size:13px}
-  .tbl th{padding:12px;font-size:11px;text-transform:uppercase;letter-spacing:.045em}
-  .tbl td{padding:14px 12px}
-  .stsel{border-radius:8px;padding:7px 9px}
-  a.apply{padding:8px 14px;border-radius:8px;font-size:12px}
-  .jc{border:1px solid var(--line);box-shadow:var(--shadow);border-radius:16px;padding:20px}
-  .jc .h b{font-size:14px}
-  .job-drawer{border-radius:20px 0 0 20px}
-  .drawer-job{padding:17px 8px}
-  footer{margin:0 0 0 252px;padding:0 40px 28px;max-width:1600px;color:var(--dim)}
-  @media(max-width:1050px){.row1,.row2{grid-template-columns:1fr 1fr}.row1>.card:first-child,.row2>.card:last-child{grid-column:auto}}
-  @media(max-width:760px){
-    .app{padding:0}
-    header{position:sticky;inset:0;width:auto;height:auto;padding:13px 16px 10px;border-right:0;border-bottom:1px solid var(--line);gap:12px}
-    .logo{font-size:20px;padding:0}.logo small{display:none}
-    header .who{display:none}
-    nav{display:flex;flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:1px}
-    nav button{white-space:nowrap;padding:8px 11px;font-size:12px}
-    nav button:before{display:none}
-    .app>section{padding:25px 16px 34px}
-    .row1,.row2{grid-template-columns:1fr}
-    .row1>.card:first-child,.row2>.card:last-child{grid-column:auto}
-    .card{padding:18px}
-    .mapwrap{grid-template-columns:1fr}
-    .citypanel{border:0;border-top:1px solid var(--line);padding:14px 0 0}
-    .mini{flex-wrap:wrap}
-    footer{margin:0;padding:0 18px 22px}
-    .job-drawer{width:100vw;border-radius:0}
-  }
-
-
-  .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-  .cal-nav button{border:1px solid var(--line);background:var(--card2);color:var(--fg);border-radius:9px;width:30px;height:30px;font-size:20px;line-height:1;cursor:pointer}
-  .cal-nav #calTitle{margin:0;flex:1;text-align:center}
-  .cal-day{border:0;font:inherit;color:var(--fg);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:37px;cursor:pointer;border-radius:9px;position:relative}
-  .cal-day:hover,.cal-day:focus-visible{background:var(--acc-soft);outline:2px solid var(--acc);outline-offset:-2px}
-  .cal-day.has{font-weight:650}
-  .cal-day .n{color:var(--grn);font-size:17px;line-height:8px}
-  nav button:before{content:none!important}
-  nav button{gap:9px}
-  nav button .nav-icon{width:18px;height:18px;display:inline-grid;place-items:center;border-radius:6px;background:var(--card2);font-size:11px;color:var(--mute)}
-  nav button[aria-selected=true] .nav-icon{background:transparent;color:var(--acc)}
-  
-
-  /* One consistent outline icon language: 1.7px strokes, rounded joins */
-  .nav-icon,.ui-icon{width:19px;height:19px;display:block;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  nav button{display:inline-flex!important;align-items:center;gap:11px!important;min-height:40px;padding:9px 13px!important}
-  nav button .nav-icon{color:var(--dim);transition:color .18s ease}
-  nav button[aria-selected=true] .nav-icon{color:var(--acc)}
-  nav button span:not(.chip){line-height:1}
-  nav button #newCount{margin-left:2px!important;font-size:10px;min-width:20px;text-align:center}
-  .drawer-close{display:grid;place-items:center}
-  .drawer-close .ui-icon{width:17px;height:17px}
-  .cal-nav button{display:grid;place-items:center}
-  .cal-nav .ui-icon{width:16px;height:16px}
-  button{ -webkit-tap-highlight-color:transparent }
-  button:focus-visible{outline:3px solid var(--acc-soft)!important;outline-offset:2px!important}
-  @media(max-width:760px){nav button{gap:7px!important;min-height:36px;padding:8px 10px!important}nav button .nav-icon{width:16px;height:16px}}
-
-
-
-
-#setup{margin:0 auto;max-width:1600px;padding:22px 4vw 0;font-size:14px}
-#setup summary,.editJD,#setup button{cursor:pointer;color:var(--acc)}
-#setup small{color:var(--mute);margin-left:10px}
-#setup input,#setup select,#setup button,.editJD{background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:9px;margin:4px;max-width:95%}
-#setup input,#setup select{color:var(--fg)}
-#setup p{margin:14px 0 6px}
-/* Dashboard */
-:root{--bg:#f5f7f6;--fg:#172825;--mute:#596c67;--dim:#657770;--acc:#087561;--acc-soft:#e0f3ea;--grn:#087561;--line:#e3e9e6;--line2:#d8dfdb}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1716;--card:#162321;--card2:#21332f;--fg:#f7fcfa;--acc:#71e2bd;--grn:#71e2bd;--mute:#aec2bd;--dim:#a1b5b0;--line:#2b3c38;--line2:#3e514c;--acc-soft:#213f35}}
-body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-.app{padding:0;--space:clamp(18px,4vw,60px)}
-header,.heading,.app>section,footer{max-width:1280px;margin:auto;padding:0 var(--space)}
-header{position:relative;inset:auto;flex-direction:row;align-items:center;justify-content:space-between;height:78px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;gap:12px}
-header .logo{padding:0;font-size:26px;letter-spacing:-1.6px;font-weight:750}
-header .who,header .logo small,.app>section[id]::before,.app>section[id]::after{display:none}
-nav{flex-direction:row;gap:6px}
-nav button{min-height:38px;font-size:14px;gap:8px!important;flex:none}
-nav button .nav-icon{background:none}
-nav button[aria-selected=true]{background:var(--card);color:var(--fg);box-shadow:0 1px 4px #13392c14}
-#profile{flex:none;width:38px;height:38px;border-radius:50%;background:#d4ebdf;color:#125944;border:none;font-weight:650;cursor:pointer}
-.heading,.filters,.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.heading{justify-content:space-between;padding-block:32px 24px}
-h1{font-size:34px;letter-spacing:-1.5px;margin:0 0 7px;line-height:1.1}
-.status{gap:8px;color:var(--mute);font-size:12px}
-.status i{height:7px;width:7px;background:#19ac73;border-radius:100%;box-shadow:0 0 0 3px #19ac7319}
-.filters label,#review,#allSeg select{background:var(--card);border:1px solid var(--line2);color:var(--fg);padding:0 14px;margin:0;height:38px;border-radius:11px;display:flex;align-items:center;font-size:13px;gap:8px}
-#cutoff{font-weight:600;border:0;background:none;color:var(--acc);cursor:pointer}
-#review,#browse{color:var(--acc);font-weight:550;cursor:pointer}
-#browse,.stage,#dismiss{border:0;background:none;cursor:pointer;padding:0}
-.hero{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:30px 3%;overflow:hidden;background:linear-gradient(112deg,#102c2a,#12493e 68%,#0a5f49);border-radius:22px;color:white;margin-bottom:22px}
-.hero svg{position:absolute;top:0;right:0;width:62%;height:100%;opacity:.35;mask-image:linear-gradient(90deg,transparent,#000)}
-.hero div{position:relative;padding-left:14%;border-left:1px solid #ffffff2e}
-.hero div:first-of-type{padding:0;border:0}
-.hero span{font-size:14px;color:#d6eee7}
-.hero b{display:block;font-size:42px;letter-spacing:-1.9px;line-height:1.1;margin-top:10px;font-weight:550}
-#bestTotal{color:#94f4cc}
-.workspace,.extra,.rail{display:grid;gap:20px;align-items:start;min-width:0}
-.workspace{grid-template-columns:minmax(0,1fr) minmax(330px,32%)}
-.extra{grid-template-columns:repeat(2,minmax(0,1fr))}
-.card,.jc{min-width:0;border-radius:20px;padding:24px;border:1px solid var(--line);box-shadow:0 3px 8px #183c3004}
-.card .chead{flex-wrap:wrap;gap:10px}
-.card h3{font-size:19px;letter-spacing:-.65px;font-weight:600}
-.ranked .chead{margin-bottom:10px}
-#topList{margin:0;max-height:none;overflow:visible}
-#topList .item{padding:18px 0;gap:16px;border-radius:0}
-.item .t b{font-size:16px;letter-spacing:-.25px;font-weight:600;white-space:normal}
-.item .tag{font-size:13px}.item .tags{margin-top:5px}
-.logo-t{width:46px;height:46px;border-radius:14px;font-size:15px}
-.score,.score.hi{border-radius:30px;font-size:14px;background:var(--card2);padding:6px 11px;color:var(--mute);text-align:center}
-.score.hi{color:var(--acc);background:var(--acc-soft)}
-.launch{font-size:18px;color:var(--mute);border:1px solid var(--line);width:33px;height:33px;display:grid;place-items:center;border-radius:50%}
-.item:hover .launch,a.apply{background:#10654f;color:white;border-color:transparent}
-#calNav{width:100%;margin:0}
-#calTitle{font-size:17px;font-weight:600}
-#cal{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;justify-items:center}
-#cal .d{width:100%;max-width:35px;min-width:0;min-height:0;aspect-ratio:1;padding:0;font-size:13px}
-#cal .d.has{background:var(--acc-soft);color:var(--acc)}
-#cal .d.today{color:white;background:#10654f;box-shadow:none}
-#cal .n{display:none}
-.calfoot{padding:14px;margin-top:18px}
-.calfoot .big{font-size:23px!important}
-.calfoot .sub{font-size:11px}
-.stage{display:grid;grid-template-columns:82px 1fr 26px;gap:10px;align-items:center;width:100%;color:var(--mute);text-align:left;font-size:13px;padding:8px 0}
-.stage span+span,.stage i{background:var(--line);height:7px;border-radius:7px;display:block}
-.stage i{background:var(--acc)}.stage b{text-align:right;color:var(--fg)}
-#insights{margin-top:24px}
-#insights summary{cursor:pointer;font-size:16px;font-weight:600;padding-bottom:18px}
-#pipe{overflow:auto}.pcol{min-width:60px}.plab{overflow-wrap:anywhere}
-#prefs{width:min(520px,92vw);background:var(--card);color:var(--fg);border:none;border-radius:22px;padding:25px;margin:auto;line-height:1.6}
-#prefs::backdrop{background:#06211e77;backdrop-filter:blur(5px)}
-#dismiss{float:right;font-size:24px;color:var(--fg)}
-#setup{padding:0}
-#setup #scoreNow{background:#10654f;color:white;margin:0}
-#setup summary{font-weight:600}#setup a,.tbl a:not(.apply){color:var(--acc)}
-#allSeg{padding:0;background:none;max-width:60%}
-#allSeg select{max-width:100%}
-.tbl td{padding:16px 10px}.tbl td .why{max-width:460px}
-footer{margin:32px auto;padding-bottom:24px;gap:15px}
-@media(max-width:900px){
-.workspace,.extra{grid-template-columns:1fr}.rail{grid-template-columns:repeat(2,minmax(0,1fr))}
-header nav button .nav-icon{display:none}.hero div{padding-left:10%}
+:root {
+  color-scheme:light;
+  --bg:#f5f7fb;--card:#fff;--card2:#f8f9fc;--line:#e4e8f0;--line2:#dce1eb;
+  --fg:#161f34;--second:#48546b;--mute:#65728a;--dim:#8491a8;
+  --acc:#295beb;--acc-soft:#eaf0ff;--grn:#0b976b;--org:#d88712;--red:#d74a55;
+  --ind:#815ad8;--teal:#06949a;--pur:#9a50c9;--grid:#e5eaf3;--dot:#d9e1ed;
+  --side:232px;--gutter:clamp(22px,2.7vw,48px);--lift:0 2px 4px #15284c04,0 1px 2px #15284c04
 }
-@media(max-width:720px){
-header{display:grid;height:auto;grid-template-columns:1fr auto;padding-block:15px 11px;gap:12px}
-nav{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:0;overflow:auto}
-nav button{padding:8px 5px!important;font-size:12px;gap:3px!important}
-#newCount{display:none}#profile{width:32px;height:32px}
-.heading{padding-block:20px 16px}h1{font-size:28px}
-.filters{justify-content:space-between;width:100%;gap:4px}
-.filters label,#review{padding:0 9px;font-size:12px}
-.hero{grid-template-columns:1fr 1fr;row-gap:22px;padding:22px;border-radius:18px;margin-bottom:14px}
-.hero div:nth-of-type(odd){border:none;padding:0}
-.hero b{font-size:30px;margin-top:5px}.hero span{font-size:12px}
-.hero svg{width:75%;opacity:.2}
-.rail,.newcard,.mapwrap{grid-template-columns:1fr}
-.workspace,.rail{gap:14px}.card,.jc{padding:17px;border-radius:17px}
-.card h3{font-size:17px}#browse{font-size:12px}
-#topList .item{gap:10px;padding:15px 0}.launch{display:none}
-.item .t b{font-size:14px}.item .tag{font-size:12px}.logo-t{width:36px;height:36px;font-size:12px}
-.score,.score.hi{font-size:12px;padding:5px 7px}
-.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%;min-width:0;white-space:normal}
-.tbl thead{display:none}.tbl tr{border-top:1px solid var(--line);padding:12px 0}
-.tbl td{padding:5px 0;border:0;overflow-wrap:anywhere}
-.tbl td[data-label]:before{content:attr(data-label);font-size:12px;color:var(--mute);margin-right:10px}
-#allSeg{max-width:100%}.jc .foot{flex-wrap:wrap}
+[data-theme=midnight] {
+  color-scheme:dark;
+  --bg:#10131d;--card:#191e2b;--card2:#1e2433;--line:#2b3142;--line2:#383f53;--fg:#f1f4ff;
+  --second:#cad2e4;--mute:#a1adc4;--dim:#8795ac;--acc:#8eacff;--acc-soft:#263659;--grn:#5cd3ac;
+  --red:#ff9099;--org:#f7bc6a;--ind:#b99afa;--grid:#30394e;--dot:#39425d
 }
-nav button{box-sizing:border-box}
-.explain summary{cursor:pointer;font-size:12px;color:var(--acc);margin-top:5px}
-.tbl .editJD{margin:4px 0;white-space:nowrap}
-@media(max-width:720px){.tbl td[data-label]:before{display:block;margin-bottom:4px}.tbl td:empty{display:none}.tbl td .editJD{margin-left:8px}}
-#mailStatus{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-align:left}
-#mailStatus:hover{text-decoration:underline}
-.appearance{display:flex;align-items:center;gap:14px}
-#theme{display:flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:24px;padding:9px 12px;background:var(--card);color:var(--fg);cursor:pointer;font:inherit;font-size:13px}
-#theme svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-#theme .sun,html[data-theme=midnight] #theme .moon{display:none}
-html[data-theme=midnight] #theme .sun{display:block}
-html[data-theme=midnight]{color-scheme:dark;--bg:#0c0d15;--card:#161722;--card2:#202231;--fg:#f5f4fe;--mute:#b5b6cb;--dim:#a2a4be;--line:#292b3b;--line2:#393b51;--acc:#b9a3ff;--acc-soft:#332a51;--grn:#72e3c6;--org:#ffbf77;--grid:#35364d;--dot:#494962;--ind:#939eff;--red:#ff8d9a;--pur:#e397fa;--teal:#6bdbff}
-[data-theme=midnight] body{background:radial-gradient(ellipse at 73% 0%,#211c37 0,transparent 50%) no-repeat var(--bg);background-size:100% 840px}
-[data-theme=midnight] #profile{background:#413362;color:#e7dcff}
-[data-theme=midnight] .hero{background:radial-gradient(ellipse 30% 165% at 89% 116%,#ca81ed 0%,transparent 77%),radial-gradient(ellipse 55% 270% at 79% -86%,#7156de 10%,transparent 72%),linear-gradient(116deg,#26203f,#382a70 74%,#4b3584);box-shadow:inset 0 0 0 1px #bb9bff35}
-[data-theme=midnight] .hero svg{stroke:#ecd7ff;opacity:.42;transform:scaleY(-1)}
-[data-theme=midnight] .hero span{color:#e2dcfb}
-[data-theme=midnight] #bestTotal{color:#b9f7e4}
-[data-theme=midnight] .score.hi{color:#87ebcf;background:#173631}
-[data-theme=midnight] .item:hover .launch,[data-theme=midnight] a.apply,[data-theme=midnight] #cal .d.today,[data-theme=midnight] #scoreNow{background:#bea7ff;color:#1e133a}
-[data-theme=midnight] .item:hover{background:#ffffff05}
-[data-theme=midnight] .card,[data-theme=midnight] .jc{box-shadow:0 8px 32px #0001}
-[data-theme=midnight] .stage i{background:linear-gradient(90deg,#876be7,#c7baff)}
-[data-theme=midnight] nav button[aria-selected=true]{background:var(--acc-soft);color:#e4d9ff}
-[data-theme=midnight] .seg button[aria-pressed=true]{background:#42355c;color:white}
-@media(max-width:970px){#theme span{display:none}#theme{padding:9px}.appearance{gap:8px}}
-@media(max-width:720px){#theme span{display:inline}#theme{padding:7px 10px;font-size:12px}}
-#matchProfile,.addResume{cursor:pointer;font:inherit;font-weight:550;color:var(--acc);background:none;border:0;padding:0}
-#matchProfile:hover,.addResume:hover{text-decoration:underline}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.48 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.015em}
+button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button,a,select,summary{cursor:pointer}
+button,a{touch-action:manipulation}
+button{border:0;padding:0;background:none}
+a{color:var(--acc);text-decoration:none}
+button:disabled{opacity:.5;cursor:default}
+button:hover:not(:disabled),a:hover{color:var(--acc)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+h1,h2,p,hr{margin:0}
+h1{font-size:clamp(26px,2.2vw,33px);line-height:1.2;letter-spacing:-.044em;font-weight:680}
+h2{font-size:17px;font-weight:650;letter-spacing:-.032em;line-height:1.35}
+strong,b{font-weight:610}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+svg{display:block}
+.ico,.ui-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.iconBtn,.action,.link,.country,.row,.bar,.barEnd,.quickTop,.brand,.searchBtn,.searchField,.mast,.toolbar,.listHead,.listFoot,footer,.arrows,.calfoot,.cell,.tabs,.actions{display:flex;align-items:center;gap:10px}
+.row,.mast,.listHead,.listFoot,footer{justify-content:space-between}
+.iconBtn{justify-content:center;height:34px;width:34px;border-radius:8px;color:var(--second);flex:none}
+.iconBtn:hover:not(:disabled){background:var(--card2)}
+.action,.link{justify-content:center;font-weight:550;gap:7px;font-size:13px;white-space:nowrap}
+.action{background:var(--card);border:1px solid var(--line2);padding:0 15px;height:38px;border-radius:9px;box-shadow:var(--lift)}
+.link{color:var(--acc)}
+.link:hover{text-decoration:underline}
+.action.primary,#setup #scoreNow{background:#305ded;color:white;border:1px solid #2452e7;box-shadow:0 2px 3px #1547c31a,inset 0 1px 0 #ffffff1f}
+.action.primary:hover:not(:disabled),#setup #scoreNow:hover:not(:disabled){background:#234bd6;color:white}
+.action .ico{width:17px;height:17px;stroke-width:2}
+#sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:0 16px;overflow:auto;z-index:8}
+.brand{height:77px;flex:none;font-size:24px;font-weight:750;letter-spacing:-.055em;color:var(--fg);padding-left:10px}
+nav{display:grid;gap:5px;margin-top:17px}
+nav button{display:flex;align-items:center;gap:13px;color:var(--second);font-weight:510;font-size:14px;text-align:left;border-radius:9px;height:42px;padding:0 13px}
+nav button .ico{color:var(--mute)}
+nav button:hover{background:var(--card2)}
+nav button[aria-current=page]{background:var(--acc-soft);color:var(--acc);font-weight:610}
+nav button[aria-current=page] .ico{color:inherit;stroke-width:2}
+nav hr{margin:14px 9px}
+.counter{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;border-radius:6px;padding:1px 6px;background:var(--bg);color:var(--second);font-weight:600}
+.counter:empty{display:none}
+.sideEnd{margin-top:auto;padding-top:32px}
+.resumeCall{text-align:center;position:relative;border-radius:14px;padding:10px 14px 16px;margin:0 2px 22px;background:linear-gradient(145deg,var(--acc-soft),color-mix(in srgb,var(--acc-soft) 46%,var(--card)));border:1px solid color-mix(in srgb,var(--acc) 12%,var(--card))}
+.folder{width:120px;margin:0 auto 5px}
+.resumeCall strong{font-size:14px}
+.resumeCall p{font-size:12px;margin:5px 0 13px;line-height:1.5;color:var(--second)}
+.resumeCall button{width:100%;height:34px;font-size:12.5px;color:var(--acc);border-color:color-mix(in srgb,var(--acc) 25%,var(--card))}
+.resumeCall button:hover{background:var(--acc-soft)}
+#profile{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-top:1px solid var(--line);padding:20px 2px}
+#profile strong{font-size:12.5px;display:block;letter-spacing:-.025em}
+#profile small,.sub,.muted,footer,.why{font-size:12px;color:var(--mute)}
+#profile .ico{width:16px;margin-left:auto;color:var(--mute)}
+.avatar{font-size:13px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#dee6ff;color:#274aaf;font-weight:650}
+.content{margin-left:var(--side)}
+.bar{height:68px;background:var(--card);border-bottom:1px solid var(--line);padding:0 var(--gutter);gap:18px}
+#menu{margin-left:-7px}
+.searchBtn{font-size:13.5px;color:var(--mute);padding-left:20px;border-left:1px solid var(--line2);height:24px}
+.searchBtn kbd{font-family:inherit;font-size:11px;color:var(--mute);background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:2px 5px;margin-left:7px}
+.barEnd{margin-left:auto;gap:9px}
+.country{font-size:13px;font-weight:500;gap:6px;padding-right:18px;border-right:1px solid var(--line);color:var(--second)}
+.country .ico{width:16px}
+#shade{position:fixed;inset:0;background:#09133055;z-index:7}
+main{max-width:1500px;margin:auto;padding:30px var(--gutter)}
+#subtitle{margin-top:6px;font-size:13px;color:var(--mute)}
+#newApplication{height:40px;padding-inline:16px}
+.mast{margin-bottom:24px}
+.pair{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(315px,1fr);gap:20px;margin-bottom:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--lift);min-width:0}
+.pad,.activity,.calendar{padding:22px 24px}
+.activity,.calendar{display:flex;flex-direction:column}
+input,textarea,select{background:var(--card);border:1px solid var(--line2);padding:9px 11px;border-radius:8px;min-width:0;max-width:100%;color:var(--fg)}
+select{font-size:13px;min-height:34px;color:var(--second);padding:6px 28px 6px 11px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' stroke='%23748094' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+#period{font-size:12px;min-height:31px;font-weight:500}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 16px}
+.metrics button{text-align:left;display:flex;flex-direction:column;gap:5px;align-items:flex-start;padding-left:clamp(12px,1.8vw,36px);border-left:1px solid var(--line)}
+.metrics button:first-child{border:0;padding:0}
+.metrics span{color:var(--mute);font-size:12.5px;font-weight:490;display:flex;align-items:center;gap:7px}
+.metrics svg{width:15px;height:15px;stroke-width:2}
+.metrics b{font-size:28px;line-height:1.16;font-weight:630;letter-spacing:-.045em}
+#activityChart,.chart{position:relative;min-width:0;isolation:isolate}
+#activityChart{height:184px;flex:auto}
+#activityChart>svg{position:absolute;inset:0;overflow:visible}
+#activityChart text,.chart text{font-family:inherit;letter-spacing:0}
+.tip{background:var(--fg);color:var(--card);box-shadow:0 3px 12px #12213421;position:absolute;z-index:1;font-size:12px;pointer-events:none;padding:7px 10px;border-radius:7px;line-height:1.4;white-space:nowrap;transform:translate(-50%,-100%)}
+.arrows{gap:3px}
+.arrows .iconBtn{height:30px;width:29px;border:1px solid var(--line);border-radius:7px}
+.arrows .ico{width:15px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;justify-items:center;row-gap:4px;flex:auto;margin:15px -6px 14px}
+.dow{font-size:11.5px;font-weight:520;color:var(--mute);margin:1px 0 5px}
+.d{display:grid;place-items:center;font-size:13px;font-weight:480;width:32px;height:32px;border-radius:9px;font-variant-numeric:tabular-nums}
+.d.out{opacity:.38}
+.d.has{color:var(--acc);background:var(--acc-soft);font-weight:620}
+.d.today,.d:hover:not(:disabled){background:#315df1;color:white!important}
+.calfoot{border-top:1px solid var(--line);padding-top:14px;gap:7px;color:var(--mute);font-size:12px}
+.calfoot .ico{width:16px}
+.calfoot .link{margin-left:auto;font-size:12px}
+.listPanel{overflow:hidden}
+.listHead,.toolbar,.listFoot{padding:0 23px}
+.listHead{height:62px}
+.tabs{height:100%;gap:24px}
+.tabs button{height:100%;font-size:14px;font-weight:530;color:var(--mute);position:relative;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.tabs button[aria-pressed=true]{color:var(--acc);font-weight:610}
+.tabs button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;height:2px;background:var(--acc);border-radius:2px;left:0;right:0}
+.tabs button:hover{color:var(--fg)}
+.tabs .counter{margin:0}
+.toolbar{padding-block:4px 17px;flex-wrap:wrap}
+.searchField,.min{border-radius:8px;border:1px solid var(--line2);padding:0 10px;display:flex;align-items:center;height:36px;font-size:13px;color:var(--mute)}
+.min select{border:none;padding-right:24px;background-position:right 2px center}
+.searchField{flex:1;min-width:205px}
+.searchField input,.quickTop input{background:none;outline:none;border:none;padding:0;flex:1;font-size:13px}
+.searchField:focus-within{border-color:var(--acc)}
+.searchField svg{width:16px}
+.toolbar>select{height:36px;max-width:196px}
+.jobrow{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(160px,1.45fr) minmax(96px,.85fr) minmax(100px,.72fr) minmax(115px,.87fr) 34px;gap:16px;align-items:center;padding:13px 23px;font-size:13px;color:var(--second);border-top:1px solid var(--line);min-height:65px}
+.jobrow.head{background:var(--card2);color:var(--mute);font-weight:500;font-size:12px;min-height:39px;padding-block:9px}
+.jobrow:not(.head){cursor:pointer}
+.jobrow:not(.head):hover{background:var(--card2)}
+.cell{min-width:0;text-align:left;gap:11px;color:var(--fg);font-weight:590}
+.cell span:not(.logo),.ellipsis{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.logo{width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;border-radius:9px;letter-spacing:-.03em;font-weight:680;font-size:14px}
+.logo svg{width:100%;height:100%}
+.jobrow .role{font-weight:480;color:var(--fg)}
+.jobrow .role small{display:none}
+.badge{display:inline-flex;width:fit-content;max-width:100%;align-items:center;border-radius:6px;color:var(--tone,var(--acc));font-size:12px;font-weight:550;padding:4px 9px;background:color-mix(in srgb,var(--tone,var(--acc)) 10%,var(--card));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jobrow .iconBtn{color:var(--mute)}
+.iconBtn[data-saved=true]{color:var(--acc)}
+.iconBtn[data-saved=true] svg{fill:var(--acc)}
+.listFoot{padding-block:13px;color:var(--mute);font-size:12px;border-top:1px solid var(--line)}
+.empty{text-align:center;padding:48px 20px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.empty .action{margin:16px auto 0}
+footer{gap:16px;flex-wrap:wrap;margin-top:24px}
+dialog{width:min(510px,94vw);border:1px solid var(--line);border-radius:18px;padding:24px;color:var(--fg);background:var(--card);box-shadow:0 22px 72px #0a122e33;max-height:90dvh;overscroll-behavior:contain;overflow:auto}
+dialog::backdrop{background:rgb(11 21 43/.38)}
+body:has(dialog[open]){overflow:hidden}
+.dialogTitle{margin:0 0 17px}
+.dialogTitle h2{font-size:20px}
+#sheet{width:min(565px,95vw)}
+#sheetBody p{margin:12px 0;color:var(--second);font-size:13px;overflow-wrap:anywhere;white-space:pre-line}
+#sheetBody textarea{min-height:125px;resize:vertical}
+#sheetBody .cell{font-size:16px}
+#sheetBody .actions{margin-top:18px}
+.actions{flex-wrap:wrap}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fields label,#sheetBody>label,.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--second);font-weight:520}
+#sheetBody>label{margin-top:15px}
+.fields input,.fields select,#sheetBody textarea{font-size:14px;font-weight:400}
+.full{grid-column:1/-1}
+#sheetBody details{margin-top:16px}
+#sheetBody summary{font-size:13px;color:var(--acc);font-weight:550}
+#sheetBody textarea{width:100%;margin:10px 0;display:block}
+#sheetBody .statusEdit{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#quick{padding:0;margin:12vh auto auto;width:min(540px,95vw)}
+.quickTop{padding:14px 19px;border-bottom:1px solid var(--line)}
+.quickTop input{font-size:15px}
+#results{max-height:60vh;overflow:auto;padding:8px}
+.result{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:11px 8px;border-radius:9px}
+.result:hover{background:var(--card2)}
+.result span{min-width:0;overflow-wrap:anywhere}
+.result .badge{margin-left:auto;flex:none}
+.result small{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);font-size:13px;z-index:10;padding:11px 18px;background:var(--fg);color:var(--card);border-radius:10px;box-shadow:var(--lift);max-width:90vw}
+#setup{font-size:13px;line-height:1.55}
+#setup p{margin:14px 0 8px}
+#setup summary{font-weight:600;color:var(--fg)}
+#setup>summary{list-style:none;font-size:18px;letter-spacing:-.03em}
+#setup>summary small{font-weight:400;font-size:12px;display:block;letter-spacing:0;color:var(--mute)}
+#setup button,#setup input,#setup select{max-width:100%;margin:6px 6px 6px 0}
+#setup button:not(#chooseResume){padding:9px 13px;border:1px solid var(--line);border-radius:9px;font-weight:550}
+#dismiss{position:absolute;right:20px;top:18px;font-size:24px;color:var(--mute)}
+#setup details{border-top:1px solid var(--line);padding-top:15px;margin-top:14px}
+#setup details a{display:block;margin:7px 0}
+#mailStatus{font-size:12px;color:var(--acc);padding:5px 0!important;border:none!important}
+
+#setup #chooseResume .browse{color:var(--acc)}
+#setup #years{margin-left:8px}
+#setup #detected{line-height:1.6}
+#insights{display:grid;gap:20px}
+#insights .pair{margin-bottom:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#insights h2{margin-bottom:14px}
+#insights .seg{display:flex;gap:4px}
+.seg button{font-size:12px;padding:5px 8px;border-radius:6px}
+.seg button[aria-pressed=true]{background:var(--acc-soft);color:var(--acc)}
+.chart{height:250px;margin-top:8px}
+.mapwrap{display:grid;grid-template-columns:1fr 1fr;gap:25px}
+#cityList{max-height:232px;overflow:auto}
+.city,.stage{display:flex;align-items:center;width:100%;justify-content:space-between;gap:15px;padding:8px 0;font-size:13px;cursor:pointer}
+.stage span:first-child{width:138px;text-align:left}
+.stage span:nth-child(2){height:6px;flex:1;background:var(--bg);border-radius:5px}
+.stage i{display:block;height:6px;background:var(--acc);border-radius:5px}
+.city.hl{color:var(--acc)}
+body.slim .content{margin:0}
+body.slim #sidebar{display:none}
+@media(min-width:1051px){#shade{display:none}}
+@media(max-height:790px){.folder{width:78px}.sideEnd{padding-top:15px}.resumeCall{margin-bottom:12px}.brand{height:68px}nav{margin-top:10px;gap:3px}nav button{height:39px}nav hr{margin:9px}#profile{padding:15px 0}}
+@media(max-width:1220px){:root{--side:211px;--gutter:24px}#sidebar{padding-inline:11px}.calendar,.activity,.pad{padding:19px}.pair{gap:16px}.metrics button{padding-left:12px}.metrics span{font-size:12px;gap:5px}.jobrow{gap:10px;padding-inline:19px}.metrics svg{width:14px}.jobrow{grid-template-columns:1.15fr 1.26fr .9fr .8fr .92fr 30px}}
+@media(max-width:1050px){#sidebar{display:none;--side:235px}body.menuOpen #sidebar{display:flex}.content{margin:0}#menu{display:flex}}
+@media(max-width:850px){.pair{grid-template-columns:minmax(0,1fr) 292px}.metrics svg{display:none}.metrics button{padding-left:9px}.jobrow{grid-template-columns:1.25fr 1.45fr .9fr .85fr 30px}.jobrow .loc{display:none}.activity,.calendar{padding:17px}.tabs{gap:16px}.tabs button{font-size:13px}}
+@media(max-width:740px){
+:root{--gutter:16px}.pair,#insights .pair,.mapwrap{grid-template-columns:minmax(0,1fr)}.bar{height:58px;gap:10px}.barEnd{gap:1px}.country,.searchBtn kbd{display:none}.searchBtn{font-size:13px;padding-left:10px;gap:6px;white-space:nowrap}.searchBtn span{width:105px;overflow:hidden;text-overflow:ellipsis;text-align:left}
+main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;font-size:12.5px;height:36px}#subtitle{font-size:12px;max-width:44vw}h1{font-size:24px}h2{font-size:16px}
+#overview{display:contents}main{display:flex;flex-direction:column;gap:16px}.mast{margin-bottom:2px}.calendar{order:4}.listPanel{order:3}footer{order:6;margin-top:2px;font-size:11px}.activity{order:2}.metrics b{font-size:23px}.metrics span{font-size:11.5px}.metrics{margin-top:18px}#activityChart{height:150px}.panel{border-radius:13px}.dow{font-size:12px}.d{width:34px;height:34px}
+.listHead,.toolbar,.listFoot{padding-inline:15px}.listHead{height:53px}.listHead .link{font-size:12px}.tabs{gap:15px;overflow-x:auto;scrollbar-width:none}.tabs button{font-size:12.5px}.tabs .counter{display:none}.tabs button:after{bottom:0}.tabs button{flex:none}.jobrow.head{display:none}
+.jobrow{grid-template-columns:36px minmax(0,1fr) auto 26px;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;padding:13px 14px}.jobrow .cell{display:contents}.jobrow .cell .logo{grid-row:1/3;grid-column:1}.jobrow .cell span:not(.logo){grid-row:2;grid-column:2;font-size:12px;font-weight:450;color:var(--mute)}.jobrow .role{grid-row:1;grid-column:2;color:var(--fg);font-weight:590}.jobrow .when{grid-row:2;grid-column:3;font-size:11px;text-align:right;color:var(--mute)}.jobrow .badge{grid-row:1;grid-column:3;justify-self:end;font-size:11px;padding:2px 6px;max-width:92px;display:block}.jobrow .iconBtn{grid-row:1/3;grid-column:4;width:28px}
+.toolbar{gap:8px;flex-wrap:nowrap;overflow-x:auto;padding-top:5px}.searchField{min-width:165px}.toolbar select{max-width:135px;font-size:12px;flex:none}.min{white-space:nowrap;flex:none}.fields{grid-template-columns:1fr}.field{gap:4px}.fields input,dialog textarea,dialog select{font-size:16px}dialog{padding:20px}#quick{margin-top:5vh}.chart{overflow:hidden}.quickTop input{font-size:16px}#toast{width:max-content}
+}
+@media(max-width:440px){.searchBtn span{width:71px}.tabs button{font-size:12px}.tabs{gap:13px}.listPanel.home .tabs button:nth-child(3):not([aria-pressed=true]){display:none}.listHead{gap:6px}.metrics span{font-size:11px}.metrics button{padding-left:7px}#period{font-size:11px;padding-left:7px}.listHead .link{font-size:11.5px}.activity{padding:15px 13px}.metrics{grid-template-columns:1fr 1.12fr 1fr .75fr}.resumeCall{margin-top:20px}#newApplication .ico{width:15px}.mast #subtitle{max-width:48vw}}
 #setup #years{width:135px}
 #setup #chooseResume{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;max-width:100%;margin:16px 0 12px;padding:24px 12px;color:var(--fg);font:inherit;line-height:1.4;border:1px dashed var(--dim);border-radius:14px;background:var(--card2)}
 #chooseResume>*{pointer-events:none}
@@ -406,43 +242,124 @@ html[data-theme=midnight]{color-scheme:dark;--bg:#0c0d15;--card:#161722;--card2:
 #setup #fileStatus[data-error="true"]{color:var(--fg);font-weight:550}
 #setup #detected{margin:8px 0 14px}
 #allEmpty{margin:12px 0 0}
+
+#setup #chooseResume{margin:18px 0 14px}
+#setup summary::-webkit-details-marker{display:none}
+#setup #scoreNow{margin:0 0 12px}
+#setup #years{max-width:35%}
+#prefs .mailPane{display:none}
+#prefs.inbox .resumePane{display:none}
+#prefs.inbox .mailPane{display:block}
+#prefs.inbox #setup .mailPane>details{border:0;margin-top:0;padding:0}
+#prefs.inbox #setup .mailPane>details>summary{display:none}
+#activityChart{overflow:clip}
+#sheet .result strong{font-size:14px}
+@media(max-width:740px){.resumeCall{padding-block:10px}.resumeCall .folder{width:70px}}
 </style>
-<script type="text/javascript">
-try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement.dataset.theme='forest'}catch{}
-</script>
+<script>try{if(localStorage.getItem('jobplus-theme')==='midnight')document.documentElement.dataset.theme='midnight'}catch{}</script>
 </head>
 <body>
-<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
-  <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/></symbol>
-  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 14l1.1 3.1L23 18l-2.9 1-1.1 3-1-3-3-1 3-.9zM5 2l.8 2.2L8 5l-2.2.8L5 8l-.8-2.2L2 5l2.2-.8z"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16 16 5 5"/></symbol>
-  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
-  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
-  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
-  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
-  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-11 11"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></symbol>
-</svg>
-<div class="app">
-  <header>
-    <div class="logo">job<span>plus.</span><small>Your next move, made clearer.</small></div>
-    <nav role="tablist" aria-label="Sections">
-      <button role="tab" aria-selected="true" data-tab="overview"><svg class="nav-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Overview</span></button>
-      <button role="tab" aria-selected="false" data-tab="applications"><svg class="nav-icon" aria-hidden="true"><use href="#i-briefcase"/></svg><span>Applications</span></button>
-      <button role="tab" aria-selected="false" data-tab="new"><svg class="nav-icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span>New jobs</span><span id="newCount" class="chip l"></span></button>
-      <button role="tab" aria-selected="false" data-tab="all"><svg class="nav-icon" aria-hidden="true"><use href="#i-search"/></svg><span>All roles</span></button>
+<div class="layout">
+  <aside id="sidebar" aria-label="Jobplus navigation">
+    <a href="#overview" class="brand" aria-label="Jobplus home">
+      <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#315cf5"/><path d="M7 21v1a7 7 0 1 0 14 0V8" fill="none" stroke="white" stroke-width="4.6" stroke-linecap="round"/><path d="M13 14h15" stroke="white" stroke-width="4.6" stroke-linecap="round"/></svg>Jobplus
+    </a>
+    <nav aria-label="Workspace">
+      <button data-page="overview"><i data-icon="grid"></i>Overview</button>
+      <button data-page="all"><i data-icon="case"></i>Job matches<span class="counter" id="matchCount"></span></button>
+      <button data-page="saved"><i data-icon="bookmark"></i>Saved jobs</button>
+      <button data-page="applications"><i data-icon="layers"></i>Applications<span class="counter" id="appCount"></span></button>
+      <button data-page="insights"><i data-icon="bars"></i>Insights</button>
+      <hr>
+      <button id="resumeNav"><i data-icon="file"></i>My résumé</button>
+      <button id="inboxNav"><i data-icon="mail"></i>Email alerts</button>
     </nav>
-    <div class="appearance"><button id="theme" type="button" aria-label="Switch theme">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span id="themeLabel">Forest</span></button>
-    <button id="profile" aria-label="Résumé and Gmail settings" title="Résumé and Gmail settings">YK</button></div>
-    <div class="who">
-      <div class="avatar">YK</div>
-      <div><b>Yeshwanth Kothula</b><small>Senior Product Designer · Hyderabad</small></div>
+    <div class="sideEnd">
+      <div class="resumeCall">
+        <svg class="folder" viewBox="0 0 160 96" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="folderBack" x1="40" y1="26" x2="94" y2="92" gradientUnits="userSpaceOnUse"><stop stop-color="#497cff"/><stop offset="1" stop-color="#2042c8"/></linearGradient>
+            <linearGradient id="folderFront" x1="85" y1="34" x2="87" y2="89" gradientUnits="userSpaceOnUse"><stop stop-color="#80adff"/><stop offset=".35" stop-color="#5186ff"/><stop offset="1" stop-color="#2758e9"/></linearGradient>
+          </defs>
+          <g transform="rotate(-7 80 50)">
+            <path d="M39 30q0-6 6-6h20l7 7h40q6 0 6 6v38q0 7-7 7H46q-7 0-7-7Z" fill="url(#folderBack)"/>
+            <rect x="53" y="17" width="52" height="57" rx="4" transform="rotate(-6 53 17)" fill="#bdceff"/>
+            <g transform="rotate(15 84 38)">
+              <rect x="59" y="7" width="53" height="60" rx="4" fill="#fff" stroke="#d6e2ff"/>
+              <circle cx="71" cy="20" r="5" fill="#91adf7"/>
+              <path d="M81 18h20M81 23h13M67 32h36M67 38h28M67 44h33" stroke="#b6c8f6" stroke-width="2.7" stroke-linecap="round"/>
+            </g>
+            <path d="M40 77l7-32q1-5 6-5h67q6 0 5 6l-7 31q-1 6-8 6H46q-7 0-6-6" fill="url(#folderFront)" stroke="#84adff" stroke-width=".8"/>
+            <path d="M49 46h71" stroke="#adc6ff" stroke-width="1" opacity=".6"/>
+            <path d="M77 62h12m-6-6v12" stroke="#ebf3ff" stroke-width="3.2" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <strong id="resumeTitle">Get job matches</strong>
+        <p id="resumeDesc">Use your résumé to find design roles that fit your skills.</p>
+        <button id="matchProfile" class="action">Upload résumé</button>
+      </div>
+      <button id="profile" aria-label="Open profile settings"><span class="avatar">YK</span><span><strong>Yeshwanth Kothula</strong><small>Product Designer</small></span><i data-icon="settings"></i></button>
     </div>
-  </header>
-  <dialog id="prefs"><button aria-label="Close settings" id="dismiss">×</button>  <details id="setup" open>
-    <summary>Résumé & Gmail <small id="syncState" role="status">Browser only</small></summary>
+  </aside>
+  <button id="shade" hidden aria-label="Close navigation"></button>
+  <div class="content">
+    <header class="bar">
+      <button class="iconBtn" id="menu" aria-label="Toggle navigation" aria-controls="sidebar"><i data-icon="panel"></i></button>
+      <button class="searchBtn" id="searchBtn"><i data-icon="search"></i><span>Search jobs or companies</span><kbd>Ctrl K</kbd></button>
+      <div class="barEnd">
+        <span class="country"><i data-icon="pin"></i>India</span>
+        <button id="reloadJobs" class="iconBtn" title="Refresh job feeds" aria-label="Refresh job feeds"><i data-icon="refresh"></i></button>
+        <button id="theme" class="iconBtn" aria-label="Switch theme"></button>
+        <button id="bell" class="iconBtn" title="Notifications" aria-label="Notifications"><i data-icon="bell"></i></button>
+      </div>
+    </header>
+    <main>
+      <div class="mast">
+        <div><h1 id="title">Overview</h1><p id="subtitle"></p></div>
+        <button class="primary action" id="newApplication"><i data-icon="plus"></i><span>Add application</span></button>
+      </div>
+      <section id="overview" class="pair">
+        <article class="panel activity">
+          <div class="row"><h2>Application activity</h2><select id="period" aria-label="Activity period"><option value="7">Last 7 days</option><option value="10" selected>Last 10 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></div>
+          <div class="metrics" id="metrics"></div>
+          <div id="activityChart"></div>
+        </article>
+        <article class="panel calendar">
+          <div class="row"><h2 id="calTitle"></h2><div class="arrows"><button class="iconBtn" aria-label="Previous month" id="prev"><i data-icon="left"></i></button><button class="iconBtn" aria-label="Next month" id="next"><i data-icon="right"></i></button></div></div>
+          <div class="cal" id="cal"></div>
+          <div class="calfoot"><i data-icon="calendar"></i><span id="calSum"></span><button id="today" class="link">Today</button></div>
+        </article>
+      </section>
+      <section id="list" class="panel listPanel">
+        <div class="listHead">
+          <div class="tabs" id="tabs"></div>
+          <button id="viewAll" class="link">View all</button>
+        </div>
+        <div class="toolbar" id="filters" hidden>
+          <label class="searchField"><i data-icon="search"></i><input id="query" aria-label="Filter roles by company, title or location" type="search" placeholder="Filter by role, company or city"></label>
+          <select id="stage" aria-label="Application status"></select>
+          <select id="city" aria-label="Location"></select>
+          <select id="mode" aria-label="Work mode"><option value="">All work modes</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select>
+          <label class="min" id="minFilter">Min. fit<select id="cutoff" aria-label="Minimum fit"><option value="0">Any</option><option value="0.5">50%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option></select></label>
+        </div>
+        <div id="jobRows"></div>
+        <div class="listFoot" id="listFoot" hidden></div>
+      </section>
+      <section id="insights" hidden>
+        <div class="panel pad"><div class="row"><h2>Résumé fit</h2><div class="seg" id="fitSeg"><button data-f="all">All</button><button data-f="scored" aria-pressed="true">Open</button><button data-f="strong">80%+</button></div></div><p class="muted" id="fitSummary"></p><div class="chart" id="fitChart"></div></div>
+        <div class="pair"><div class="panel pad"><h2>Applications by stage</h2><div id="stages"></div></div>
+        <div class="panel pad"><h2>Working arrangements</h2><div id="modes"></div></div></div>
+        <div class="panel pad"><h2>Job locations</h2><div class="mapwrap"><div id="map" class="chart"></div><div><p class="muted"><span id="kCities"></span> cities with matches</p><div id="cityList"></div></div></div></div>
+      </section>
+      <footer><span id="boardState" role="status">Checking employer boards…</span><span id="updated"></span><span id="liveState" hidden></span></footer>
+    </main>
+  </div>
+</div>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="row dialogTitle"><h2 id="sheetTitle"></h2><button class="iconBtn" id="closeSheet" aria-label="Close details"><i data-icon="x"></i></button></div><div id="sheetBody"></div></dialog>
+<dialog id="quick" aria-label="Search jobs"><div class="quickTop"><i data-icon="search"></i><input autocomplete="off" type="search" id="quickSearch" aria-label="Search jobs or companies" placeholder="Search jobs, companies or cities"><button aria-label="Close search" class="iconBtn" id="quickClose"><i data-icon="x"></i></button></div><div id="results"></div></dialog>
+<div id="toast" hidden role="status"></div>
+  <dialog id="prefs" aria-labelledby="prefTitle"><button aria-label="Close settings" id="dismiss">×</button>  <div id="setup">
+    <h2 id="prefTitle">My résumé</h2><p id="syncState" class="muted" role="status"></p><div class="resumePane">
     <input hidden type="file" id="resumeFile" aria-label="Select a résumé file" accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
     <button type="button" id="chooseResume" aria-labelledby="uploadTitle uploadHint" aria-describedby="fileTypes">
       <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 17V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M2 18l3-8h17l-3 9a2 2 0 0 1-2 1H4a2 2 0 0 1-2-2Z"/></svg>
@@ -455,7 +372,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     <input type="number" min="0" max="80" step="any" id="years">
     <p id="detected" class="why"></p>
     <button id="scoreNow">Update matches</button>
-    <p><a href="https://mail.google.com/mail/u/0/#search/from%3Alinkedin.com%20newer_than%3A14d" target="_blank" rel="noreferrer">View recent LinkedIn emails in Gmail ↗</a></p>
+    <p class="muted">Your résumé stays in this browser.</p></div><div class="mailPane"><button id="mailStatus">Gmail connection</button><p><a href="https://mail.google.com/mail/u/0/#search/from%3Alinkedin.com%20newer_than%3A14d" target="_blank" rel="noreferrer">View recent LinkedIn emails in Gmail ↗</a></p>
     <details><summary>Gmail & LinkedIn alerts</summary><p>Gmail checks every 5 minutes after connection. LinkedIn jobs appear after the alert email arrives. Google sign-in opens the private inbox on the Cloudflare dashboard. Its local résumé and tracker are separate from GitHub Pages.</p>
     <p id="mailSetup" role="status"></p>
     <button type="button" id="googleLogin">Continue with Google</button>
@@ -464,120 +381,8 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     <input type="password" autocomplete="off" placeholder="Worker owner key" aria-label="Worker owner key" id="owner">
     <button hidden id="enableLive">Enable live feed</button> <button id="connect">Connect Gmail</button> </details><button id="sync">Sync now</button> <button id="lock">Lock inbox</button>
     <div id="mail"></div></details>
-  </details>
-
-
+  </div></div>
 </dialog>
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="job-drawer" id="jobDrawer" aria-hidden="true" aria-label="Matching jobs">
-    <div class="drawer-head"><div><h2 id="drawerTitle">Matching jobs</h2><p id="drawerSub">Your best matches for this selection</p></div><button class="drawer-close" id="drawerClose" aria-label="Close"><svg class="ui-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <div class="drawer-list" id="drawerList"></div>
-  </aside>
-
-  <div class="heading"><div><h1 id="title">Overview</h1><div class="status"><i></i><span id="boardState" role="status">Checking free employer boards…</span><button type="button" id="mailStatus" title="Open Gmail settings">Gmail & LinkedIn alerts · Offline</button><button type="button" id="matchProfile" aria-label="Edit résumé and experience"></button><span hidden id="liveState"></span>
-    </div></div><div class="filters"><button id="review" class="editJD">Needs a JD</button><label>Minimum fit <select id="cutoff" style="padding:6px;border-radius:8px"><option value="0">Any score</option><option value="0.5">50%</option><option value="0.7" selected>70%</option><option value="0.8">80%</option><option value="0.9">90%</option></select></label></div></div>
-  <section id="tab-overview">
-    <div class="hero">
-      <svg viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="#86f8c4" stroke-width="1"><path d="M0 220 C210 220 200 -80 410 95 S640 100 800 10"/><path d="M0 217 C210 215 200 -73 410 98 S640 92 800 12"/><path d="M0 214 C210 210 200 -66 410 101 S640 84 800 14"/><path d="M0 211 C210 205 200 -59 410 104 S640 76 800 16"/><path d="M0 208 C210 200 200 -52 410 107 S640 68 800 18"/><path d="M0 205 C210 195 200 -45 410 110 S640 60 800 20"/><path d="M0 202 C210 190 200 -38 410 113 S640 52 800 22"/><path d="M0 199 C210 185 200 -31 410 116 S640 44 800 24"/><path d="M0 196 C210 180 200 -24 410 119 S640 36 800 26"/><path d="M0 193 C210 175 200 -17 410 122 S640 28 800 28"/><path d="M0 190 C210 170 200 -10 410 125 S640 20 800 30"/><path d="M0 187 C210 165 200 -3 410 128 S640 12 800 32"/><path d="M0 184 C210 160 200 4 410 131 S640 4 800 34"/><path d="M0 181 C210 155 200 11 410 134 S640 -4 800 36"/><path d="M0 178 C210 150 200 18 410 137 S640 -12 800 38"/><path d="M0 175 C210 145 200 25 410 140 S640 -20 800 40"/><path d="M0 172 C210 140 200 32 410 143 S640 -28 800 42"/><path d="M0 169 C210 135 200 39 410 146 S640 -36 800 44"/><path d="M0 166 C210 130 200 46 410 149 S640 -44 800 46"/><path d="M0 163 C210 125 200 53 410 152 S640 -52 800 48"/><path d="M0 160 C210 120 200 60 410 155 S640 -60 800 50"/><path d="M0 157 C210 115 200 67 410 158 S640 -68 800 52"/><path d="M0 154 C210 110 200 74 410 161 S640 -76 800 54"/><path d="M0 151 C210 105 200 81 410 164 S640 -84 800 56"/><path d="M0 148 C210 100 200 88 410 167 S640 -92 800 58"/><path d="M0 145 C210 95 200 95 410 170 S640 -100 800 60"/><path d="M0 142 C210 90 200 102 410 173 S640 -108 800 62"/><path d="M0 139 C210 85 200 109 410 176 S640 -116 800 64"/><path d="M0 136 C210 80 200 116 410 179 S640 -124 800 66"/><path d="M0 133 C210 75 200 123 410 182 S640 -132 800 68"/><path d="M0 130 C210 70 200 130 410 185 S640 -140 800 70"/><path d="M0 127 C210 65 200 137 410 188 S640 -148 800 72"/><path d="M0 124 C210 60 200 144 410 191 S640 -156 800 74"/><path d="M0 121 C210 55 200 151 410 194 S640 -164 800 76"/><path d="M0 118 C210 50 200 158 410 197 S640 -172 800 78"/><path d="M0 115 C210 45 200 165 410 200 S640 -180 800 80"/><path d="M0 112 C210 40 200 172 410 203 S640 -188 800 82"/><path d="M0 109 C210 35 200 179 410 206 S640 -196 800 84"/></svg>
-      <div><span>Open matches</span><b id="openTotal"></b></div>
-      <div><span>Best fit</span><b id="bestTotal"></b></div>
-      <div><span>Applied</span><b id="appliedTotal"></b></div>
-      <div><span>Recruiter replies</span><b id="replyTotal"></b></div>
-    </div>
-    <div class="workspace">
-      <div class="card ranked">
-        <div class="chead"><h3>Top matches</h3><button id="browse">View all roles →</button></div>
-        <div class="list" id="topList"></div>
-      </div>
-      <div class="rail"><div class="card calendar">
-        <div class="chead">
-          <span class="sel" id="calTitle">December 2026</span>
-          
-        </div>
-        <div class="cal" id="cal"></div>
-        <div class="calfoot">
-          <div><div class="big" style="font-size:32px" id="kMonth">—</div><div class="sub" style="margin-top:4px">roles found this month</div></div>
-          <div style="text-align:right"><div class="big" style="font-size:32px;color:var(--grn)" id="kAppMonth">—</div><div class="sub" style="margin-top:4px">applications sent</div></div>
-          
-        </div>
-      </div>
-      <div class="card stages"><div class="chead"><h3>Application progress</h3></div><div id="progress"></div></div></div>
-    </div>
-    <details id="insights"><summary>More insights</summary><div class="extra"><div class="card">
-        <div class="chead">
-          <h3>Resume match</h3>
-          <div class="seg" id="fitSeg">
-            <button aria-pressed="false" data-f="all">All</button>
-            <button aria-pressed="true" data-f="scored">Scored</button>
-            <button aria-pressed="false" data-f="strong">80%+</button>
-          </div>
-        </div>
-        <div class="kpis">
-          <div class="kpi"><div class="top"><span class="big" id="kRoles">—</span><span class="chip" id="kStrong">—</span></div><div class="sub">Open matches above your minimum</div></div>
-          <div class="kpi"><div class="top"><span class="big" id="kBest">—</span><span class="chip y" id="kAvg">—</span></div><div class="sub">Best fit · dashed line is the average</div></div>
-        </div>
-        <div class="chart" id="fitChart" style="height:230px"></div>
-      </div><div class="card forecast">
-        <div class="chead">
-          <h3>Applications</h3>
-          <span class="badge-upd">Status from your tracker</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-          <div><div class="big" id="kApplied">—</div><div class="sub">Applied so far</div><div class="sub" id="kBasis" style="margin-top:2px;font-size:11.5px"></div></div>
-          <div class="mini">
-            <div class="box"><span>Recruiter replies</span><b id="kReplies">—</b></div>
-            <div class="box"><span>Interviews to expect</span><b id="kInt">—</b></div>
-            <div class="box"><span>≥1 offer</span><b id="kOffer">—</b></div>
-          </div>
-        </div>
-        <div class="pipe" id="pipe"></div>
-      </div><div class="card">
-        <div class="chead"><h3>Work mode</h3></div>
-        <div class="chart" id="bubbles" style="height:250px"></div>
-      </div><div class="card geography">
-        <div class="mapwrap">
-          <div>
-            <div class="chead"><h3>Where the roles are</h3></div>
-            <div class="chart" id="map" style="height:280px"></div>
-          </div>
-          <div class="citypanel">
-            <div class="chead" style="margin-bottom:6px"><div><div class="big" id="kCities">—</div><div class="sub">cities hiring for your profile</div></div></div>
-            <div id="cityList"></div>
-          </div>
-        </div>
-      </div></div></details>
-  </section>
-  <section id="tab-applications" hidden>
-    <div class="card">
-      <div class="chead"><h3>Application tracker</h3><span class="badge-upd" id="trackNote"></span></div>
-      <div class="tblwrap"><table class="tbl"><thead><tr>
-        <th>Role</th><th>Status</th><th>Fit</th><th>Resume viewed</th><th>Shortlist</th><th>Interview</th><th>Offer</th><th>Applied on</th><th>Recruiter response</th><th></th>
-      </tr></thead><tbody id="trackBody"></tbody></table></div>
-      <p class="note">Each chance is the likelihood of reaching that step from where you are now: fit score × typical funnel rates for a strong candidate (a rough rule of thumb, not a prediction). ✓ = step already reached. Opening Apply starts tracking. Confirm submission here or link an email under Résumé & Gmail. Changes you make here are saved in this browser only.</p>
-    </div>
-  </section>
-
-  <section id="tab-new" hidden>
-    <div class="chead"><h3 style="font-size:20px;font-weight:500">Fresh roles <span class="sub" id="newSub"></span></h3></div>
-    <div class="newcard" id="newCards"></div>
-  </section>
-
-  <section id="tab-all" hidden>
-    <div class="card">
-      <div class="chead"><h3>All roles</h3>
-        <div class="seg" id="allSeg">
-          <button aria-pressed="true" data-c="">All cities</button>
-        </div>
-      </div>
-      <div class="tblwrap"><table class="tbl"><thead><tr>
-        <th>Fit</th><th>Role</th><th>Location</th><th>Mode</th><th>Experience</th><th>Posted</th><th>Source</th><th></th>
-      </tr></thead><tbody id="allBody"></tbody></table></div><div class="empty" id="allEmpty" hidden></div>
-    </div>
-  </section>
-
-  <footer><span id="updated"></span><span>Fit compares your résumé with Indian design jobs. Design skills count twice as much as supporting skills. Check the full requirements before applying.</span></footer>
-</div>
-
 <script id="seed" type="application/json">{"updated": "2026-12-19T18:20:00+05:30", "profile": {"name": "Yeshwanth Kothula", "title": "Senior Product Designer", "experienceYears": 7.5, "base": "Hyderabad"}, "odds": {"Not applied": [0.7, 0.35, 0.25, 0.08], "Applied": [0.7, 0.35, 0.25, 0.08], "Viewed by recruiter": [1, 0.5, 0.36, 0.11], "Shortlisted": [1, 1, 0.71, 0.23], "Interview": [1, 1, 1, 0.32], "Final round": [1, 1, 1, 0.62], "Offer": [1, 1, 1, 1], "Rejected": [0, 0, 0, 0], "No response (2+ weeks)": [0.2, 0.07, 0.05, 0.02]}, "jobs": [{"fit": 0.92, "role": "Sr Product Designer", "company": "Cohere Health", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Hyderabad", "city": "Hyderabad", "posted": "23 hours ago", "experience": "5+ yrs", "mode": "Office", "why": "Complex healthcare workflows (prior authorization) close to your insurance case-management work at Cognizant. They explicitly want designers who prototype with AI tools, which matches your Claude + Figma MCP and Cursor work.", "watch": "200+ applicants, so apply today.", "url": "https://in.linkedin.com/jobs/view/sr-product-designer-at-cohere-health-4470953384", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4470953384", "tracked": "match"}, {"fit": 0.88, "role": "Senior Product Designer (UI/UX)", "company": "Softobiz", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Hyderabad", "city": "Hyderabad", "posted": "13 hours ago", "experience": "8+ yrs (3+ enterprise)", "mode": "Not stated", "why": "Enterprise UX, complex workflows, dashboards, design-system ownership and WCAG accessibility, all core skills on your resume. Healthcare GCC design team.", "watch": "Asks for 8+ yrs; you have about 7.5. Overlap with US hours.", "url": "https://in.linkedin.com/jobs/view/te-1546-senior-product-designer-ui-ux-at-softobiz-4504166815", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4504166815", "tracked": "match"}, {"fit": 0.85, "role": "Senior Specialist, UX/UI Design", "company": "MSD", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Hyderabad", "city": "Hyderabad", "posted": "19 hours ago", "experience": "Min 7 yrs", "mode": "Hybrid", "why": "Seniority matches exactly. Enterprise apps in a global pharma tech centre, close to your Cognizant enterprise background.", "watch": "Large-company process; healthcare domain is new to you.", "url": "https://in.linkedin.com/jobs/view/senior-specialist-ux-ui-design-at-msd-4504113984", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4504113984", "tracked": "match"}, {"fit": 0.84, "role": "Senior Product Designer, Checkout Platform", "company": "Expedia Group", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Gurugram", "city": "Gurugram", "posted": "17 hours ago", "experience": "8+ yrs", "mode": "Not stated", "why": "Checkout, payment and pricing journeys across brands, a direct parallel to your DAZN subscription and FIFA pricing journeys across 200+ markets.", "watch": "Asks for 8+ yrs; relocation to NCR.", "url": "https://in.linkedin.com/jobs/view/senior-product-designer-at-expedia-group-4502977391", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4502977391", "tracked": "match"}, {"fit": 0.82, "role": "Senior Product Designer, Spend Management", "company": "Motive", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "1 day ago", "experience": "5+ yrs", "mode": "Not stated", "why": "B2B SaaS dashboards and self-serve tools for complex data, with end-to-end ownership from research to QA.", "watch": "Posted right at the 24-hour edge; 200+ applicants.", "url": "https://in.linkedin.com/jobs/view/senior-product-designer-at-motive-4485587636", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4485587636", "tracked": "match"}, {"fit": 0.75, "role": "Senior Product Designer (UI/UX), FinTech client", "company": "TalentXO (recruiter)", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "6 hours ago", "experience": "5–8 yrs", "mode": "Office", "why": "₹23–35 LPA. B2C consumer product with AI-powered experiences; your DAZN consumer streaming work fits the B2C requirement.", "watch": "Office 5 days a week; 30-day notice max; they screen out frequent job switchers.", "url": "https://in.linkedin.com/jobs/view/senior-product-designer-at-talentxo-4504314825", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4504314825", "tracked": "match"}, {"fit": 0.72, "role": "Senior Product Designer", "company": "Hitachi Vantara", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "3 hours ago", "experience": "Typically 10+ yrs", "mode": "Not stated", "why": "Complex enterprise products, data infrastructure and AI-driven capabilities. Strong match on enterprise UX and AI.", "watch": "Asks for 10+ yrs; a stretch at about 7.5.", "url": "https://in.linkedin.com/jobs/view/senior-product-designer-at-hitachi-vantara-4495801547", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4495801547", "tracked": "match"}, {"fit": 0.68, "role": "Senior UI/UX & Digital Product Designer", "company": "Bluethread Brands", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Gurugram", "city": "Gurugram", "posted": "5 hours ago", "experience": "4–8 yrs", "mode": "Office", "why": "Design-and-build role across several brands. Your Framer, Webflow and Cursor skills fit a role that goes beyond Figma files.", "watch": "Mostly fashion e-commerce; family-office setup.", "url": "https://in.linkedin.com/jobs/view/senior-ui-ux-designer-digital-product-designer-at-bluethread-brands-4503352330", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4503352330", "tracked": "match"}, {"fit": 0.6, "role": "Specialist, UX/UI Design", "company": "MSD", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Hyderabad", "city": "Hyderabad", "posted": "19 hours ago", "experience": "Min 3 yrs", "mode": "Hybrid", "why": "Same team as the Senior Specialist role. A backup if that one doesn't move.", "watch": "One level below your experience.", "url": "https://in.linkedin.com/jobs/view/specialist-ux-ui-design-at-msd-4504116937", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4504116937", "tracked": "match"}, {"fit": 0.5, "role": "Product Designer", "company": "Design Tokri", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Remote, India", "city": "Remote", "posted": "18 hours ago", "experience": "1–4 yrs", "mode": "Remote", "why": "AI-native e-commerce, and they welcome Cursor, v0 and Framer, which you use. Fully remote.", "watch": "₹17 LPA and junior level; well below your seniority.", "url": "https://in.linkedin.com/jobs/view/product-designer-at-design-tokri-4502968451", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4502968451", "tracked": "match"}, {"fit": 0.45, "role": "Principal Designer, AI & Visualization", "company": "WSP in India", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Noida / Mumbai", "city": "Noida", "posted": "22 hours ago", "experience": "Not stated", "mode": "Hybrid", "why": "AI-enabled workflows and HTML prototypes match your AI prototyping work.", "watch": "Closer to a creative-developer and dashboard (Tableau, Power BI) role than product design.", "url": "https://in.linkedin.com/jobs/view/principal-designer-%E2%80%93-ai-visualization-at-wsp-in-india-4451695355", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4451695355", "tracked": "match"}, {"fit": null, "role": "Senior UX/UI Designer", "company": "Morningstar", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Mumbai", "city": "Mumbai", "posted": "Within 24 hours", "experience": "Not read", "mode": "Hybrid", "why": "Title and seniority fit; financial data products.", "watch": "Indeed blocked the full description, so it isn't scored.", "url": "https://in.indeed.com/viewjob?jk=359622a5436b8967", "source": "Indeed", "foundOn": "2026-12-19", "id": "359622a5436b8967", "tracked": "match"}, {"fit": null, "role": "Staff Product Designer", "company": "ServiceTitan", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "Within 24 hours", "experience": "Not read", "mode": "Not stated", "why": "B2B SaaS for trades businesses, a likely enterprise SaaS fit.", "watch": "Staff level may want more years. Description not readable.", "url": "https://in.indeed.com/viewjob?jk=5750f587091f7b86", "source": "Indeed", "foundOn": "2026-12-19", "id": "5750f587091f7b86", "tracked": "match"}, {"fit": null, "role": "Product Designer", "company": "Investwell", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Gurugram", "city": "Gurugram", "posted": "Within 24 hours", "experience": "Not read", "mode": "Not stated", "why": "Wealth-tech SaaS.", "watch": "Likely below your level. Description not readable.", "url": "https://in.indeed.com/viewjob?jk=6af27f0d9dfad20b", "source": "Indeed", "foundOn": "2026-12-19", "id": "6af27f0d9dfad20b", "tracked": "match"}, {"id": "4499107766", "fit": null, "role": "Product Designer (Design + Code)", "company": "TinyPal", "status": "Shortlisted", "appliedOn": "2026-12-13", "recruiterResponse": "Viewed 15 Dec, shortlisted 15 Dec. You sent your design-task submission on 19 Dec; awaiting feedback.", "location": "Hyderabad", "city": "Hyderabad", "posted": "—", "experience": "—", "mode": "Not stated", "why": "Your furthest-along application.", "watch": "Follow up if no reply by ~24 Dec.", "url": "https://www.linkedin.com/jobs/view/4499107766", "source": "Gmail · LinkedIn", "foundOn": "2026-12-13", "tracked": "applied"}, {"id": "4502085156", "fit": null, "role": "Senior Product Designer", "company": "PhonePe", "status": "Applied", "appliedOn": "2026-12-18", "recruiterResponse": "PhonePe confirmed receipt on 18 Dec; hiring team reviewing.", "location": "Bengaluru", "city": "Bengaluru", "posted": "—", "experience": "—", "mode": "Not stated", "why": "Consumer fintech; close to your DAZN subscription and checkout work.", "watch": "", "url": "https://www.linkedin.com/jobs/view/4502085156", "source": "Gmail · LinkedIn", "foundOn": "2026-12-18", "tracked": "applied"}, {"id": "4502350973", "fit": null, "role": "Product Designer", "company": "Jobgether", "status": "Applied", "appliedOn": "2026-12-18", "recruiterResponse": "Under review; match-score report generated 19 Dec.", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "Check the report on your Jobgether profile.", "url": "https://www.linkedin.com/jobs/view/4502350973", "source": "Gmail · LinkedIn", "foundOn": "2026-12-18", "tracked": "applied"}, {"id": "4503936892", "fit": null, "role": "Product Designer", "company": "Navi", "status": "Applied", "appliedOn": "2026-12-18", "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "", "url": "https://www.linkedin.com/jobs/view/4503936892", "source": "Gmail · LinkedIn", "foundOn": "2026-12-18", "tracked": "applied"}, {"id": "4502405933", "fit": null, "role": "Visual Designer", "company": "ADP", "status": "Applied", "appliedOn": "2026-12-17", "recruiterResponse": "", "location": "Pune", "city": "Pune", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "Visual design role; below your product-design level.", "url": "https://www.linkedin.com/jobs/view/4502405933", "source": "Gmail · LinkedIn", "foundOn": "2026-12-17", "tracked": "applied"}, {"id": "4501446990", "fit": null, "role": "Product Designer", "company": "Gravia", "status": "Applied", "appliedOn": "2026-12-17", "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "", "url": "https://www.linkedin.com/jobs/view/4501446990", "source": "Gmail · LinkedIn", "foundOn": "2026-12-17", "tracked": "applied"}, {"id": "Cleo-(India)-Product-Designer-(via-Greenhouse)", "fit": null, "role": "Product Designer (via Greenhouse)", "company": "Cleo (India)", "status": "Applied", "appliedOn": "2026-12-16", "recruiterResponse": "Greenhouse sent a security code on 16 Dec to resubmit.", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "Check the application was resubmitted with the code.", "url": null, "source": "Gmail · Greenhouse", "foundOn": "2026-12-16", "tracked": "applied"}, {"id": "JazzX-AI-Designer-role-(via-Greenhouse)", "fit": null, "role": "Designer role (via Greenhouse)", "company": "JazzX AI", "status": "Applied", "appliedOn": "2026-12-16", "recruiterResponse": "Greenhouse sent a security code on 16 Dec to resubmit.", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "Check the application was resubmitted with the code.", "url": null, "source": "Gmail · Greenhouse", "foundOn": "2026-12-16", "tracked": "applied"}, {"id": "4499974685", "fit": null, "role": "Product Designer", "company": "Cricbuzz.com", "status": "Applied", "appliedOn": "2026-12-15", "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "", "url": "https://www.linkedin.com/jobs/view/4499974685", "source": "Gmail · LinkedIn", "foundOn": "2026-12-15", "tracked": "applied"}, {"id": "10610255", "fit": null, "role": "Senior UX Designer, Design", "company": "Amazon", "status": "Applied", "appliedOn": "2026-12-13", "recruiterResponse": "Online assessment requested on 13 Dec.", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "Complete the online assessment if you haven't.", "url": "https://www.amazon.jobs/en/jobs/10610255", "source": "Gmail · Amazon", "foundOn": "2026-12-13", "tracked": "applied"}, {"id": "10572989", "fit": null, "role": "Visual Design Associate, Prime Video", "company": "Amazon", "status": "Applied", "appliedOn": "2026-12-13", "recruiterResponse": "", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "Associate level; below your experience.", "url": "https://www.amazon.jobs/en/jobs/10572989", "source": "Gmail · Amazon", "foundOn": "2026-12-13", "tracked": "applied"}, {"id": "4499901367", "fit": null, "role": "Lead UI/UX Designer", "company": "Petromin Corporation", "status": "Applied", "appliedOn": "2026-12-13", "recruiterResponse": "", "location": "New Delhi", "city": "New Delhi", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "", "url": "https://www.linkedin.com/jobs/view/4499901367", "source": "Gmail · LinkedIn", "foundOn": "2026-12-13", "tracked": "applied"}, {"id": "4499543874", "fit": null, "role": "User Interface Designer", "company": "Nutrola", "status": "Applied", "appliedOn": "2026-12-12", "recruiterResponse": "", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "", "url": "https://www.linkedin.com/jobs/view/4499543874", "source": "Gmail · LinkedIn", "foundOn": "2026-12-12", "tracked": "applied"}, {"id": "Schneider-Electric-Senior-User-Experience-Designer-II", "fit": null, "role": "Senior User Experience Designer II", "company": "Schneider Electric", "status": "Applied", "appliedOn": "2026-12-13", "recruiterResponse": "Asked for feedback on the application process (13 Dec); no decision yet.", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "", "url": null, "source": "Gmail · Schneider", "foundOn": "2026-12-13", "tracked": "applied"}], "oddsNote": "Chances for a 100% fit from each stage; each role's chance = fit x rate (unscored roles count as 70%), stages already reached = 100%. Rough rule-of-thumb funnel, not a prediction."}</script>
 <script>
 (() => {
@@ -610,18 +415,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   const hue = (s) => { const v = 'var(' + PAL[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.length] + ')'; return `background:color-mix(in srgb, ${v} 14%, transparent);color:${v}`; };
 
   const status = (j) => local[j.id]?.status || j.status || 'Not applied';
-  const DEFAULT_ODDS = {'Not applied':[.70,.35,.25,.08],'Applied':[.70,.35,.25,.08],'Viewed by recruiter':[1,.5,.36,.11],'Shortlisted':[1,1,.71,.23],'Interview':[1,1,1,.32],'Final round':[1,1,1,.62],'Offer':[1,1,1,1],'Rejected':[0,0,0,0],'No response (2+ weeks)':[.2,.07,.05,.02]};
-  // Chance of reaching each step (resume viewed, shortlist, interview, offer) from the role's current stage.
-  const funnel = (j, st) => {
-    const o = DATA.odds && Array.isArray(Object.values(DATA.odds)[0]) ? DATA.odds : DEFAULT_ODDS;
-    const rates = o[st || status(j)] || o['Applied'];
-    const f = typeof j.fit === 'number' ? j.fit : 0.7;
-    const [view, short, interview, offer] = rates.map((r) => r >= 1 ? 1 : f * r);
-    return {view, short, interview, offer};
-  };
-  const chance = (j) => funnel(j).offer;
-  const anyOf = (list, key) => list.length ? 1 - list.reduce((p, j) => p * (1 - funnel(j, status(j) === 'Not applied' ? 'Applied' : null)[key]), 1) : null;
-  const save = () => { try { localStorage.setItem(LS, JSON.stringify(local)); } catch (e) {} };
+  const save = () => { localStorage.setItem(LS, JSON.stringify(local)); };
 
 
   function tipFor(host) { let t = host.querySelector('.tip'); if (!t) { t = el('div', {class: 'tip', hidden: ''}); host.appendChild(t); } return t; }
@@ -694,17 +488,17 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   function drawCal() {
     const host = $('#cal'); host.replaceChildren();
     const found = DATA.jobs.filter(j => j.foundOn && qualifies(j)).map(j => j.foundOn);
-    const applied = DATA.jobs.map(j => local[j.id]?.appliedOn || j.appliedOn).filter(Boolean);
+    const applied = DATA.jobs.map(appliedDate).filter(Boolean);
     const counts = {}, apc = {};
     for (const d of found) counts[d] = (counts[d] || 0) + 1;
     for (const d of applied) apc[d] = (apc[d] || 0) + 1;
-    const dates = [...found, ...applied].sort();
-    if (!calCursor) { const latest = dates.at(-1); const ref = latest ? new Date(latest + 'T00:00:00') : new Date(); calCursor = new Date(ref.getFullYear(), ref.getMonth(), 1); }
+
+    if (!calCursor) { const ref = new Date(today()+'T12:00:00'); calCursor = new Date(ref.getFullYear(), ref.getMonth(), 1); }
     const Y = calCursor.getFullYear(), M = calCursor.getMonth();
     $('#calTitle').textContent = calCursor.toLocaleString('en-IN', {month: 'long', year: 'numeric'});
     const first = new Date(Y, M, 1), lead = (first.getDay() + 6) % 7, days = new Date(Y, M + 1, 0).getDate();
     const todayKey = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
-    for (const w of ['M','T','W','T','F','S','S']) host.appendChild(el('div', {class: 'dow'}, w));
+    for (const w of ['Mo','Tu','We','Th','Fr','Sa','Su']) host.appendChild(el('div', {class: 'dow'}, w));
     for (let i = 0; i < lead; i++) host.appendChild(el('div', {class: 'd out'}, String(new Date(Y, M, i - lead + 1).getDate())));
     let month = 0, amonth = 0;
     for (let d = 1; d <= days; d++) {
@@ -713,147 +507,19 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
       month += total; amonth += apps;
       const c = el('button', {type:'button',class:'d cal-day' + (total || apps ? ' has' : '') + (key === todayKey ? ' today' : ''), 'aria-label': key + ': ' + total + ' jobs found, ' + apps + ' applications'});
       c.appendChild(document.createTextNode(String(d)));
-      if (total || apps) c.appendChild(el('span', {class:'n ap'}, '•'));
+
       c.title = total + ' jobs found · ' + apps + ' applications';
       c.addEventListener('click', () => {
-        const rows = DATA.jobs.filter(j => (qualifies(j) && j.foundOn === key) || (local[j.id]?.appliedOn || j.appliedOn) === key);
+        const rows = DATA.jobs.filter(j => (qualifies(j) && j.foundOn === key) || appliedDate(j) === key);
         openJobDrawer(new Date(key + 'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long'}) + ' activity', 'Jobs found or applications recorded on this day', rows);
       });
       host.appendChild(c);
     }
     const tail = (7 - ((lead + days) % 7)) % 7;
     for (let i = 1; i <= tail; i++) host.appendChild(el('div', {class: 'd out'}, String(i)));
-    $('#kMonth').textContent = month;
-    $('#kAppMonth').textContent = amonth;
+    $('#calSum').textContent=amonth+(amonth===1?' application':' applications')+' this month';
   }
   function moveCalendar(delta) { calCursor = new Date((calCursor || new Date()).getFullYear(), (calCursor || new Date()).getMonth() + delta, 1); drawCal(); }
-  const calTitle = $('#calTitle');
-  if (calTitle && !$('#calNav')) {
-    const nav = el('div',{id:'calNav',class:'cal-nav'});
-    const prev = el('button',{type:'button','aria-label':'Previous month'}); prev.innerHTML = '<svg class="ui-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>';
-    const next = el('button',{type:'button','aria-label':'Next month'}); next.innerHTML = '<svg class="ui-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>';
-    prev.addEventListener('click',()=>moveCalendar(-1)); next.addEventListener('click',()=>moveCalendar(1));
-    calTitle.parentElement.insertBefore(nav,calTitle); nav.append(prev,calTitle,next);
-  }
-
-  function drawPipe() {
-    const host = $('#pipe'); host.replaceChildren();
-    const show = ['Not applied','Started','Applied','Viewed by recruiter','Shortlisted','Interview','Offer','Rejected'];
-    const cnt = (s) => DATA.jobs.filter((j) => status(j) === s || (s === 'Interview' && status(j) === 'Final round') || (s === 'Rejected' && status(j).startsWith('No response'))).length;
-    const vals = show.map(cnt), max = Math.max(1, ...vals);
-    show.forEach((s, i) => {
-      const v = vals[i];
-      const col = el('div', {class: 'pcol'});
-      const cls = v === 0 ? 'hatch' : s === 'Not applied' ? 'n0' : s === 'Rejected' ? 'bad' : s === 'Offer' ? 'on3' : (s === 'Interview' || s === 'Shortlisted') ? 'on2' : 'on';
-      const b = el('div', {class: 'pbar ' + cls, style: `height:${Math.max(14, (v / max) * 82)}%`});
-      b.appendChild(el('span', {class: 'v' + (v === 0 || s === 'Not applied' ? ' d' : '')}, String(v)));
-      col.append(b, el('div', {class: 'plab'}, SHORT[s]));
-      host.appendChild(col);
-    });
-  }
-
-  function drawTop() {
-    const host = $('#topList'); host.replaceChildren();
-    const rows = DATA.jobs.filter((j) => qualifies(j)).sort((a, b) => b.fit - a.fit).slice(0, 8);
-    for (const j of rows) {
-      const a = el('a', {class: 'item', href: safe(j.url) || '#', target: '_blank', rel: 'noopener noreferrer'});
-      const lg = el('div', {class: 'logo-t', style: hue(j.company)}, initials(j.company));
-      const t = el('div', {class: 't'});
-      t.appendChild(el('b', {}, j.role));
-      const tags = el('div', {class: 'tags'});
-      tags.append(el('span', {class: 'tag'}, j.company.replace(/\s*\(.*\)/, '')), el('span', {class: 'tag'}, j.city || j.location));
-
-
-      t.append(tags,el('div',{class:'why'},j.why));
-      if(safe(j.url))applyLink(j,a);
-      a.setAttribute('aria-label','Start application for '+j.role+' at '+j.company);
-      a.title='Open listing and start tracking';
-      a.append(lg, t, el('div', {class: 'score' + (j.fit >= 0.8 ? ' hi' : '')}, pct(j.fit)));
-      a.append(el('span',{class:'launch'},'↗'));
-      host.appendChild(a);
-    }
-    if(!rows.length){
-      const p=el('p',{class:'empty'});showNoMatches(p);host.append(p);
-    }
-  }
-
-  function showNoMatches(host) {
-    if(!resume){
-      const b=el('button',{class:'addResume',type:'button'},'Upload your résumé');
-      b.onclick=()=>$('#matchProfile').click();
-      host.append(b,' to see matching product and UX/UI design jobs in India.');
-    }else{
-      host.append('No Indian design roles meet your résumé and fit criteria yet.');
-      if(pending.length)host.append(' Open Needs review to check roles with missing information.');
-    }
-  }
-
-  function openJobDrawer(title, subtitle, rows) {
-    const host = $('#drawerList'); host.replaceChildren();
-    $('#drawerTitle').textContent = title;
-    $('#drawerSub').textContent = subtitle + ' · ' + rows.length + ' roles';
-    rows.slice().sort((a,b)=>(b.fit??0)-(a.fit??0)).slice(0,20).forEach((j) => {
-      const item = el('article', {class:'drawer-job'});
-      item.append(el('strong', {}, j.role), el('small', {}, j.company + ' · ' + (j.location || j.city || 'Location not stated')));
-      const actions = el('div', {class:'drawer-actions'});
-      actions.append(el('span', {class:'chip l'}, j.fit == null ? 'Not scored' : pct(j.fit) + ' match'));
-      const u = safe(j.url);
-      if (u) actions.appendChild(applyLink(j,el('a', {href:u,target:'_blank',rel:'noopener noreferrer'}, 'View & apply ↗')));
-      item.appendChild(actions); host.appendChild(item);
-    });
-    $('#jobDrawer').classList.add('open'); $('#jobDrawer').setAttribute('aria-hidden','false');
-    $('#drawerBackdrop').classList.add('open');
-  }
-  function closeJobDrawer() {
-    $('#jobDrawer').classList.remove('open'); $('#jobDrawer').setAttribute('aria-hidden','true');
-    $('#drawerBackdrop').classList.remove('open');
-  }
-  $('#drawerClose').addEventListener('click', closeJobDrawer);
-  $('#drawerBackdrop').addEventListener('click', closeJobDrawer);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeJobDrawer(); });
-
-  function drawBubbles() {
-    const matches=DATA.jobs.filter(qualifies);
-    const host = $('#bubbles'); host.replaceChildren();
-    const norm = (m) => /remote/i.test(m) ? 'Remote' : /hybrid/i.test(m) ? 'Hybrid' : /office|onsite|on-site/i.test(m) ? 'Office' : 'Not stated';
-    const c = {}; for (const j of matches) { const k = norm(j.mode || ''); c[k] = (c[k] || 0) + 1; }
-    const items = Object.entries(c).sort((a, b) => b[1] - a[1]); const tot = matches.length || 1;
-    const W = host.clientWidth || 300, H = host.clientHeight || 250;
-    const cols = [C('--acc'), C('--teal'), C('--org'), C('--grn')];
-    const R = Math.min(W, H) * 0.33;
-    const pos = [[0.40, 0.56], [0.70, 0.72], [0.62, 0.24], [0.86, 0.40]];
-    const svg = sv('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Work mode split: ' + items.map(([k, v]) => k + ' ' + Math.round(v / tot * 100) + '%').join(', ')});
-        const nodes = items.map(([k, v], i) => {
-      const r = Math.max(20, R * Math.sqrt(v / items[0][1]));
-      const [px, py] = pos[i] || [0.5, 0.5];
-      return {k, v, i, r, x: px * W, y: py * H};
-    });
-    for (let it = 0; it < 300; it++) {
-      for (const a of nodes) { a.x += (W / 2 - a.x) * 0.02; a.y += (H / 2 - a.y) * 0.02; }
-      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
-        const a = nodes[i], b = nodes[j]; let dx = b.x - a.x, dy = b.y - a.y; const d = Math.hypot(dx, dy) || 0.01;
-        const want = (a.r + b.r) * 0.9;
-        if (d < want) { const push = (want - d) / 2; dx /= d; dy /= d; a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push; }
-      }
-      for (const a of nodes) { a.x = Math.min(W - a.r - 2, Math.max(a.r + 2, a.x)); a.y = Math.min(H - a.r - 2, Math.max(a.r + 2, a.y)); }
-    }
-    nodes.forEach(({k, v, i, r, x: cx, y: cy}) => {
-      const g = sv('g');
-      g.appendChild(sv('circle', {cx, cy, r, fill: cols[i % 4], 'fill-opacity': 0.92, stroke: C('--card'), 'stroke-width': 2}));
-      const big = r > 44;
-      const t1 = sv('text', {x: cx, y: cy + (big ? 4 : 2), 'text-anchor': 'middle', fill: '#fff', 'font-size': big ? 26 : 15, 'font-weight': 600}); t1.textContent = Math.round(v / tot * 100) + '%';
-      g.appendChild(t1);
-      const t2 = sv('text', {x: cx, y: cy + (big ? 22 : 16), 'text-anchor': 'middle', fill: '#fff', 'font-size': big ? 11.5 : 9.5, opacity: .92}); t2.textContent = k; g.appendChild(t2);
-      g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label',k+' jobs');
-      g.addEventListener('pointermove', () => showTip(host, cx, cy - r + 4, [line(k, v + (v === 1 ? ' role' : ' roles'))]));
-      g.addEventListener('pointerleave', () => hideTip(host));
-      const choose = () => openJobDrawer(k + ' roles', 'Work mode · ' + k, matches.filter(j => (/remote/i.test(j.mode||'')?'Remote':/hybrid/i.test(j.mode||'')?'Hybrid':/office|onsite|on-site/i.test(j.mode||'')?'Office':'Not stated') === k));
-      g.addEventListener('click', choose); g.addEventListener('keydown', e => {if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
-      svg.appendChild(g);
-    });
-    host.appendChild(svg);
-  }
-
   function inPoly(x, y, p) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if (((p[i][1] > y) !== (p[j][1] > y)) && (x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0])) c = !c; } return c; }
   let hlCity = null;
   function drawMap() {
@@ -913,154 +579,377 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     }
   }
 
-  function kpis() {
-    const scored = DATA.jobs.filter((j) => qualifies(j));
-    const strong = scored.filter((j) => j.fit >= 0.8).length;
-    $('#kRoles').textContent = DATA.jobs.filter(qualifies).length;
-    $('#kStrong').textContent = strong + ' strong';
-    $('#kBest').textContent = scored.length ? pct(Math.max(...scored.map((j) => j.fit))) : '—';
-    $('#kAvg').textContent = scored.length ? 'avg ' + pct(scored.reduce((s, j) => s + j.fit, 0) / scored.length) : '—';
-    const applied = DATA.jobs.filter(j=>!['Not applied','Started'].includes(status(j)));
-    $('#kApplied').textContent = applied.length;
-    $('#kReplies').textContent = DATA.jobs.filter((j) => ['Viewed by recruiter','Shortlisted','Interview','Final round','Offer'].includes(status(j))).length;
-    const basis = applied.length ? applied : DATA.jobs.filter((j) => qualifies(j)).sort((a, b) => b.fit - a.fit).slice(0, 5);
-    $('#kBasis').textContent = applied.length ? 'Chances across your applications' : 'Chances if you apply to your top 5';
-    const expInt = basis.reduce((s, j) => s + funnel(j, status(j) === 'Not applied' ? 'Applied' : null).interview, 0);
-    $('#kInt').textContent = '≈ ' + (Math.round(expInt * 10) / 10);
-    $('#kOffer').textContent = pct(anyOf(basis, 'offer'));
-    for(const [to,from] of [['openTotal','kRoles'],['bestTotal','kBest'],['appliedTotal','kApplied'],['replyTotal','kReplies']])$('#'+to).textContent=$('#'+from).textContent;
-    const stages=$('#progress');stages.replaceChildren();
-    const counts=[['Started',['Started']],['Applied',['Applied','Viewed by recruiter']],['Shortlisted',['Shortlisted']],['Interview',['Interview','Final round']],['Offer',['Offer']]];
-    for(const [name,group] of counts){
-      const jobs=DATA.jobs.filter(j=>group.includes(status(j)));
-      const row=el('button',{class:'stage'});
-      const track=el('span');track.append(el('i',{style:'width:'+100*jobs.length/Math.max(1,applied.length+DATA.jobs.filter(j=>status(j)==='Started').length)+'%'}));
-      row.append(el('span',{},name),track,el('b',{},jobs.length));row.onclick=()=>openJobDrawer(name,'Applications',jobs);stages.append(row);
+  const icons={
+    grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+    case:'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2M9 7V4h6v3M3 11q9 5 18 0M12 12v3',
+    layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+    bookmark:'M7 3h10q2 0 2 2v16l-7-5-7 5V5q0-2 2-2Z',
+    bars:'M4 20v-6h3v6zM11 20V9h3v11zM18 20V4h3v16z',
+    mail:'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 7l9 6 9-6',
+    file:'M6 2h8l5 5v13q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM13 2v6h6M8 12h7M8 16h5',
+    settings:'M9.5 3l.5-1h4l.6 2.5 2.8 1.6 2.4-.7 2 3.5-1.8 1.8v3l1.8 1.8-2 3.4-2.4-.7-2.8 1.6L14 22h-4l-.6-2.2-2.8-1.6-2.4.7-2-3.4L4 13.7v-3L2.2 9l2-3.5 2.4.7 2.8-1.6ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+    panel:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16',
+    search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
+    pin:'M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    refresh:'M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 15-3l2 4M3 14l2 4a8.5 8.5 0 0 0 15-3',
+    bell:'M5 10a7 7 0 0 1 14 0c0 4 1 5 2 7H3c1-2 2-3 2-7ZM10 20q2 3 4 0',
+    moon:'M20.5 15.5A9 9 0 0 1 8.5 3.5a9 9 0 1 0 12 12Z',
+    sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+    plus:'M12 5v14M5 12h14',x:'M6 6l12 12M6 18 18 6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',
+    calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4M16 3v4M3 10h18',
+    check:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',
+    message:'M3 6q0-2 2-2h14q2 0 2 2v10q0 2-2 2H9l-6 4ZM8 9h8M8 13h5',
+    offer:'M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3q0 7 5 7M17 5h4q0 7-5 7M12 14v6M8 21h8',
+    more:'M5 12h.1M12 12h.1M19 12h.1'
+  };
+  function icon(name){
+    const svg=sv('svg',{viewBox:'0 0 24 24',class:'ico','aria-hidden':true});
+    svg.append(sv('path',{d:icons[name], 'stroke-width':name==='more'?3:1.75}));
+    return svg;
+  }
+  document.querySelectorAll('[data-icon]').forEach(n=>n.replaceWith(icon(n.dataset.icon)));
+  const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
+  const pretty=(day,opts={day:'numeric',month:'short',year:'numeric'})=>day&&/^\d{4}-\d\d-\d\d$/.test(day)?new Date(day+'T12:00:00').toLocaleDateString('en-GB',opts):'—';
+  const appliedDate=j=>status(j)==='Started'||status(j)==='Not applied'?null:local[j.id]?.appliedOn||j.appliedOn;
+  const tracked=()=>DATA.jobs.filter(j=>status(j)!=='Not applied').sort((a,b)=>(appliedDate(b)||b.foundOn||'').localeCompare(appliedDate(a)||a.foundOn||''));
+  const matches=()=>DATA.jobs.filter(qualifies).sort((a,b)=>b.fit-a.fit);
+  const saved=()=>catalog.filter(j=>local[j.id]?.saved);
+  const newest=()=>{const rows=matches(),day=rows.map(j=>j.foundOn||'').sort().at(-1);return rows.filter(j=>j.foundOn===day)};
+  const formatMode=j=>/remote/i.test(j.mode||j.location||'')||/remote/i.test(j.location)?'Remote':/hybrid/i.test(j.mode+' '+j.location)?'Hybrid':/office|on.?site/i.test(j.mode)?'On-site':'Not specified';
+  const locationName=j=>j.city||j.location||'Not specified';
+  const titles={overview:'Overview',all:'Job matches',applications:'Applications',saved:'Saved jobs',insights:'Insights'};
+  const initial=location.hash.slice(1);
+  let page=initial==='new'?'all':Object.hasOwn(titles,initial)?initial:'overview';
+  let tab=initial==='new'?'new':page==='overview'?'applications':page,offset=0,toastTimer;
+  const sheet=$('#sheet'), body=$('#sheetBody'), quick=$('#quick');
+  function toast(message){
+    $('#toast').textContent=message;$('#toast').hidden=false;
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,3200);
+  }
+  function button(label,fn,cls='action'){
+    const b=el('button',{type:'button',class:cls},label);
+    b.onclick=fn;return b;
+  }
+  function openSheet(title){
+    closeMenu();
+    if(quick.open)quick.close();
+    $('#sheetTitle').textContent=title;
+    body.replaceChildren();
+    if(!sheet.open)sheet.showModal();
+    sheet.scrollTop=0;
+  }
+  $('#closeSheet').onclick=()=>sheet.close();
+  $('#quickClose').onclick=()=>quick.close();
+  for(const dialog of [sheet,quick,$('#prefs')])dialog.addEventListener('click',e=>{
+    if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}
+  });
+  const phone=()=>matchMedia('(max-width:1050px)').matches;
+  function closeMenu(){
+    document.body.classList.remove('menuOpen');
+    $('#shade').hidden=true;$('#menu').setAttribute('aria-expanded',String(!phone()&&!document.body.classList.contains('slim')));
+  }
+  $('#menu').onclick=()=>{
+    if(phone()){
+      document.body.classList.remove('slim');
+      document.body.classList.add('menuOpen');$('#shade').hidden=false;
+      $('#menu').setAttribute('aria-expanded','true');
+      $('nav button').focus();
+    }else {document.body.classList.toggle('slim');closeMenu();renderAll()}
+  };
+  $('#shade').onclick=closeMenu;
+  function navigate(next,sub=next){
+    page=next;tab=sub;offset=0;
+    if(page==='overview'&&sub==='overview')tab='applications';
+    for(const id of ['query','city','stage','mode'])$('#'+id).value='';
+    closeMenu(); if(sheet.open)sheet.close();if(quick.open)quick.close();
+    history.replaceState(null,'','#'+(sub==='new'?'new':page));
+    renderAll();window.scrollTo(0,0);
+  }
+  document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>navigate(b.dataset.page));
+  $('.brand').onclick=e=>{e.preventDefault();navigate('overview')};
+  function companyLogo(company){
+    const design={
+      'PhonePe':['#6035a1','white','पे'],'Jobgether':['#c0f570','#172711','jg'],'Navi':['#6138c7','white','n'],
+      'ADP':['#ed1c25','white','ADP'],'Gravia':['#141b2e','white','G'],'Cricbuzz.com':['#008778','white','cb'],
+      'Amazon':['#232f3e','white','a'],'TinyPal':['#ffe287','#24243c','tp'],'Nutrola':['#238156','white','N'],
+      'Cohere Health':['#17505d','white','C'],'Teradata':['#fb7033','white','t'],'Template.net':['#1649da','white','T']
+    };
+    const brand=Object.hasOwn(design,company)?design[company]:null;
+    if(!brand)return el('span',{class:'logo',style:hue(company),'aria-hidden':true},initials(company));
+    const [bg,fg,s]=brand;
+    const n=el('span',{class:'logo','aria-hidden':true,style:'background:'+bg+';color:'+fg+';font-size:'+(s.length===1?23:s==='ADP'?11:17)+'px;letter-spacing:-.06em;'+(company==='PhonePe'?'border-radius:50%':'')},s);
+    return n;
+  }
+  function chip(j){
+    const s=status(j), label=s==='Not applied'?(j.fit==null?'Needs review':pct(j.fit)+' fit'):s;
+    const tone=s==='Shortlisted'?'ind':s==='Interview'||s==='Final round'||s==='Offer'?'grn':s==='Rejected'?'red':s==='Not applied'&&j.fit==null?'org':s==='Started'||s.startsWith('No response')?'mute':'acc';
+    return el('span',{class:'badge',style:'--tone:var(--'+tone+')',title:label},label);
+  }
+  function result(j){
+    const b=button('',()=>details(j),'result');
+    const t=el('span');t.append(el('strong',{},j.role),el('small',{},j.company+' / '+locationName(j)));
+    b.append(companyLogo(j.company),t,chip(j));return b;
+  }
+  function openJobDrawer(title,subtitle,rows){
+    openSheet(title);body.append(el('p',{},subtitle));
+    if(!rows.length)body.append(el('p',{},'No activity for this selection.'));
+    rows.forEach(j=>body.append(result(j)));
+  }
+  function bookmark(j){
+    const on=!!local[j.id]?.saved;
+    const b=button('',e=>{
+      e.stopPropagation();
+      const entry=local[j.id]||={};
+      entry.saved=!on;entry.job={...j};save();renderAll();
+      if(sheet.open)details(j);
+      toast(on?'Removed from saved jobs':'Job saved');
+    },'iconBtn');
+    b.dataset.saved=String(on);b.setAttribute('aria-pressed',String(on));
+    b.title=(on?'Unsave ':'Save ')+j.role+' at '+j.company;b.setAttribute('aria-label',b.title);
+    b.append(icon('bookmark'));return b;
+  }
+  function selectOptions(s,values,placeholder){
+    const old=s.value;
+    s.replaceChildren();
+    if(placeholder)s.add(new Option(placeholder,''));
+    for(const v of values)s.add(new Option(v,v));
+    if(values.includes(old))s.value=old;
+  }
+  function details(j){
+    openSheet(j.role);
+    const top=el('div',{class:'row'}),company=el('div',{class:'cell'});
+    company.append(companyLogo(j.company),el('span',{},j.company));top.append(company,bookmark(j));
+    body.append(top,el('p',{},[j.location,formatMode(j),j.experience,j.source].filter(s=>s&&!/^(not stated|see listing|not specified)$/i.test(s)).join(' / ')));
+    const info=el('div',{class:'statusEdit'});info.append(chip(j));
+    if(appliedDate(j))info.append(el('span',{class:'muted'},'Applied '+pretty(appliedDate(j))));
+    body.append(info);
+    if(j.why)body.append(el('p',{},j.why));
+    if(j.recruiterResponse)body.append(el('p',{},j.recruiterResponse));
+    if(j.watch)body.append(el('p',{},j.watch));
+    const actions=el('div',{class:'actions'}),url=safe(j.url);
+    if(url){
+      const a=el('a',{class:'action primary',target:'_blank',rel:'noopener noreferrer',href:url},status(j)==='Not applied'?'View & apply':'Open listing');
+      if(status(j)==='Not applied')a.onclick=()=>{sheet.close();update(j,'Started')};
+      actions.append(a);
     }
-    const fresh = newest();
-    $('#newCount').textContent = fresh.length;
-    const u = DATA.updated ? new Date(DATA.updated) : null;
-    $('#updated').textContent = u ? 'Last updated ' + u.toLocaleString('en-IN', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata'}) + ' IST' : '';
+    if(!resume&&status(j)==='Not applied')actions.append(button('Upload résumé',showResume));
+    if(status(j)!=='Not applied'){
+      const href=local[j.id]?.mail?'https://mail.google.com/mail/u/0/#all/'+encodeURIComponent(local[j.id].mail):'https://mail.google.com/mail/u/0/#search/'+encodeURIComponent('"'+j.company+'" {application interview recruiter applied hiring}');
+      actions.append(el('a',{class:'action',target:'_blank',rel:'noreferrer',href},'Find in Gmail'));
+    }
+    body.append(actions,el('hr'));
+    const edit=el('div',{class:'statusEdit'}),sel=el('select',{'aria-label':'Application status'});
+    selectOptions(sel,STAGES);sel.value=status(j);
+    edit.append(el('strong',{},'Status'),sel,button('Save status',()=>{sheet.close();update(j,sel.value);toast('Application status updated')}));
+    body.append(edit);
+    const jd=el('details'),area=el('textarea',{'aria-label':'Job description',placeholder:'Paste the full job description'});
+    area.value=local[j.id]?.jd||j.description||'';
+    jd.append(el('summary',{},area.value?'View or edit job description':'Add job description'),area,button('Save description',()=>{
+      const entry=local[j.id]||={};entry.jd=area.value.trim();entry.job={...j};save();sheet.close();refresh();toast('Job description updated');
+    }));
+    body.append(jd);
+    if(status(j)!=='Not applied'){
+      const notes=el('textarea',{'aria-label':'Application notes',placeholder:'Follow-up, contacts or next steps'});
+      notes.value=local[j.id]?.notes||'';
+      body.append(el('hr'),el('strong',{},'Private notes'),notes,button('Save notes',()=>{
+        const entry=local[j.id]||={};entry.job={...j};entry.notes=notes.value.trim();save();sheet.close();toast('Notes saved in this browser');
+      }));
+    }
   }
-
-  function newest() {
-    const d = DATA.jobs.filter(qualifies).map((j) => j.foundOn).filter(Boolean).sort().at(-1);
-    return DATA.jobs.filter((j) => qualifies(j) && j.foundOn === d).sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1));
+  $('#newApplication').onclick=()=>{
+    openSheet('Add application');
+    const form=el('form',{class:'fields'});
+    for(const [key,label,type,required] of [['company','Company','text',true],['role','Job title','text',true],['location','Location','text'],['mode','Work mode','select'],['appliedOn','Applied on','date',true],['status','Status','select'],['url','Listing URL (optional)','url']]){
+      const wrap=el('label',{class:key==='url'?'full':''},label);
+      const input=el(type==='select'?'select':'input',{name:key});
+      if(type==='select')selectOptions(input,key==='mode'?['Not specified','Remote','Hybrid','On-site']:STAGES.slice(2));
+      else input.type=type;
+      if(type==='date'){input.max=today();input.value=today()}
+      if(required){input.required=true;if(type==='text')input.pattern='.*\\S.*'}
+      if(type==='url')input.pattern='https?://.+';
+      wrap.append(input);form.append(wrap);
+    }
+    const bar=el('div',{class:'actions full'});
+    bar.append(el('button',{type:'submit',class:'primary action'},'Add application'),button('Cancel',()=>sheet.close()));
+    form.append(bar);body.append(form);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const j=Object.fromEntries(new FormData(form));j.company=j.company.trim();j.role=j.role.trim();
+      const linked=catalog.find(x=>j.url&&x.url===j.url);
+      if(linked){details(linked);return}
+      j.id='manual-'+crypto.randomUUID();j.source='Manual';j.foundOn=j.appliedOn;
+      j.location=j.location.trim()||'India';j.city=j.location;
+      local[j.id]={job:{...j,status:'Not applied',appliedOn:null},status:j.status,appliedOn:j.appliedOn};
+      save();sheet.close();refresh();navigate('applications');toast('Application added');
+    };
+    form.elements.company.focus();
+  };
+  const filterText=(rows,query)=>rows.filter(j=>query.trim().toLowerCase().split(/\s+/).every(word=>[j.company,j.role,j.location,j.city].join(' ').toLowerCase().includes(word)));
+  function showResults(){
+    const bucket=$('#results');bucket.replaceChildren();
+    const rows=[...new Map([...tracked(),...matches(),...pending,...saved()].map(j=>[j.id,j])).values()];
+    const visible=filterText(rows,$('#quickSearch').value);
+    if(!visible.length)bucket.append(el('p',{class:'empty'},'No jobs found. Try a company or city.'));
+    visible.forEach(j=>bucket.append(result(j)));
   }
-
-  function statusSelect(j, after) {
-    const s = el('select', {class: 'stsel', 'aria-label': 'Status for ' + j.role + ' at ' + j.company});
-    for (const o of STAGES) s.appendChild(new Option(o, o, false, o === status(j)));
-    s.addEventListener('change', () => {
-      update(j,s.value);
+  $('#searchBtn').onclick=()=>{closeMenu();$('#quickSearch').value='';showResults();quick.showModal();$('#quickSearch').focus()};
+  $('#quickSearch').oninput=showResults;
+  $('#quickSearch').onkeydown=e=>{if(e.key==='Enter')$('#results button')?.click()};
+  if(/Mac/.test(navigator.platform))$('kbd').textContent='⌘ K';
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')closeMenu();
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!$('dialog[open]')){e.preventDefault();$('#searchBtn').click()}
+  });
+  $('#bell').onclick=()=>{
+    openSheet('Notifications');
+    if(!resume)body.append(button('Upload your résumé to start matching',showResume,'link'));
+    if(pending.length)body.append(el('p',{},pending.length+' India-based design roles need more information.'),button('Review jobs',()=>navigate('all','review')));
+    body.append(el('hr'),el('strong',{},'Recruiter updates'));
+    const replies=tracked().filter(j=>j.recruiterResponse||local[j.id]?.mail);
+    if(!replies.length)body.append(el('p',{},'No recruiter updates yet.'));
+    replies.forEach(j=>body.append(result(j)));
+  };
+  const accent=['var(--acc)','var(--ind)','var(--org)','var(--grn)'];
+  function drawActivity(){
+    const host=$('#activityChart'),n=Number($('#period').value);
+    const dates=Array.from({length:n},(_,i)=>new Date(Date.parse(today())-(n-1-i)*86400000).toISOString().slice(0,10));
+    const rows=tracked().filter(j=>dates.includes(appliedDate(j)));
+    const groups=[rows,rows.filter(j=>status(j)==='Shortlisted'),rows.filter(j=>['Interview','Final round'].includes(status(j))),rows.filter(j=>status(j)==='Offer')];
+    const m=$('#metrics');m.replaceChildren();
+    ['Applied','Shortlisted','Interviews','Offers'].forEach((name,i)=>{
+      const b=button('',()=>openJobDrawer(name,'Applications submitted in the last '+n+' days',groups[i]),'');
+      const label=el('span'),ic=icon(['case','check','message','offer'][i]);ic.style.color=accent[i];label.append(ic,name);
+      b.append(label,el('b',{},groups[i].length));m.append(b);
     });
-    return s;
+    host.replaceChildren();
+    const vals=dates.map(d=>rows.filter(j=>appliedDate(j)===d));
+    const W=host.clientWidth||570,H=host.clientHeight||184,px=20,py=10,bottom=H-29;
+    const max=Math.max(4,Math.ceil(Math.max(...vals.map(a=>a.length))/4)*4);
+    const x=i=>px+i*(W-px-14)/(n-1),y=v=>bottom-(bottom-py)*v/max;
+    const svg=sv('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H,role:'group','aria-label':'Applications submitted per day'});
+    svg.innerHTML='<defs><linearGradient id="activityFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".23"/><stop offset="1" stop-color="var(--acc)" stop-opacity=".015"/></linearGradient></defs>';
+    function label(t,a,b,anchor='middle'){
+      const l=sv('text',{x:a,y:b,'text-anchor':anchor,fill:'var(--mute)','font-size':11});l.textContent=t;svg.append(l);
+    }
+    for(let i=0;i<=4;i++){
+      const value=i*max/4,Y=y(value);
+      svg.append(sv('line',{x1:px,y1:Y,x2:W-12,y2:Y,stroke:'var(--grid)','stroke-dasharray':i?'4 4':'none'}));
+      label(value,0,Y+4,'start');
+    }
+    const step=Math.ceil(n*49/W);
+    const pts=vals.map((a,i)=>[x(i),y(a.length)]);
+    let d='M'+pts[0].join(' ');
+    pts.slice(1).forEach(([a,b],i)=>{const [p,q]=pts[i],gap=(a-p)*.45;d+=' C'+(p+gap)+' '+q+' '+(a-gap)+' '+b+' '+a+' '+b});
+    svg.append(sv('path',{d:d+' V'+bottom+' H'+px+'Z',fill:'url(#activityFill)'}),sv('path',{d,stroke:'var(--acc)','stroke-width':2.6,fill:'none'}));
+    host.append(svg);
+    pts.forEach(([a,b],i)=>{
+      const day=dates[i],count=vals[i].length;
+      if(i%step===0)label(pretty(day,{month:'short',day:'numeric'}),a,H-5,i===n-1?'end':'middle');
+      const g=sv('g',{tabindex:0,role:'button','aria-label':day+' '+count+' applications',cursor:'pointer'});
+      const w=x(1)-x(0);
+      g.append(sv('rect',{x:a-w/2,y:0,width:w,height:bottom+6,fill:'transparent'}));
+      if(count||n<=10)g.append(sv('circle',{cx:a,cy:b,r:3.6,stroke:'var(--acc)','stroke-width':2.1,fill:'var(--card)'}));
+      const show=()=>showTip(host,Math.min(W-66,Math.max(66,a)),b-10,[line(pretty(day,{day:'numeric',month:'short'}),count+(count===1?' application':' applications'))]);
+      const choose=()=>openJobDrawer(pretty(day),'Applications submitted',vals[i]);
+      g.onpointerenter=show;g.onfocus=show;g.onblur=g.onpointerleave=()=>hideTip(host);g.onclick=choose;
+      g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}};
+      svg.append(g);
+    });
   }
-
-  function drawTrack() {
-    const tb = $('#trackBody'); tb.replaceChildren();
-    const rows = DATA.jobs.filter(j=>status(j)!=="Not applied").sort((a, b) => STAGES.indexOf(status(b)) - STAGES.indexOf(status(a)) || (b.fit ?? -1) - (a.fit ?? -1));
-    for (const j of rows) {
-      const tr = el('tr');
-      const c1 = el('td'); c1.append(el('div', {style: 'font-weight:500'}, j.role), el('div', {class: 'why'}, j.company + ' · ' + j.location));
-      const c2 = el('td'); c2.appendChild(statusSelect(j));
-      if(local[j.id]?.mail)c1.append(el('a',{href:'https://mail.google.com/mail/u/?authuser=0#all/'+encodeURIComponent(local[j.id].mail),target:'_blank',rel:'noreferrer'},'Open email'));
-      if(!local[j.id]?.mail){
-        const company=j.company==='LinkedIn alert'?j.role:j.company;
-        const query='"'+company.replaceAll('"','')+'" {application interview recruiter applied hiring}';
-        c1.append(el('a',{href:'https://mail.google.com/mail/u/0/#search/'+encodeURIComponent(query),target:'_blank',rel:'noreferrer'},'Find emails in Gmail ↗'));
+  $('#period').onchange=drawActivity;
+  function bars(id,rows,labels,key){
+    const host=$(id);host.replaceChildren();
+    labels.forEach(label=>{
+      const group=rows.filter(j=>key(j)===label);
+      const b=button('',()=>openJobDrawer(label,'Jobs in this group',group),'stage'),s=el('span');
+      s.append(el('i',{style:'width:'+group.length*100/Math.max(1,rows.length)+'%'}));
+      b.append(el('span',{},label),s,el('b',{},group.length));host.append(b);
+    });
+  }
+  function insights(){
+    const rows=matches();
+    $('#fitSummary').textContent=rows.length?rows.length+' open matches with an average fit of '+pct(rows.reduce((a,j)=>a+j.fit,0)/rows.length):'No scored matches yet.';
+    drawFit();
+    bars('#stages',tracked(),STAGES.slice(1),status);
+    bars('#modes',rows,['Remote','Hybrid','On-site','Not specified'],formatMode);
+    drawMap();drawCities();
+    if(!rows.length)$('#cityList').textContent='Location details will appear after matching.';
+  }
+  document.querySelectorAll('#fitSeg button').forEach(b=>b.onclick=()=>{
+    fitMode=b.dataset.f;document.querySelectorAll('#fitSeg button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));drawFit();
+  });
+  function drawList(){
+    const home=page==='overview',apps=tab==='applications',review=tab==='review';
+    const opts=home?[['applications','Recent applications'],['all','Top matches'],['review','Needs review']]:page==='all'?[['all','All matches'],['new','New jobs'],['review','Needs review']]:[[page,titles[page]]];
+    const tabs=$('#tabs');tabs.replaceChildren();
+    opts.forEach(([id,label])=>{
+      const b=button(label,()=>{tab=id;offset=0;$('#query').value='';$('#city').value='';$('#mode').value='';drawList()},'');
+      if(id==='review')b.append(el('span',{class:'counter'},pending.length));
+      b.setAttribute('aria-pressed',String(id===tab));tabs.append(b);
+    });
+    $('#viewAll').hidden=!home;
+    $('#viewAll').onclick=()=>navigate(apps?'applications':'all',tab);
+    $('#filters').hidden=home;$('#stage').hidden=!apps;$('#city').hidden=apps;
+    $('#mode').hidden=apps;$('#minFilter').hidden=page!=='all'||review;
+    let rows=apps?tracked():review?pending:tab==='new'?newest():tab==='saved'?saved():matches();
+    if(!home){
+      selectOptions($('#city'),[...new Set(rows.map(locationName))].sort(),'All locations');
+      rows=filterText(rows,$('#query').value).filter(j=>apps?(!$('#stage').value||status(j)===$('#stage').value):
+        (!$('#city').value||locationName(j)===$('#city').value)&&(!$('#mode').value||formatMode(j)===$('#mode').value));
+    }
+    const host=$('#jobRows');host.replaceChildren();
+    const foot=$('#listFoot');foot.hidden=home||!rows.length;
+    if(!rows.length){
+      const empty=el('div',{class:'empty'});
+      const noResume=!resume&&!apps&&!review&&tab!=='saved';
+      empty.textContent=noResume?'Upload your résumé to see matching design roles in India.':tab==='saved'&&!saved().length?'Bookmark a job to keep it here.':apps?'No applications in this view.':review?'No roles need review.':'No jobs meet these filters yet.';
+      if(noResume)empty.append(button('Upload résumé',showResume,'action primary'));
+      else if(!home)empty.append(button('Reset filters',()=>navigate(page,tab)));
+      host.append(empty);return;
+    }
+    const header=el('div',{class:'jobrow head'});
+    const headings=['Company','Job title','Location',apps?'Applied on':'Work mode',apps?'Status':review?'Review':'Fit',''];
+    headings.forEach((label,i)=>header.append(el('span',{class:i===2?'loc':''},label)));
+    host.append(header);
+    const amount=home?6:12;
+    if(offset>=rows.length)offset=0;
+    for(const j of rows.slice(offset,offset+amount)){
+      const row=el('div',{class:'jobrow'}),b=button('',()=>details(j),'cell');
+      b.setAttribute('aria-label','View '+j.role+' at '+j.company);
+      b.append(companyLogo(j.company),el('span',{title:j.company},j.company));
+      row.onclick=e=>{if(!e.target.closest('button'))details(j)};
+      const extra=apps?pretty(appliedDate(j)):formatMode(j);
+      row.append(b,el('span',{class:'role ellipsis',title:j.role},j.role),el('span',{class:'loc ellipsis',title:j.location},locationName(j)),el('span',{class:'when ellipsis',title:extra},extra),chip(j));
+      if(apps){
+        const edit=button('',()=>details(j),'iconBtn');edit.setAttribute('aria-label','Manage '+j.company+' application');edit.append(icon('more'));row.append(edit);
+      }else row.append(bookmark(j));
+      host.append(row);
+    }
+    if(!home){
+      const pager=el('div',{class:'arrows'});
+      for(const [iconName,inc] of [['left',-amount],['right',amount]]){
+        const b=button('',()=>{offset+=inc;drawList();window.scrollTo(0,0)},'iconBtn');
+        b.setAttribute('aria-label',inc<0?'Previous page':'Next page');
+        b.disabled=offset+inc<0||offset+inc>=rows.length;b.append(icon(iconName));pager.append(b);
       }
-      const ad = status(j)==='Started'?null:local[j.id]?.appliedOn || j.appliedOn;
-      const c5 = el('td', {style: 'white-space:nowrap'}, ad ? new Date(ad + 'T00:00:00').toLocaleDateString('en-IN', {day: 'numeric', month: 'short'}) : '—');
-      const c6 = el('td', {}, j.recruiterResponse || '—');
-      const c7 = el('td'); const u = safe(j.url); if (u) { const a = el('a', {class: 'apply', href: u, target: '_blank', rel: 'noopener noreferrer'}, 'Open'); c7.appendChild(a); }
-      const fn = funnel(j);
-      const bar = (v) => { const td = el('td', {class: 'fcell'}); const w = el('div', {class: 'fbar'}); const i = el('i', {style: `width:${Math.round((v || 0) * 100)}%`}); if (v >= 1) i.classList.add('done'); w.appendChild(i); td.append(el('span', {}, v >= 1 ? '✓' : pct(v)), w); return td; };
-      tr.append(c1, c2, el('td', {}, pct(j.fit)), bar(fn.view), bar(fn.short), bar(fn.interview), bar(fn.offer), c5, c6, c7);
-      const headings=tb.closest?.('table')?.querySelectorAll('th');
-      if(headings)Array.from(tr.children).forEach((cell,i)=>{if(headings[i].textContent)cell.dataset.label=headings[i].textContent;});
-      tb.appendChild(tr);
-    }
-    const n = Object.keys(local).length;
-    $('#trackNote').textContent = n ? n + ' change' + (n === 1 ? '' : 's') + ' saved in this browser' : '';
-  }
-
-  function drawNew() {
-    const host = $('#newCards'); host.replaceChildren();
-    const rows = newest();
-    $('#newSub').textContent = rows.length ? '· found ' + new Date(rows[0].foundOn + 'T00:00:00').toLocaleDateString('en-IN', {dateStyle: 'medium'}) : '';
-    if (!rows.length) { host.appendChild(el('div', {class: 'empty'}, 'No new roles yet. New matches appear here after each search.')); return; }
-    for (const j of rows) {
-      const c = el('article', {class: 'jc'});
-      const h = el('div', {class: 'h'});
-      const t = el('div'); t.append(el('b', {}, j.role), el('small', {}, j.company + ' · ' + j.location + ' · ' + j.posted));
-      h.append(el('div', {class: 'logo-t', style: hue(j.company)}, initials(j.company)), t);
-      const tags = el('div', {class: 'tags'});
-      tags.append(el('span', {class: 'tag l'}, j.fit == null ? 'Not scored' : pct(j.fit) + ' fit'), el('span', {class: 'tag'}, j.experience), el('span', {class: 'tag'}, j.mode));
-      const f = el('div', {class: 'foot'}); const u = safe(j.url);
-      f.append(el('span', {class: 'why', style: 'margin:0'}, j.source));
-      if (u) f.appendChild(applyLink(j,el('a', {class: 'apply', href: u, target: '_blank', rel: 'noopener noreferrer'}, 'Apply')));
-      f.append(addJD(j));
-      c.append(h, tags, el('div', {class: 'why'}, j.why), el('div', {class: 'why warn'}, j.watch ? '⚠︎ ' + j.watch : ''), f);
-      host.appendChild(c);
+      foot.replaceChildren(el('span',{},(offset+1)+'–'+Math.min(rows.length,offset+amount)+' of '+rows.length),pager);
     }
   }
-
-  let allCity = '';
-  function drawAll() {
-    const rows=reviewOnly?pending:DATA.jobs.filter(qualifies);
-    $('#review').textContent=reviewOnly?'Back to matches':'Needs review · '+pending.length;
-    $('#tab-all h3').textContent=reviewOnly?'Needs review':'All matches in India';
-    const seg = $('#allSeg'); seg.replaceChildren();
-    const cities = [...new Set(rows.map((j) => j.city || j.location).filter(Boolean))].sort();
-    if(!cities.includes(allCity))allCity='';
-    const filter=el('select',{'aria-label':'Filter by location'});
-    for(const c of ['',...cities])filter.append(new Option(c||'All locations',c,false,c===allCity));
-    filter.onchange=()=>{allCity=filter.value;drawAll();};seg.append(filter);
-    const tb = $('#allBody'); tb.replaceChildren();
-    for (const j of rows.filter(j => !allCity || (j.city || j.location) === allCity).sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1))) {
-      const tr = el('tr');
-      const r = el('td'); r.append(el('div', {style:'font-weight:600'}, j.role + ' · ' + j.company));
-      if(reviewOnly)r.append(el('div',{class:'why'},j.why));
-      else if(j.why){
-        const more=el('details',{class:'explain'});
-        more.append(el('summary',{},'Match details'),el('div',{class:'why'},j.why));
-        r.append(more);
-      }
-      const ap = el('td'); const u = safe(j.url); if (u) ap.appendChild(applyLink(j,el('a', {class: 'apply', href: u, target: '_blank', rel: 'noopener noreferrer'}, 'Apply')));
-      const fit = el('td'); fit.appendChild(el('span', {class: 'chip ' + (j.fit == null ? 'g' : j.fit >= 0.8 ? '' : j.fit >= 0.65 ? 'y' : 'g')}, j.fit == null ? '—' : pct(j.fit)));
-      ap.append(addJD(j));
-      tr.append(fit, r, el('td', {}, j.location), el('td', {}, j.mode), el('td', {}, j.experience), el('td', {}, j.posted), el('td', {}, j.source), ap);
-      const headings=tb.closest?.('table')?.querySelectorAll('th');
-      if(headings)Array.from(tr.children).forEach((cell,i)=>{if(headings[i].textContent)cell.dataset.label=headings[i].textContent;});
-      tb.appendChild(tr);
-    }
-    const empty=$('#allEmpty');
-    empty.hidden=tb.childElementCount>0;
-    empty.replaceChildren();
-    if(!empty.hidden) {
-      if(reviewOnly)empty.textContent='No Indian design roles need review.';
-      else showNoMatches(empty);
-    }
+  selectOptions($('#stage'),STAGES.slice(1),'All statuses');
+  for(const sel of ['#stage','#mode','#city'])$(sel).onchange=()=>{offset=0;drawList()};
+  $('#query').oninput=()=>{offset=0;drawList()};
+  function renderAll(){
+    const home=page==='overview',stats=page==='insights';
+    $('#title').textContent=titles[page];
+    $('#subtitle').textContent=({overview:pretty(today(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}),all:'Product design and UI/UX roles in India',saved:'Bookmarked on this device',applications:'Track your progress and recruiter replies',insights:'Your application and job match data'})[page];
+    $('#matchCount').textContent=matches().length||'';
+    $('#appCount').textContent=tracked().length;
+    $('#updated').textContent=DATA.updated?'Feed updated '+new Date(DATA.updated).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST':'';
+    $('#list').classList.toggle('home',home);$('#overview').hidden=!home;$('#list').hidden=stats;$('#insights').hidden=!stats;
+    document.querySelectorAll('[data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    if(home){drawCal();drawActivity()}
+    if(stats)insights();else drawList();
   }
-
-  function renderAll() { kpis(); drawFit(); drawCal(); drawPipe(); drawTop(); drawBubbles(); drawMap(); drawCities(); drawTrack(); drawNew(); drawAll(); }
-
-  document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
-    if(b.dataset.tab!=='all')reviewOnly=false;
-    document.querySelectorAll('nav button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-    document.querySelectorAll('main section, .app > section').forEach((s) => s.hidden = s.id !== 'tab-' + b.dataset.tab);
-    $('#title').textContent=({overview:'Overview',applications:'Applications',new:'New jobs',all:'All roles'})[b.dataset.tab];
-    try { history.replaceState(null, '', '#' + b.dataset.tab); } catch (e) {}
-    renderAll();
-  }));
-  document.querySelectorAll('#fitSeg button').forEach((b) => b.addEventListener('click', () => {
-    fitMode = b.dataset.f; document.querySelectorAll('#fitSeg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawFit();
-  }));
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderAll());
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderAll, 120); });
-
-  // Score only the saved résumé, in this browser. Never use a provider's fit as evidence.
   const profileKey='jobplus-resume';
   const yearsKey='jobplus-design-years';
   const indiaPlace=/\b(?:india|bengaluru|bangalore|hyderabad|gurugram|gurgaon|noida|delhi|mumbai|pune|chennai|ahmedabad|kolkata|jaipur|kochi|chandigarh|indore|bhubaneswar|thiruvananthapuram|mohali|vadodara|nagpur|visakhapatnam|coimbatore|mysuru|mysore|thane|goa|surat|lucknow|rajkot|madurai|kozhikode|trivandrum|ernakulam|bhopal|vijayawada|karnataka|telangana|maharashtra|tamil nadu|kerala|gujarat|uttar pradesh|west bengal|andhra pradesh|rajasthan|haryana|odisha|madhya pradesh|assam|delhi ncr)\b/i;
@@ -1143,7 +1032,9 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     const skills=terms(resume);
     $('#syncState').textContent=resume?'Résumé saved':'Résumé needed';
     previewSkills();
-    $('#matchProfile').textContent=resume?'India · '+skills.length+' résumé skills':'India · Add résumé';
+    $('#matchProfile').textContent=resume?'Manage résumé':'Upload résumé';
+    $('#resumeTitle').textContent=resume?'Résumé active':'Get job matches';
+    if(resume)$('#resumeDesc').textContent=skills.length+' skills detected for design jobs in India.';
   }
   const picker=$('#resumeFile'), dropZone=$('#chooseResume'), fileStatus=$('#fileStatus');
   let importId=0, draft=resume;
@@ -1220,15 +1111,11 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   });
   setReading(false);
   profileSummary();
-  let cutoff=Number(localStorage.getItem('minFit')||'0.7'),reviewOnly=false;
+  let cutoff=Number(localStorage.getItem('minFit')||'0.7');
   $('#cutoff').value=String(cutoff);
   const qualifies=j=>status(j)==='Not applied' && j.fit!=null && j.fit>=cutoff;
   $('#cutoff').onchange=()=>{
-    cutoff=Number($('#cutoff').value);localStorage.setItem('minFit',String(cutoff));reviewOnly=false;refresh();
-  };
-  $('#review').onclick=()=>{
-    reviewOnly=!reviewOnly;allCity='';
-    $('nav button[data-tab="all"]').click();
+    cutoff=Number($('#cutoff').value);localStorage.setItem('minFit',String(cutoff));offset=0;refresh();
   };
   function refresh() {
     const map=new Map();
@@ -1260,7 +1147,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
       else if(result && result.fit==null) pending.push(j);
     }
     DATA={...feed,jobs};
-    if($('#jobDrawer').classList.contains('open'))closeJobDrawer();
+
     renderAll();
   }
   $('#scoreNow').onclick=()=>{
@@ -1277,6 +1164,8 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     profileSummary();
     refresh();
     $('#prefs').close();
+    navigate('all');
+    toast('Résumé saved and matches updated');
   };
   function update(j,value) {
     const entry=local[j.id]||={};
@@ -1284,22 +1173,6 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     if(['Not applied','Started'].includes(value)) entry.appliedOn=null;
     else entry.appliedOn ||= j.appliedOn||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
     save();refresh();
-  }
-  function applyLink(j,a) {
-    if(status(j)==='Not applied') a.addEventListener('click',()=>{
-      setTimeout(()=>{ closeJobDrawer(); update(j,'Started'); },0);
-    });
-    return a;
-  }
-  function addJD(j) {
-    const b=el('button',{class:'editJD'},local[j.id]?.jd||j.description?'Edit JD':'Add JD');
-    b.onclick=()=>{
-      const value=prompt('Paste the job description for skill coverage',local[j.id]?.jd||j.description||'');
-      if(value===null)return;
-      const entry=local[j.id]||={};entry.jd=value.trim();entry.job={...j};save();refresh();
-
-    };
-    return b;
   }
   const api='https://jobplus.yeshwanthkothula1.workers.dev/api/gmail/';
   let generation=0, busy=false, mailTimer, signedIn=false;
@@ -1329,7 +1202,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   const mailStatus=$('#mailStatus');
   const mailTime=value=>new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:true})+' IST';
   mailStatus.onclick=()=>{
-    checkSetup();$('#prefs').showModal();$('#setup').open=true;$('#setup details').open=true;
+    checkSetup();$('#setup details').open=true;
   };
   function queueMail(){
     clearTimeout(mailTimer);
@@ -1465,33 +1338,58 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   document.addEventListener('visibilitychange',()=>{poll();resumeMail();});
   resumeMail();restoreGoogle();if(!document.hidden)checkSetup();
 
+
+  function showResume(inbox=false){
+    const mail=inbox===true;
+    closeMenu();if(sheet.open)sheet.close();
+    $('#prefs').classList.toggle('inbox',mail);
+    $('#prefTitle').textContent=mail?'Email alerts':'My résumé';
+    $('#syncState').textContent=mail?'':resume?'Résumé saved on this device':'Upload a résumé to match with Indian design roles.';
+    $('#prefs').showModal();
+    if(mail)mailStatus.click();else $('#chooseResume').focus();
+  }
+  $('#resumeNav').onclick=$('#matchProfile').onclick=()=>showResume();
+  $('#inboxNav').onclick=()=>showResume(true);
+  $('#profile').onclick=()=>{
+    openSheet('Profile settings');
+    body.append(el('strong',{},SEED.profile.name),el('p',{},SEED.profile.title+' / '+SEED.profile.base+', India'),
+      button('My résumé',showResume),el('hr'),button('Email alerts',()=>showResume(true)),
+      el('p',{},'Your résumé, saved jobs, notes and tracker edits stay in this browser.'));
+  };
+  $('#dismiss').onclick=()=>$('#prefs').close();
+  $('#today').onclick=()=>{calCursor=null;drawCal()};
+  $('#prev').onclick=()=>moveCalendar(-1);
+  $('#next').onclick=()=>moveCalendar(1);
+  $('#reloadJobs').onclick=async()=>{
+    if(checking){toast('Employer boards are already refreshing.');return}
+    const b=$('#reloadJobs');b.disabled=true;
+    lastCheck=0;
+    try{await Promise.all([checkBoards(),poll()]);toast($('#boardState').textContent)}
+    finally{b.disabled=false}
+  };
   const themeRoot=document.documentElement;
   function themeLabel(){
-    const next=themeRoot.dataset.theme==='midnight'?'Forest':'Midnight';
-    $('#themeLabel').textContent=next;
-    $('#theme').title='Switch to '+next;
-    $('#theme').setAttribute('aria-label','Switch to '+next+' theme');
+    const dark=themeRoot.dataset.theme==='midnight';
+    $('#theme').replaceChildren(icon(dark?'sun':'moon'));
+    $('#theme').title=dark?'Use light mode':'Use dark mode';
+    $('#theme').setAttribute('aria-label',$('#theme').title);
   }
-  themeLabel();
   $('#theme').onclick=()=>{
     const theme=themeRoot.dataset.theme==='midnight'?'forest':'midnight';
     themeRoot.dataset.theme=theme;
     try{localStorage.setItem('jobplus-theme',theme)}catch{}
     themeLabel();renderAll();
   };
-  $('#matchProfile').onclick=()=>{
-    $('#setup').open=true;
-    $('#prefs').showModal();
-    $('#chooseResume').focus();
-  };
-  $('#profile').onclick=()=>{checkSetup();$('#prefs').showModal();};
-  $('#dismiss').onclick=()=>$('#prefs').close();
-  $('#browse').onclick=()=>{reviewOnly=false;allCity='';$('nav button[data-tab="all"]').click();};
-  $('#insights').ontoggle=()=>{if($('#insights').open)renderAll();};
-  let start = ''; try { start = location.hash.slice(1); } catch (e) {}
-  refresh();
-  if (start) { const b = document.querySelector(`nav button[data-tab="${CSS.escape(start)}"]`); if (b) b.click(); }
-  poll();
+  let resizeTimer;
+  window.addEventListener('resize',()=>{
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(()=>{
+      if(!phone())closeMenu();
+      if(page==='overview')drawActivity();
+      if(page==='insights')insights();
+    },100)
+  });
+  themeLabel();refresh();poll();
 })();
 </script>
 </body>
