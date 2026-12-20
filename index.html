@@ -390,8 +390,12 @@ html[data-theme=midnight]{color-scheme:dark;--bg:#0c0d15;--card:#161722;--card2:
 [data-theme=midnight] .seg button[aria-pressed=true]{background:#42355c;color:white}
 @media(max-width:970px){#theme span{display:none}#theme{padding:9px}.appearance{gap:8px}}
 @media(max-width:720px){#theme span{display:inline}#theme{padding:7px 10px;font-size:12px}}
+#matchProfile,.addResume{cursor:pointer;font:inherit;font-weight:550;color:var(--acc);background:none;border:0;padding:0}
+#matchProfile:hover,.addResume:hover{text-decoration:underline}
+#setup #years{width:135px}
+#setup #detected{margin:8px 0 14px}
+#allEmpty{margin:12px 0 0}
 </style>
-
 <script type="text/javascript">
 try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement.dataset.theme='forest'}catch{}
 </script>
@@ -428,8 +432,11 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   </header>
   <dialog id="prefs"><button aria-label="Close settings" id="dismiss">×</button>  <details id="setup" open>
     <summary>Résumé & Gmail <small id="syncState" role="status">Browser only</small></summary>
-    <p>Jobs with descriptions are scored automatically using a starter product design profile. Paste your résumé to replace it. Résumé text, pasted descriptions and application history stay in this browser.</p>
+    <p>Find product and UX/UI design jobs in India. Paste your résumé to compare it with job descriptions. Your résumé and experience stay in this browser.</p>
     <textarea id="resume" rows="4" placeholder="Résumé text" aria-label="Résumé text"></textarea>
+    <label for="years">Years of design experience</label>
+    <input type="number" min="0" max="80" step="any" id="years" placeholder="From résumé">
+    <p id="detected" class="why"></p>
     <button id="scoreNow">Update matches</button>
     <p><a href="https://mail.google.com/mail/u/0/#search/from%3Alinkedin.com%20newer_than%3A14d" target="_blank" rel="noreferrer">View recent LinkedIn emails in Gmail ↗</a></p>
     <details><summary>Gmail & LinkedIn alerts</summary><p>Gmail checks every 5 minutes after connection. LinkedIn jobs appear after the alert email arrives. Google sign-in opens the private inbox on the Cloudflare dashboard. Its local résumé and tracker are separate from GitHub Pages.</p>
@@ -450,7 +457,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     <div class="drawer-list" id="drawerList"></div>
   </aside>
 
-  <div class="heading"><div><h1 id="title">Overview</h1><div class="status"><i></i><span id="boardState" role="status">Checking free employer boards…</span><button type="button" id="mailStatus" title="Open Gmail settings">Gmail & LinkedIn alerts · Offline</button><span hidden id="liveState"></span>
+  <div class="heading"><div><h1 id="title">Overview</h1><div class="status"><i></i><span id="boardState" role="status">Checking free employer boards…</span><button type="button" id="mailStatus" title="Open Gmail settings">Gmail & LinkedIn alerts · Offline</button><button type="button" id="matchProfile" aria-label="Edit résumé and experience"></button><span hidden id="liveState"></span>
     </div></div><div class="filters"><button id="review" class="editJD">Needs a JD</button><label>Minimum fit <select id="cutoff" style="padding:6px;border-radius:8px"><option value="0">Any score</option><option value="0.5">50%</option><option value="0.7" selected>70%</option><option value="0.8">80%</option><option value="0.9">90%</option></select></label></div></div>
   <section id="tab-overview">
     <div class="hero">
@@ -547,11 +554,11 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
       </div>
       <div class="tblwrap"><table class="tbl"><thead><tr>
         <th>Fit</th><th>Role</th><th>Location</th><th>Mode</th><th>Experience</th><th>Posted</th><th>Source</th><th></th>
-      </tr></thead><tbody id="allBody"></tbody></table></div>
+      </tr></thead><tbody id="allBody"></tbody></table></div><div class="empty" id="allEmpty" hidden></div>
     </div>
   </section>
 
-  <footer><span id="updated"></span><span>Fit shows skill coverage using your résumé or the starter design profile. Older jobs without descriptions may show feed estimates.</span></footer>
+  <footer><span id="updated"></span><span>Fit compares your résumé with Indian design jobs. Design skills count twice as much as supporting skills. Check the full requirements before applying.</span></footer>
 </div>
 
 <script id="seed" type="application/json">{"updated": "2026-12-19T18:20:00+05:30", "profile": {"name": "Yeshwanth Kothula", "title": "Senior Product Designer", "experienceYears": 7.5, "base": "Hyderabad"}, "odds": {"Not applied": [0.7, 0.35, 0.25, 0.08], "Applied": [0.7, 0.35, 0.25, 0.08], "Viewed by recruiter": [1, 0.5, 0.36, 0.11], "Shortlisted": [1, 1, 0.71, 0.23], "Interview": [1, 1, 1, 0.32], "Final round": [1, 1, 1, 0.62], "Offer": [1, 1, 1, 1], "Rejected": [0, 0, 0, 0], "No response (2+ weeks)": [0.2, 0.07, 0.05, 0.02]}, "jobs": [{"fit": 0.92, "role": "Sr Product Designer", "company": "Cohere Health", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Hyderabad", "city": "Hyderabad", "posted": "23 hours ago", "experience": "5+ yrs", "mode": "Office", "why": "Complex healthcare workflows (prior authorization) close to your insurance case-management work at Cognizant. They explicitly want designers who prototype with AI tools, which matches your Claude + Figma MCP and Cursor work.", "watch": "200+ applicants, so apply today.", "url": "https://in.linkedin.com/jobs/view/sr-product-designer-at-cohere-health-4470953384", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4470953384", "tracked": "match"}, {"fit": 0.88, "role": "Senior Product Designer (UI/UX)", "company": "Softobiz", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Hyderabad", "city": "Hyderabad", "posted": "13 hours ago", "experience": "8+ yrs (3+ enterprise)", "mode": "Not stated", "why": "Enterprise UX, complex workflows, dashboards, design-system ownership and WCAG accessibility, all core skills on your resume. Healthcare GCC design team.", "watch": "Asks for 8+ yrs; you have about 7.5. Overlap with US hours.", "url": "https://in.linkedin.com/jobs/view/te-1546-senior-product-designer-ui-ux-at-softobiz-4504166815", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4504166815", "tracked": "match"}, {"fit": 0.85, "role": "Senior Specialist, UX/UI Design", "company": "MSD", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Hyderabad", "city": "Hyderabad", "posted": "19 hours ago", "experience": "Min 7 yrs", "mode": "Hybrid", "why": "Seniority matches exactly. Enterprise apps in a global pharma tech centre, close to your Cognizant enterprise background.", "watch": "Large-company process; healthcare domain is new to you.", "url": "https://in.linkedin.com/jobs/view/senior-specialist-ux-ui-design-at-msd-4504113984", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4504113984", "tracked": "match"}, {"fit": 0.84, "role": "Senior Product Designer, Checkout Platform", "company": "Expedia Group", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Gurugram", "city": "Gurugram", "posted": "17 hours ago", "experience": "8+ yrs", "mode": "Not stated", "why": "Checkout, payment and pricing journeys across brands, a direct parallel to your DAZN subscription and FIFA pricing journeys across 200+ markets.", "watch": "Asks for 8+ yrs; relocation to NCR.", "url": "https://in.linkedin.com/jobs/view/senior-product-designer-at-expedia-group-4502977391", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4502977391", "tracked": "match"}, {"fit": 0.82, "role": "Senior Product Designer, Spend Management", "company": "Motive", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "1 day ago", "experience": "5+ yrs", "mode": "Not stated", "why": "B2B SaaS dashboards and self-serve tools for complex data, with end-to-end ownership from research to QA.", "watch": "Posted right at the 24-hour edge; 200+ applicants.", "url": "https://in.linkedin.com/jobs/view/senior-product-designer-at-motive-4485587636", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4485587636", "tracked": "match"}, {"fit": 0.75, "role": "Senior Product Designer (UI/UX), FinTech client", "company": "TalentXO (recruiter)", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "6 hours ago", "experience": "5–8 yrs", "mode": "Office", "why": "₹23–35 LPA. B2C consumer product with AI-powered experiences; your DAZN consumer streaming work fits the B2C requirement.", "watch": "Office 5 days a week; 30-day notice max; they screen out frequent job switchers.", "url": "https://in.linkedin.com/jobs/view/senior-product-designer-at-talentxo-4504314825", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4504314825", "tracked": "match"}, {"fit": 0.72, "role": "Senior Product Designer", "company": "Hitachi Vantara", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "3 hours ago", "experience": "Typically 10+ yrs", "mode": "Not stated", "why": "Complex enterprise products, data infrastructure and AI-driven capabilities. Strong match on enterprise UX and AI.", "watch": "Asks for 10+ yrs; a stretch at about 7.5.", "url": "https://in.linkedin.com/jobs/view/senior-product-designer-at-hitachi-vantara-4495801547", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4495801547", "tracked": "match"}, {"fit": 0.68, "role": "Senior UI/UX & Digital Product Designer", "company": "Bluethread Brands", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Gurugram", "city": "Gurugram", "posted": "5 hours ago", "experience": "4–8 yrs", "mode": "Office", "why": "Design-and-build role across several brands. Your Framer, Webflow and Cursor skills fit a role that goes beyond Figma files.", "watch": "Mostly fashion e-commerce; family-office setup.", "url": "https://in.linkedin.com/jobs/view/senior-ui-ux-designer-digital-product-designer-at-bluethread-brands-4503352330", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4503352330", "tracked": "match"}, {"fit": 0.6, "role": "Specialist, UX/UI Design", "company": "MSD", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Hyderabad", "city": "Hyderabad", "posted": "19 hours ago", "experience": "Min 3 yrs", "mode": "Hybrid", "why": "Same team as the Senior Specialist role. A backup if that one doesn't move.", "watch": "One level below your experience.", "url": "https://in.linkedin.com/jobs/view/specialist-ux-ui-design-at-msd-4504116937", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4504116937", "tracked": "match"}, {"fit": 0.5, "role": "Product Designer", "company": "Design Tokri", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Remote, India", "city": "Remote", "posted": "18 hours ago", "experience": "1–4 yrs", "mode": "Remote", "why": "AI-native e-commerce, and they welcome Cursor, v0 and Framer, which you use. Fully remote.", "watch": "₹17 LPA and junior level; well below your seniority.", "url": "https://in.linkedin.com/jobs/view/product-designer-at-design-tokri-4502968451", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4502968451", "tracked": "match"}, {"fit": 0.45, "role": "Principal Designer, AI & Visualization", "company": "WSP in India", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Noida / Mumbai", "city": "Noida", "posted": "22 hours ago", "experience": "Not stated", "mode": "Hybrid", "why": "AI-enabled workflows and HTML prototypes match your AI prototyping work.", "watch": "Closer to a creative-developer and dashboard (Tableau, Power BI) role than product design.", "url": "https://in.linkedin.com/jobs/view/principal-designer-%E2%80%93-ai-visualization-at-wsp-in-india-4451695355", "source": "LinkedIn", "foundOn": "2026-12-19", "id": "4451695355", "tracked": "match"}, {"fit": null, "role": "Senior UX/UI Designer", "company": "Morningstar", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Mumbai", "city": "Mumbai", "posted": "Within 24 hours", "experience": "Not read", "mode": "Hybrid", "why": "Title and seniority fit; financial data products.", "watch": "Indeed blocked the full description, so it isn't scored.", "url": "https://in.indeed.com/viewjob?jk=359622a5436b8967", "source": "Indeed", "foundOn": "2026-12-19", "id": "359622a5436b8967", "tracked": "match"}, {"fit": null, "role": "Staff Product Designer", "company": "ServiceTitan", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "Within 24 hours", "experience": "Not read", "mode": "Not stated", "why": "B2B SaaS for trades businesses, a likely enterprise SaaS fit.", "watch": "Staff level may want more years. Description not readable.", "url": "https://in.indeed.com/viewjob?jk=5750f587091f7b86", "source": "Indeed", "foundOn": "2026-12-19", "id": "5750f587091f7b86", "tracked": "match"}, {"fit": null, "role": "Product Designer", "company": "Investwell", "status": "Not applied", "appliedOn": null, "recruiterResponse": "", "location": "Gurugram", "city": "Gurugram", "posted": "Within 24 hours", "experience": "Not read", "mode": "Not stated", "why": "Wealth-tech SaaS.", "watch": "Likely below your level. Description not readable.", "url": "https://in.indeed.com/viewjob?jk=6af27f0d9dfad20b", "source": "Indeed", "foundOn": "2026-12-19", "id": "6af27f0d9dfad20b", "tracked": "match"}, {"id": "4499107766", "fit": null, "role": "Product Designer (Design + Code)", "company": "TinyPal", "status": "Shortlisted", "appliedOn": "2026-12-13", "recruiterResponse": "Viewed 15 Dec, shortlisted 15 Dec. You sent your design-task submission on 19 Dec; awaiting feedback.", "location": "Hyderabad", "city": "Hyderabad", "posted": "—", "experience": "—", "mode": "Not stated", "why": "Your furthest-along application.", "watch": "Follow up if no reply by ~24 Dec.", "url": "https://www.linkedin.com/jobs/view/4499107766", "source": "Gmail · LinkedIn", "foundOn": "2026-12-13", "tracked": "applied"}, {"id": "4502085156", "fit": null, "role": "Senior Product Designer", "company": "PhonePe", "status": "Applied", "appliedOn": "2026-12-18", "recruiterResponse": "PhonePe confirmed receipt on 18 Dec; hiring team reviewing.", "location": "Bengaluru", "city": "Bengaluru", "posted": "—", "experience": "—", "mode": "Not stated", "why": "Consumer fintech; close to your DAZN subscription and checkout work.", "watch": "", "url": "https://www.linkedin.com/jobs/view/4502085156", "source": "Gmail · LinkedIn", "foundOn": "2026-12-18", "tracked": "applied"}, {"id": "4502350973", "fit": null, "role": "Product Designer", "company": "Jobgether", "status": "Applied", "appliedOn": "2026-12-18", "recruiterResponse": "Under review; match-score report generated 19 Dec.", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "Check the report on your Jobgether profile.", "url": "https://www.linkedin.com/jobs/view/4502350973", "source": "Gmail · LinkedIn", "foundOn": "2026-12-18", "tracked": "applied"}, {"id": "4503936892", "fit": null, "role": "Product Designer", "company": "Navi", "status": "Applied", "appliedOn": "2026-12-18", "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "", "url": "https://www.linkedin.com/jobs/view/4503936892", "source": "Gmail · LinkedIn", "foundOn": "2026-12-18", "tracked": "applied"}, {"id": "4502405933", "fit": null, "role": "Visual Designer", "company": "ADP", "status": "Applied", "appliedOn": "2026-12-17", "recruiterResponse": "", "location": "Pune", "city": "Pune", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "Visual design role; below your product-design level.", "url": "https://www.linkedin.com/jobs/view/4502405933", "source": "Gmail · LinkedIn", "foundOn": "2026-12-17", "tracked": "applied"}, {"id": "4501446990", "fit": null, "role": "Product Designer", "company": "Gravia", "status": "Applied", "appliedOn": "2026-12-17", "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "", "url": "https://www.linkedin.com/jobs/view/4501446990", "source": "Gmail · LinkedIn", "foundOn": "2026-12-17", "tracked": "applied"}, {"id": "Cleo-(India)-Product-Designer-(via-Greenhouse)", "fit": null, "role": "Product Designer (via Greenhouse)", "company": "Cleo (India)", "status": "Applied", "appliedOn": "2026-12-16", "recruiterResponse": "Greenhouse sent a security code on 16 Dec to resubmit.", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "Check the application was resubmitted with the code.", "url": null, "source": "Gmail · Greenhouse", "foundOn": "2026-12-16", "tracked": "applied"}, {"id": "JazzX-AI-Designer-role-(via-Greenhouse)", "fit": null, "role": "Designer role (via Greenhouse)", "company": "JazzX AI", "status": "Applied", "appliedOn": "2026-12-16", "recruiterResponse": "Greenhouse sent a security code on 16 Dec to resubmit.", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "Check the application was resubmitted with the code.", "url": null, "source": "Gmail · Greenhouse", "foundOn": "2026-12-16", "tracked": "applied"}, {"id": "4499974685", "fit": null, "role": "Product Designer", "company": "Cricbuzz.com", "status": "Applied", "appliedOn": "2026-12-15", "recruiterResponse": "", "location": "Bengaluru", "city": "Bengaluru", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "", "url": "https://www.linkedin.com/jobs/view/4499974685", "source": "Gmail · LinkedIn", "foundOn": "2026-12-15", "tracked": "applied"}, {"id": "10610255", "fit": null, "role": "Senior UX Designer, Design", "company": "Amazon", "status": "Applied", "appliedOn": "2026-12-13", "recruiterResponse": "Online assessment requested on 13 Dec.", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "Complete the online assessment if you haven't.", "url": "https://www.amazon.jobs/en/jobs/10610255", "source": "Gmail · Amazon", "foundOn": "2026-12-13", "tracked": "applied"}, {"id": "10572989", "fit": null, "role": "Visual Design Associate, Prime Video", "company": "Amazon", "status": "Applied", "appliedOn": "2026-12-13", "recruiterResponse": "", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "Associate level; below your experience.", "url": "https://www.amazon.jobs/en/jobs/10572989", "source": "Gmail · Amazon", "foundOn": "2026-12-13", "tracked": "applied"}, {"id": "4499901367", "fit": null, "role": "Lead UI/UX Designer", "company": "Petromin Corporation", "status": "Applied", "appliedOn": "2026-12-13", "recruiterResponse": "", "location": "New Delhi", "city": "New Delhi", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "", "url": "https://www.linkedin.com/jobs/view/4499901367", "source": "Gmail · LinkedIn", "foundOn": "2026-12-13", "tracked": "applied"}, {"id": "4499543874", "fit": null, "role": "User Interface Designer", "company": "Nutrola", "status": "Applied", "appliedOn": "2026-12-12", "recruiterResponse": "", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "", "url": "https://www.linkedin.com/jobs/view/4499543874", "source": "Gmail · LinkedIn", "foundOn": "2026-12-12", "tracked": "applied"}, {"id": "Schneider-Electric-Senior-User-Experience-Designer-II", "fit": null, "role": "Senior User Experience Designer II", "company": "Schneider Electric", "status": "Applied", "appliedOn": "2026-12-13", "recruiterResponse": "Asked for feedback on the application process (13 Dec); no decision yet.", "location": "India", "city": "India", "posted": "—", "experience": "—", "mode": "Not stated", "why": "", "watch": "", "url": null, "source": "Gmail · Schneider", "foundOn": "2026-12-13", "tracked": "applied"}], "oddsNote": "Chances for a 100% fit from each stage; each role's chance = fit x rate (unscored roles count as 70%), stages already reached = 100%. Rough rule-of-thumb funnel, not a prediction."}</script>
@@ -669,7 +676,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   let calCursor = null;
   function drawCal() {
     const host = $('#cal'); host.replaceChildren();
-    const found = DATA.jobs.filter(j => j.foundOn).map(j => j.foundOn);
+    const found = DATA.jobs.filter(j => j.foundOn && qualifies(j)).map(j => j.foundOn);
     const applied = DATA.jobs.map(j => local[j.id]?.appliedOn || j.appliedOn).filter(Boolean);
     const counts = {}, apc = {};
     for (const d of found) counts[d] = (counts[d] || 0) + 1;
@@ -692,7 +699,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
       if (total || apps) c.appendChild(el('span', {class:'n ap'}, '•'));
       c.title = total + ' jobs found · ' + apps + ' applications';
       c.addEventListener('click', () => {
-        const rows = DATA.jobs.filter(j => j.foundOn === key || (local[j.id]?.appliedOn || j.appliedOn) === key);
+        const rows = DATA.jobs.filter(j => (qualifies(j) && j.foundOn === key) || (local[j.id]?.appliedOn || j.appliedOn) === key);
         openJobDrawer(new Date(key + 'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long'}) + ' activity', 'Jobs found or applications recorded on this day', rows);
       });
       host.appendChild(c);
@@ -740,7 +747,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
       tags.append(el('span', {class: 'tag'}, j.company.replace(/\s*\(.*\)/, '')), el('span', {class: 'tag'}, j.city || j.location));
 
 
-      t.append(tags);
+      t.append(tags,el('div',{class:'why'},j.why));
       if(safe(j.url))applyLink(j,a);
       a.setAttribute('aria-label','Start application for '+j.role+' at '+j.company);
       a.title='Open listing and start tracking';
@@ -748,7 +755,20 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
       a.append(el('span',{class:'launch'},'↗'));
       host.appendChild(a);
     }
-    if(!rows.length)host.append(el('p',{class:'empty'},'No matches at this threshold. Try a lower minimum fit.'));
+    if(!rows.length){
+      const p=el('p',{class:'empty'});showNoMatches(p);host.append(p);
+    }
+  }
+
+  function showNoMatches(host) {
+    if(!resume){
+      const b=el('button',{class:'addResume',type:'button'},'Add your résumé');
+      b.onclick=()=>$('#matchProfile').click();
+      host.append(b,' to see matching product and UX/UI design jobs in India.');
+    }else{
+      host.append('No Indian design roles meet your résumé and fit criteria yet.');
+      if(pending.length)host.append(' Open Needs review to check roles with missing information.');
+    }
   }
 
   function openJobDrawer(title, subtitle, rows) {
@@ -776,10 +796,11 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeJobDrawer(); });
 
   function drawBubbles() {
+    const matches=DATA.jobs.filter(qualifies);
     const host = $('#bubbles'); host.replaceChildren();
     const norm = (m) => /remote/i.test(m) ? 'Remote' : /hybrid/i.test(m) ? 'Hybrid' : /office|onsite|on-site/i.test(m) ? 'Office' : 'Not stated';
-    const c = {}; for (const j of DATA.jobs) { const k = norm(j.mode || ''); c[k] = (c[k] || 0) + 1; }
-    const items = Object.entries(c).sort((a, b) => b[1] - a[1]); const tot = DATA.jobs.length || 1;
+    const c = {}; for (const j of matches) { const k = norm(j.mode || ''); c[k] = (c[k] || 0) + 1; }
+    const items = Object.entries(c).sort((a, b) => b[1] - a[1]); const tot = matches.length || 1;
     const W = host.clientWidth || 300, H = host.clientHeight || 250;
     const cols = [C('--acc'), C('--teal'), C('--org'), C('--grn')];
     const R = Math.min(W, H) * 0.33;
@@ -809,7 +830,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
       g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label',k+' jobs');
       g.addEventListener('pointermove', () => showTip(host, cx, cy - r + 4, [line(k, v + (v === 1 ? ' role' : ' roles'))]));
       g.addEventListener('pointerleave', () => hideTip(host));
-      const choose = () => openJobDrawer(k + ' roles', 'Work mode · ' + k, DATA.jobs.filter(j => (/remote/i.test(j.mode||'')?'Remote':/hybrid/i.test(j.mode||'')?'Hybrid':/office|onsite|on-site/i.test(j.mode||'')?'Office':'Not stated') === k));
+      const choose = () => openJobDrawer(k + ' roles', 'Work mode · ' + k, matches.filter(j => (/remote/i.test(j.mode||'')?'Remote':/hybrid/i.test(j.mode||'')?'Hybrid':/office|onsite|on-site/i.test(j.mode||'')?'Office':'Not stated') === k));
       g.addEventListener('click', choose); g.addEventListener('keydown', e => {if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
       svg.appendChild(g);
     });
@@ -819,6 +840,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   function inPoly(x, y, p) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if (((p[i][1] > y) !== (p[j][1] > y)) && (x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0])) c = !c; } return c; }
   let hlCity = null;
   function drawMap() {
+    const matches=DATA.jobs.filter(qualifies);
     const host = $('#map'); host.replaceChildren();
     const W = host.clientWidth || 300, H = host.clientHeight || 280;
     const lon0 = 67.5, lon1 = 98, lat0 = 6.5, lat1 = 36;
@@ -826,7 +848,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     const ox = (W - (lon1 - lon0) * s) / 2, oy = (H - (lat1 - lat0) * s) / 2;
     const X = (lo) => ox + (lo - lon0) * s, Y = (la) => oy + (lat1 - la) * s;
     const counts = {};
-    for (const j of DATA.jobs) { const k = (j.city || '').trim(); if (CITY[k]) counts[k] = (counts[k] || 0) + 1; }
+    for (const j of matches) { const k = (j.city || '').trim(); if (CITY[k]) counts[k] = (counts[k] || 0) + 1; }
     const svg = sv('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Map of India with roles by city: ' + Object.entries(counts).map(([k, v]) => k + ' ' + v).join(', ')});
     const step = Math.max(6, s * 0.75);
     for (let yy = oy; yy < H; yy += step * 0.87) {
@@ -848,7 +870,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
       g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label','Show jobs in '+k);
       g.addEventListener('pointermove', () => showTip(host, X(lo), Y(la) - 8, [line(k, counts[k] + (counts[k] === 1 ? ' role' : ' roles'))]));
       g.addEventListener('pointerleave', () => hideTip(host));
-      const choose = () => { hlCity = k; drawCities(); openJobDrawer(k + ' jobs', 'Location · ' + k, DATA.jobs.filter(j => (j.city||j.location||'').toLowerCase() === k.toLowerCase())); };
+      const choose = () => { hlCity = k; drawCities(); openJobDrawer(k + ' jobs', 'Location · ' + k, matches.filter(j => (j.city||j.location||'').toLowerCase() === k.toLowerCase())); };
       g.addEventListener('click', choose); g.addEventListener('keydown', e => {if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
       svg.appendChild(g);
     }
@@ -856,8 +878,9 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   }
 
   function drawCities() {
+    const matches=DATA.jobs.filter(qualifies);
     const host = $('#cityList'); host.replaceChildren();
-    const c = {}; for (const j of DATA.jobs) { const k = j.city || j.location || 'Other'; c[k] = (c[k] || 0) + 1; }
+    const c = {}; for (const j of matches) { const k = j.city || j.location || 'Other'; c[k] = (c[k] || 0) + 1; }
     const rows = Object.entries(c).sort((a, b) => b[1] - a[1]);
     $('#kCities').textContent = rows.filter(([k]) => k !== 'Remote').length;
     for (const [k, v] of rows) {
@@ -866,7 +889,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
       d.append(l, el('b', {style: 'font-weight:500'}, String(v)));
       const on = () => { hlCity = k; drawMap(); host.querySelectorAll('.city').forEach((n) => n.classList.toggle('hl', n === d)); };
       const off = () => { hlCity = null; drawMap(); d.classList.remove('hl'); };
-      const choose = () => openJobDrawer(k + ' jobs', 'Location · ' + k, DATA.jobs.filter(j => (j.city||j.location||'').toLowerCase() === k.toLowerCase()));
+      const choose = () => openJobDrawer(k + ' jobs', 'Location · ' + k, matches.filter(j => (j.city||j.location||'').toLowerCase() === k.toLowerCase()));
       d.addEventListener('click', choose); d.addEventListener('keydown', e => {if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
       d.addEventListener('pointerenter', on); d.addEventListener('pointerleave', off); d.addEventListener('focus', on); d.addEventListener('blur', off);
       host.appendChild(d);
@@ -968,19 +991,21 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
 
   let allCity = '';
   function drawAll() {
-    const pending=DATA.jobs.filter(j=>status(j)==='Not applied' && j.fit==null);
-    $('#review').textContent=reviewOnly?'Show all roles':'Needs review · '+pending.length;
-    $('#tab-all h3').textContent=reviewOnly?'Unscored roles':'All open roles';
+    const rows=reviewOnly?pending:DATA.jobs.filter(qualifies);
+    $('#review').textContent=reviewOnly?'Back to matches':'Needs review · '+pending.length;
+    $('#tab-all h3').textContent=reviewOnly?'Needs review':'All matches in India';
     const seg = $('#allSeg'); seg.replaceChildren();
-    const cities = [...new Set(DATA.jobs.map((j) => j.city || j.location).filter(Boolean))].sort();
+    const cities = [...new Set(rows.map((j) => j.city || j.location).filter(Boolean))].sort();
+    if(!cities.includes(allCity))allCity='';
     const filter=el('select',{'aria-label':'Filter by location'});
     for(const c of ['',...cities])filter.append(new Option(c||'All locations',c,false,c===allCity));
     filter.onchange=()=>{allCity=filter.value;drawAll();};seg.append(filter);
     const tb = $('#allBody'); tb.replaceChildren();
-    for (const j of DATA.jobs.filter((j) => status(j)==="Not applied" && (!reviewOnly || j.fit==null) && (!allCity || (j.city || j.location) === allCity)).sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1))) {
+    for (const j of rows.filter(j => !allCity || (j.city || j.location) === allCity).sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1))) {
       const tr = el('tr');
       const r = el('td'); r.append(el('div', {style:'font-weight:600'}, j.role + ' · ' + j.company));
-      if(j.why){
+      if(reviewOnly)r.append(el('div',{class:'why'},j.why));
+      else if(j.why){
         const more=el('details',{class:'explain'});
         more.append(el('summary',{},'Match details'),el('div',{class:'why'},j.why));
         r.append(more);
@@ -993,11 +1018,19 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
       if(headings)Array.from(tr.children).forEach((cell,i)=>{if(headings[i].textContent)cell.dataset.label=headings[i].textContent;});
       tb.appendChild(tr);
     }
+    const empty=$('#allEmpty');
+    empty.hidden=tb.childElementCount>0;
+    empty.replaceChildren();
+    if(!empty.hidden) {
+      if(reviewOnly)empty.textContent='No Indian design roles need review.';
+      else showNoMatches(empty);
+    }
   }
 
   function renderAll() { kpis(); drawFit(); drawCal(); drawPipe(); drawTop(); drawBubbles(); drawMap(); drawCities(); drawTrack(); drawNew(); drawAll(); }
 
   document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
+    if(b.dataset.tab!=='all')reviewOnly=false;
     document.querySelectorAll('nav button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
     document.querySelectorAll('main section, .app > section').forEach((s) => s.hidden = s.id !== 'tab-' + b.dataset.tab);
     $('#title').textContent=({overview:'Overview',applications:'Applications',new:'New jobs',all:'All roles'})[b.dataset.tab];
@@ -1010,22 +1043,100 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderAll());
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderAll, 120); });
 
-  const starter='product design, ux, ui, interaction design, figma, wireframes, prototyping, user research, usability testing, design systems, accessibility, wcag, design tokens, visual design, information architecture, agile, user flows, mobile, ios, android, web, b2b, enterprise, fintech, streaming, dashboards, insurance, collaboration, responsive design';
+  // Score only the saved résumé, in this browser. Never use a provider's fit as evidence.
   const profileKey='jobplus-resume';
-  const skills='product design|interaction design|ux|ui|figma|sketch|wireframes|prototyping|user research|usability testing|design system|accessibility|wcag|design tokens|visual design|typography|motion design|information architecture|html|css|javascript|react|adobe|illustrator|photoshop|framer|webflow|agile|analytics|a/b testing|user flows|mobile|ios|android|web|saas|b2b|enterprise|fintech|streaming|dashboard|insurance|mentoring|leadership|storytelling|strategy|collaboration|responsive design|service design'.split('|');
-  function terms(value) {
-    const normalized=value.toLowerCase().replace(/user experience/g,'ux').replace(/user interface/g,'ui')
-      .replace(/prototyp\w+/g,'prototyping').replace(/wirefram\w+/g,'wireframes');
-    return skills.filter(s=>new RegExp('\\b'+s+'s?\\b').test(normalized));
+  const yearsKey='jobplus-design-years';
+  const indiaPlace=/\b(?:india|bengaluru|bangalore|hyderabad|gurugram|gurgaon|noida|delhi|mumbai|pune|chennai|ahmedabad|kolkata|jaipur|kochi|chandigarh|indore|bhubaneswar|thiruvananthapuram|mohali|vadodara|nagpur|visakhapatnam|coimbatore|mysuru|mysore|thane|goa|surat|lucknow|rajkot|madurai|kozhikode|trivandrum|ernakulam|bhopal|vijayawada|karnataka|telangana|maharashtra|tamil nadu|kerala|gujarat|uttar pradesh|west bengal|andhra pradesh|rajasthan|haryana|odisha|madhya pradesh|assam|delhi ncr)\b/i;
+  function indiaJob(j,jd) {
+    const place=[j.location,j.city].filter(Boolean).join(' ');
+    if (/\b(?:excluding|except|not (?:open|available) (?:to|in)|must (?:live|reside|be based) outside) india\b/i.test(place+' '+jd)) return false;
+    if (indiaPlace.test(place)) return true;
+    if (/^(?:remote|see listing|not stated|worldwide)?$/i.test((j.location||'').trim())
+        && /(?:^|[,(/|–—-])\s*(?:remote[ /-]*)?india\b/i.test(j.role)) return true;
+    // An office, client or team in India is not evidence of hiring there.
+    return /\b(?:location\s*[:–-]|remote (?:within|from|in)|work from anywhere in|open to (?:candidates|applicants) (?:based )?in|must be based in)\s*(?:remote[, -]+)?india\b/i.test(jd);
+  }
+  function targetRole(title) {
+    const role=String(title||'').replace(/[-–—]/g,' ');
+    return /\b(?:(?:product|interaction|(?:user )?experience|user interface|ux|ui|design systems?)\s+design(?:ers?)?|design(?:er)?\s*[,/:]?\s*(?:ux|ui|product design|design systems?)|(?:ui[\s/&]+ux|ux[\s/&]+ui)\s*$)\b/i.test(role)
+      && !/\b(?:engineer(?:ing)?|developer|architect|manager|product owner|researcher|writer|recruiter|artist|intern(?:ship)?|trainee|junior|jr|graduate|entry level|fresher|industrial|mechanical|physical product|hardware|fashion|graphic|instructional|learning experience|employee experience|customer experience|design ops|recruitment|director|head of)\b/i.test(role);
+  }
+  const designSkills=[
+    'product design','interaction design','ux','ui','figma','sketch','wireframing','prototyping',
+    'user research','usability testing','design systems','accessibility','design tokens','visual design',
+    'typography','motion design','information architecture','user flows','responsive design','service design',
+    'journey mapping','ux writing','design thinking','design handoff','usability studies','heuristic evaluation',
+    'auto layout','microinteractions','figjam','framer','webflow','adobe xd','illustrator','photoshop','after effects'
+  ];
+  const otherSkills=['html','css','javascript','react','agile','analytics','a/b testing','ios','android',
+    'saas','b2b','b2c','enterprise','fintech','streaming','dashboards','insurance','mentoring','leadership'];
+  const skillPatterns=[...designSkills,...otherSkills].map(s=>[s,new RegExp('\\b'+s+'\\b')]);
+  function terms(text) {
+    const normalized=text.toLowerCase().replace(/[-–—]/g,' ').replace(/\s+/g,' ')
+      .replace(/\buser experience\b/g,'ux').replace(/\buser interface\b/g,'ui')
+      .replace(/\b(product|interaction|visual|motion|service) designers?\b/g,'$1 design')
+      .replace(/\bux research\b/g,'user research').replace(/\buser testing\b/g,'usability testing')
+      .replace(/\bprototyp(?:es?|ing|ed)\b/g,'prototyping').replace(/\bwire ?fram(?:es?|ing|ed)\b/g,'wireframing')
+      .replace(/\b(design system|design token|user flow|dashboard|microinteraction)s?\b/g,'$1s')
+      .replace(/\bwcag\b|\ba11y\b/g,'accessibility').replace(/\b(?:user |customer )?journey maps?\b/g,'journey mapping');
+    return skillPatterns.filter(([,pattern])=>pattern.test(normalized)).map(([s])=>s);
+  }
+  function requiredYears(j,jd) {
+    const field=/\b(\d{1,2}(?:\.\d+)?)\s*(?:[-–—]|to)?\s*(?:\d{1,2})?\s*\+?\s*(?:years?|yrs?)\b/i;
+    const listed=field.exec(j.experience||'')||field.exec(j.role||'');
+    const requirement=new RegExp(field.source+'\\s+(?:of\\s+)?(?:(?:relevant|professional|hands on|product|digital|ux|ui|design|industry|work|related)\\s+){0,4}(?:experience|in (?:product design|ux|ui|design)|designing)\\b','i');
+    const match=requirement.exec(jd);
+    const minimums=[listed,match].filter(Boolean).map(m=>Number(m[1]));
+    return minimums.length?Math.max(...minimums):null;
+  }
+  function assess(j,jd,have,years) {
+    jd=String(jd||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    if(!targetRole(j.role)||!indiaJob(j,jd))return null;
+    const min=requiredYears(j,jd);
+    const range=/\b\d{1,2}\s*(?:[-–—]|to)\s*(\d{1,2})\s*(?:years?|yrs?)\b/i.exec(j.experience||'');
+    if(years!=null && ((min!=null && min>years)||(range && Math.floor(years)>Number(range[1]))))return null;
+    const review=why=>({fit:null,why});
+    if(!jd||/^(Why it matches|Things to check|Posted):/i.test(jd))
+      return review('Add the job description to check this role.');
+    if(!have.size)return review('Add your design résumé to check this role.');
+    if(min!=null && years==null)return review('Enter your years of design experience to check the '+min+' year minimum.');
+    const required=terms(jd);
+    const core=required.filter(s=>designSkills.includes(s)&&s!=='ui'&&s!=='ux'&&s!=='product design');
+    if(core.length<2)return review('The description lists fewer than two specific design skills. Add the full requirements.');
+    if(core.filter(s=>have.has(s)).length<2)return null;
+    const yes=required.filter(s=>have.has(s)), no=required.filter(s=>!have.has(s));
+    // Block explicit requirements such as "Figma is mandatory" or "Must know Figma".
+    if(no.some(skill=>new RegExp('\\b(?:'+skill+' (?:is )?(?:mandatory|required|essential)|(?:must (?:know|have)|proficiency in) '+skill+')\\b','i').test(jd)))return null;
+    const weight=s=>designSkills.includes(s)?2:1;
+    const points=list=>list.reduce((n,s)=>n+weight(s),0);
+    const fit=points(yes)/points(required);
+    const why='Matched '+yes.length+' of '+required.length+' skills: '+yes.join(', ')+'. '
+      +(no.length?'Not found in résumé: '+no.join(', ')+'. ':'')
+      +(min==null?'No minimum experience detected.':'Experience: '+years+' years, minimum '+min+'.');
+    return {fit,why};
   }
   let feed=SEED, employers=[], live=[], alerts=[], resume=localStorage.getItem(profileKey)||'';
+  let catalog=[], pending=[];
   $('#resume').value=resume;
-  $('#syncState').textContent=resume?'Résumé active':'Design profile active';
+  $('#years').value=localStorage.getItem(yearsKey)||'';
+  function experienceYears() {
+    const saved=localStorage.getItem(yearsKey);
+    const stated=resume.match(/\b(\d{1,2}(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:(?:professional|product|ux|ui|design|work|industry)\s+){0,3}experience\b/i);
+    return saved?Number(saved):stated?Number(stated[1]):null;
+  }
+  function profileSummary() {
+    const skills=terms(resume);
+    const years=experienceYears();
+    $('#syncState').textContent=resume?'Résumé saved':'Résumé needed';
+    $('#detected').textContent=resume?('Recognized skills: '+(skills.join(', ')||'none')+'. '+(years==null?'Enter your experience above.':years+' years of experience.')):'';
+    $('#matchProfile').textContent=resume?'India · '+skills.length+' résumé skills':'India · Add résumé';
+  }
+  profileSummary();
   let cutoff=Number(localStorage.getItem('minFit')||'0.7'),reviewOnly=false;
   $('#cutoff').value=String(cutoff);
   const qualifies=j=>status(j)==='Not applied' && j.fit!=null && j.fit>=cutoff;
   $('#cutoff').onchange=()=>{
-    cutoff=Number($('#cutoff').value);localStorage.setItem('minFit',String(cutoff));renderAll();
+    cutoff=Number($('#cutoff').value);localStorage.setItem('minFit',String(cutoff));reviewOnly=false;refresh();
   };
   $('#review').onclick=()=>{
     reviewOnly=!reviewOnly;allCity='';
@@ -1036,6 +1147,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     for(const j of [...live,...employers,...feed.jobs,...alerts,...Object.values(local).map(x=>x.job).filter(Boolean)]) {
       const id=String(j.id);
       if(!map.has(id)) map.set(id,{...j,id});
+      else if(!map.get(id).description && j.description)map.get(id).description=j.description;
     }
     const urls=new Map();
     for(const [id,j] of map){
@@ -1043,30 +1155,34 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
       if(!key)continue;
       const prev=urls.get(key);
       if(prev && prev.id!==id){
-        if(status(j)==='Not applied' && !local[id]){map.delete(id);continue;}
+        if(status(j)==='Not applied' && !local[id]){prev.description ||= j.description;map.delete(id);continue;}
         map.delete(prev.id);
         j.description ||= prev.description;
       }
       urls.set(key,j);
     }
-    const have=new Set(terms(resume||starter));
-    for(const j of map.values()) {
-      const jd=local[j.id]?.jd||j.description;
-      if(!resume && !jd) {
-        if(j.fit!=null && !j.why?.startsWith('Feed estimate')) j.why='Feed estimate · '+j.why;
-        continue;
-      }
-      const required=jd?terms(jd):[];
-      const yes=required.filter(s=>have.has(s)), no=required.filter(s=>!have.has(s));
-      j.fit=required.length?yes.length/required.length:null;
-      j.why=required.length?(resume?'Résumé skills ':'Design profile ')+yes.length+'/'+required.length+' · Matched '+(yes.join(', ')||'none')+(no.length?' · Missing '+no.join(', '):''):'No scorable requirements. Add a full JD.';
+    const have=new Set(terms(resume)), years=experienceYears();
+    catalog=[...map.values()];
+    pending=[];
+    const jobs=[];
+    for(const j of catalog) {
+      const result=assess(j,local[j.id]?.jd||j.description,have,years);
+      Object.assign(j,result||{fit:null,why:''});
+      if(status(j)!=='Not applied'||qualifies(j)) jobs.push(j);
+      else if(result && result.fit==null) pending.push(j);
     }
-    DATA={...feed,jobs:[...map.values()]};
+    DATA={...feed,jobs};
+    if($('#jobDrawer').classList.contains('open'))closeJobDrawer();
     renderAll();
   }
   $('#scoreNow').onclick=()=>{
-    resume=$('#resume').value.trim(); localStorage.setItem(profileKey,resume);refresh();
-    $('#syncState').textContent=resume?'Résumé active':'Design profile active';
+    if(!$('#years').reportValidity())return;
+    resume=$('#resume').value.trim();
+    localStorage.setItem(profileKey,resume);
+    localStorage.setItem(yearsKey,$('#years').value);
+    profileSummary();
+    refresh();
+    $('#prefs').close();
   };
   function update(j,value) {
     const entry=local[j.id]||={};
@@ -1082,7 +1198,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     return a;
   }
   function addJD(j) {
-    const b=el('button',{class:'editJD'},'Edit JD');
+    const b=el('button',{class:'editJD'},local[j.id]?.jd||j.description?'Edit JD':'Add JD');
     b.onclick=()=>{
       const value=prompt('Paste the job description for skill coverage',local[j.id]?.jd||j.description||'');
       if(value===null)return;
@@ -1150,10 +1266,10 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
         row.append(el('a',{href:'https://mail.google.com/mail/u/?authuser=0#all/'+encodeURIComponent(m.id),target:'_blank',rel:'noreferrer'},m.day+' · '+m.subject));
         const select=el('select',{'aria-label':'Link email to role'});
         select.add(new Option('Select role for '+m.stage,''));
-        for(const j of DATA.jobs)select.add(new Option(j.company+' · '+j.role,j.id));
+        for(const j of catalog)select.add(new Option(j.company+' · '+j.role,j.id));
         const link=el('button',{},'Confirm '+m.stage);
         link.onclick=()=>{
-          const j=DATA.jobs.find(j=>j.id===select.value);if(!j)return;
+          const j=catalog.find(j=>j.id===select.value);if(!j)return;
           (local[j.id]||={}).mail=m.id;
           update(j,m.stage);row.remove();
         };
@@ -1199,10 +1315,10 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     const jobs=[];
     for(const item of rows){
       const role=item.title||'', location=item.location?.name||'';
-      if(!/product design|experience design|interaction design|design systems?|\b(?:ui|ux)\b/i.test(role) ||
-         !/\b(india|hyderabad|bangalore|bengaluru|pune|gurugram|gurgaon|mumbai|chennai|noida|delhi|remote|worldwide)\b/i.test(location) ||
+      if(!targetRole(role) ||
          !Number.isInteger(item.id)||!/^https:\/\//i.test(item.absolute_url))continue;
       const description=String(item.content||'').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|amp|#\d+);/gi,' ').replace(/\s+/g,' ').trim();
+      if(!indiaJob({role,location},description))continue;
       const id='gh-'+board+'-'+item.id;
       const day=new Date(Date.now()+19800000).toISOString().slice(0,10);
       const foundOn=localStorage.getItem(id)||day;
@@ -1269,13 +1385,19 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     try{localStorage.setItem('jobplus-theme',theme)}catch{}
     themeLabel();renderAll();
   };
+  $('#matchProfile').onclick=()=>{
+    $('#setup').open=true;
+    $('#prefs').showModal();
+    $('#resume').focus();
+  };
   $('#profile').onclick=()=>{checkSetup();$('#prefs').showModal();};
   $('#dismiss').onclick=()=>$('#prefs').close();
   $('#browse').onclick=()=>{reviewOnly=false;allCity='';$('nav button[data-tab="all"]').click();};
   $('#insights').ontoggle=()=>{if($('#insights').open)renderAll();};
   let start = ''; try { start = location.hash.slice(1); } catch (e) {}
+  refresh();
   if (start) { const b = document.querySelector(`nav button[data-tab="${CSS.escape(start)}"]`); if (b) b.click(); }
-  refresh(); poll();
+  poll();
 })();
 </script>
 </body>
