@@ -6,7 +6,7 @@ const windows = new TextDecoder('windows-1252')
 const view = bytes => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
 const u16 = (bytes, offset) => view(bytes).getUint16(offset, true)
 const u32 = (bytes, offset) => view(bytes).getUint32(offset, true)
-function check(ok, message = 'This file is damaged or uses an unsupported format. Try a new export or paste the text.') {
+function check(ok, message = 'This file is damaged or uses an unsupported format. Try a new export.') {
   if (!ok) throw new Error(message)
 }
 
@@ -14,19 +14,19 @@ export async function readResume(file) {
   const ext = file.name.split('.').pop().toLowerCase()
   check(['pdf','doc','docx','txt'].includes(ext), 'Choose a PDF, DOC, DOCX or TXT file.')
   check(file.size > 0, 'The selected file is empty.')
-  check(file.size <= limit, 'Choose a file up to 10 MB or paste your résumé text.')
+  check(file.size <= limit, 'Choose a file up to 10 MB.')
   const bytes = new Uint8Array(await file.arrayBuffer())
   let text
   if (ext === 'pdf') text = await pdfText(bytes)
   else if (ext === 'docx') text = await docxText(bytes)
   else if (ext === 'doc') text = docText(bytes)
   else {
-    check(!bytes.includes(0), 'Choose a UTF-8 text file or paste the text.')
+    check(!bytes.includes(0), 'Choose a UTF-8 text file.')
     text = utf8.decode(bytes)
   }
   text = text.normalize('NFKC').replace(/\r\n?/g,'\n').replace(/[\u0000-\u0009\u000b-\u001f]+/g,' ')
     .replace(/ +/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim()
-  check(/[\p{L}\p{N}]/u.test(text), 'No readable text found. For a scan, use a searchable PDF or paste your résumé text.')
+  check(/[\p{L}\p{N}]/u.test(text), 'No readable text found. For a scan, use a searchable PDF.')
   check(text.length <= 250000, 'This document has too much text. Choose a shorter résumé.')
   return text
 }
@@ -48,7 +48,7 @@ async function pdfText(bytes) {
     }
     return pages.join('\n')
   } catch (error) {
-    if (error.name === 'PasswordException') throw new Error('Choose a PDF without a password or paste the text.')
+    if (error.name === 'PasswordException') throw new Error('Choose a PDF without a password.')
     throw error
   } finally {
     await task.destroy()
@@ -59,7 +59,7 @@ async function pdfText(bytes) {
 async function docxText(bytes) {
   let end = bytes.length - 22
   while (end >= Math.max(0, bytes.length-65557) && u32(bytes,end)!==0x06054b50) end--
-  check(end>=0 && u32(bytes,end)===0x06054b50, 'Choose an unprotected Word document or paste your résumé text.')
+  check(end>=0 && u32(bytes,end)===0x06054b50, 'Choose an unprotected Word document.')
   let pos = u32(bytes,end+16), budget=limit
   const parts = new Map()
   for(let n=u16(bytes,end+10); n>0; n--) {
@@ -113,7 +113,7 @@ function wordXml(xml) {
 // DOC (Word 97–2003) stores its text and piece table in separate OLE streams.
 function docStreams(file) {
   check(u32(file,0)===0xe011cfd0 && u32(file,4)===0xe11ab1a1,
-    'Choose a Word 97–2003 DOC file, save as DOCX or paste the text.')
+    'Choose a Word 97–2003 DOC file or save as DOCX.')
   const size=2**u16(file,30)
   check((size===512 || size===4096) && u16(file,32)===6)
   const count=Math.floor(file.length/size)-1
@@ -173,7 +173,7 @@ function docText(file) {
   const read=docStreams(file), word=read('WordDocument')
   check(u16(word,0)===0xa5ec && u16(word,2)>=0xc1)
   const flags=u16(word,10)
-  check(!(flags & 0x8100),'Choose an unprotected Word file or paste the text.')
+  check(!(flags & 0x8100),'Choose an unprotected Word file.')
   const table=read(flags&0x200?'1Table':'0Table')
   let pos=u32(word,0x1a2)
   const end=pos+u32(word,0x1a6)

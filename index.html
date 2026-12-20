@@ -259,9 +259,8 @@
 #setup{margin:0 auto;max-width:1600px;padding:22px 4vw 0;font-size:14px}
 #setup summary,.editJD,#setup button{cursor:pointer;color:var(--acc)}
 #setup small{color:var(--mute);margin-left:10px}
-#setup textarea,#setup input,#setup select,#setup button,.editJD{background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:9px;margin:4px;max-width:95%}
-#setup textarea,#setup input,#setup select{color:var(--fg)}
-#setup textarea{display:block;width:95%}
+#setup input,#setup select,#setup button,.editJD{background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:9px;margin:4px;max-width:95%}
+#setup input,#setup select{color:var(--fg)}
 #setup p{margin:14px 0 6px}
 /* Dashboard */
 :root{--bg:#f5f7f6;--fg:#172825;--mute:#596c67;--dim:#657770;--acc:#087561;--acc-soft:#e0f3ea;--grn:#087561;--line:#e3e9e6;--line2:#d8dfdb}
@@ -328,7 +327,7 @@ h1{font-size:34px;letter-spacing:-1.5px;margin:0 0 7px;line-height:1.1}
 #prefs{width:min(520px,92vw);background:var(--card);color:var(--fg);border:none;border-radius:22px;padding:25px;margin:auto;line-height:1.6}
 #prefs::backdrop{background:#06211e77;backdrop-filter:blur(5px)}
 #dismiss{float:right;font-size:24px;color:var(--fg)}
-#setup{padding:0}#setup textarea{width:100%;max-width:100%;margin:12px 0}
+#setup{padding:0}
 #setup #scoreNow{background:#10654f;color:white;margin:0}
 #setup summary{font-weight:600}#setup a,.tbl a:not(.apply){color:var(--acc)}
 #allSeg{padding:0;background:none;max-width:60%}
@@ -393,15 +392,18 @@ html[data-theme=midnight]{color-scheme:dark;--bg:#0c0d15;--card:#161722;--card2:
 #matchProfile,.addResume{cursor:pointer;font:inherit;font-weight:550;color:var(--acc);background:none;border:0;padding:0}
 #matchProfile:hover,.addResume:hover{text-decoration:underline}
 #setup #years{width:135px}
-#setup .fileRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:16px 0 6px}
-#setup #chooseResume{display:inline-flex;align-items:center;gap:8px;margin:0;padding:9px 14px;font:inherit;font-weight:600}
-#setup #chooseResume:hover{background:var(--acc-soft)}
-#setup button:disabled{opacity:.55;cursor:wait}
-#setup .fileRow span,#setup #fileStatus{font-size:12px;color:var(--mute)}
-#setup #fileStatus{margin:0;overflow-wrap:anywhere}
+#setup #chooseResume{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;max-width:100%;margin:16px 0 12px;padding:24px 12px;color:var(--fg);font:inherit;line-height:1.4;border:1px dashed var(--dim);border-radius:14px;background:var(--card2)}
+#chooseResume>*{pointer-events:none}
+#chooseResume svg{color:var(--acc);margin-bottom:4px}
+#chooseResume strong{font-weight:600;font-size:16px}
+#chooseResume .browse{color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#setup #chooseResume:hover,#setup #chooseResume.dragging{background:var(--acc-soft);border-color:var(--acc)}
+#setup #chooseResume.dragging{outline:2px solid var(--acc);outline-offset:-2px}
+#setup #chooseResume:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#setup button:disabled{cursor:default;opacity:.55}
+#setup #fileTypes,#setup #fileStatus{font-size:12px;color:var(--mute)}
+#setup #fileStatus{margin:0 0 10px;overflow-wrap:anywhere}
 #setup #fileStatus[data-error="true"]{color:var(--fg);font-weight:550}
-#setup #resume{resize:vertical;min-height:96px;font:inherit;font-size:13px;line-height:1.45;padding:10px 12px}
-#setup #resume:focus-visible,#setup #chooseResume:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #setup #detected{margin:8px 0 14px}
 #allEmpty{margin:12px 0 0}
 </style>
@@ -441,19 +443,16 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   </header>
   <dialog id="prefs"><button aria-label="Close settings" id="dismiss">×</button>  <details id="setup" open>
     <summary>Résumé & Gmail <small id="syncState" role="status">Browser only</small></summary>
-    <p>Choose a résumé from your device or paste the text below. Jobplus reads the file in your browser and saves only the text and experience you confirm.</p>
-    <div class="fileRow">
-      <input hidden type="file" id="resumeFile" aria-label="Select a résumé file" accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
-      <button type="button" id="chooseResume" aria-describedby="fileTypes">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 17V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 18l3-8h17l-3 9a2 2 0 0 1-2 1H5a2 2 0 0 1-2-2Z"/></svg>
-        Choose file
-      </button>
+    <input hidden type="file" id="resumeFile" aria-label="Select a résumé file" accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+    <button type="button" id="chooseResume" aria-labelledby="uploadTitle uploadHint" aria-describedby="fileTypes">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 17V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M2 18l3-8h17l-3 9a2 2 0 0 1-2 1H4a2 2 0 0 1-2-2Z"/></svg>
+      <strong id="uploadTitle">Upload résumé</strong>
+      <span id="uploadHint"><span class="browse">Browse from PC</span> or drag and drop</span>
       <span id="fileTypes">PDF, DOC, DOCX or TXT up to 10 MB</span>
-    </div>
+    </button>
     <p id="fileStatus" role="status" aria-live="polite"></p>
-    <textarea id="resume" rows="5" placeholder="Your résumé text will appear here. You can also paste it directly." aria-label="Résumé text" spellcheck="false"></textarea>
     <label for="years">Years of design experience</label>
-    <input type="number" min="0" max="80" step="any" id="years" placeholder="From résumé">
+    <input type="number" min="0" max="80" step="any" id="years">
     <p id="detected" class="why"></p>
     <button id="scoreNow">Update matches</button>
     <p><a href="https://mail.google.com/mail/u/0/#search/from%3Alinkedin.com%20newer_than%3A14d" target="_blank" rel="noreferrer">View recent LinkedIn emails in Gmail ↗</a></p>
@@ -781,10 +780,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   function showNoMatches(host) {
     if(!resume){
       const b=el('button',{class:'addResume',type:'button'},'Upload your résumé');
-      b.onclick=()=>{
-        $('#matchProfile').click();
-        $('#resumeFile').click();
-      };
+      b.onclick=()=>$('#matchProfile').click();
       host.append(b,' to see matching product and UX/UI design jobs in India.');
     }else{
       host.append('No Indian design roles meet your résumé and fit criteria yet.');
@@ -1138,7 +1134,6 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   }
   let feed=SEED, employers=[], live=[], alerts=[], resume=localStorage.getItem(profileKey)||'';
   let catalog=[], pending=[];
-  $('#resume').value=resume;
   $('#years').value=localStorage.getItem(yearsKey)||'';
   function experienceYears(text=resume,saved=localStorage.getItem(yearsKey)) {
     const stated=text.match(/\b(\d{1,2}(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:(?:professional|product|ux|ui|design|work|industry)\s+){0,3}experience\b/i);
@@ -1150,57 +1145,80 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
     previewSkills();
     $('#matchProfile').textContent=resume?'India · '+skills.length+' résumé skills':'India · Add résumé';
   }
-  const picker=$('#resumeFile'), editor=$('#resume'), fileStatus=$('#fileStatus');
-  let importId=0;
+  const picker=$('#resumeFile'), dropZone=$('#chooseResume'), fileStatus=$('#fileStatus');
+  let importId=0, draft=resume;
   function previewSkills(){
-    const text=editor.value.trim(), skills=terms(text), years=experienceYears(text,$('#years').value);
+    const text=draft, skills=terms(text), years=experienceYears(text,$('#years').value);
     $('#detected').textContent=text?('Recognized skills: '+(skills.join(', ')||'none')+'. '+(years==null?'Enter your experience above.':years+' years of experience.')):'';
   }
   function setReading(busy) {
-    editor.readOnly=busy;
-    $('#scoreNow').disabled=busy;
-    $('#chooseResume').disabled=busy;
+    $('#scoreNow').disabled=busy || !draft;
+    dropZone.disabled=busy;
+    dropZone.setAttribute('aria-busy',String(busy));
   }
   function fileMessage(message,error=false) {
     fileStatus.textContent=message;
     fileStatus.dataset.error=String(error);
   }
-  $('#chooseResume').onclick=()=>picker.click();
-  editor.oninput=previewSkills;
+  dropZone.onclick=()=>picker.click();
   $('#years').oninput=previewSkills;
-  picker.onchange=async()=>{
-    const file=picker.files?.[0];
-    if(!file)return;
+  picker.onchange=()=>{
+    const files=Array.from(picker.files);
     picker.value='';
+    return importResume(files);
+  };
+  dropZone.ondragover=event=>{
+    event.preventDefault();
+    event.dataTransfer.dropEffect=dropZone.disabled?'none':'copy';
+    if(!dropZone.disabled)dropZone.classList.add('dragging');
+  };
+  dropZone.ondragleave=()=>dropZone.classList.remove('dragging');
+  dropZone.ondrop=event=>{
+    event.preventDefault();
+    dropZone.classList.remove('dragging');
+    return importResume(event.dataTransfer.files);
+  };
+  // Avoid opening a file over the dashboard when a drop misses the target.
+  for(const name of ['dragover','drop'])document.addEventListener(name,event=>{
+    if($('#prefs').open && event.dataTransfer?.types.includes('Files'))event.preventDefault();
+  });
+  async function importResume(files){
+    if(dropZone.disabled || !files.length)return;
+    if(files.length!==1){
+      fileMessage('Choose one résumé at a time.',true);
+      return;
+    }
+    const file=files[0];
     const id=++importId;
     setReading(true);
     fileMessage('Reading '+file.name+'…');
     try{
-      const {readResume}=await import('./resume-reader.mjs');
+      const {readResume}=await import('./resume-reader.mjs?v=2');
       const text=await readResume(file);
       if(id!==importId)return;
-      editor.value=text;
-      editor.scrollTop=0;
+      draft=text;
       previewSkills();
-      fileMessage(file.name+' is ready. Review the text, then select Update matches to save it.');
+      fileMessage(file.name+' is ready. Select Update matches to save it.');
     }catch(error){
       if(id!==importId)return;
       const hint=error?.name==='Error' && /^(Choose |The selected |This (?:file|document) |No readable )/.test(error.message)
-        ?error.message:'Could not read this file. Try a different export or paste the text below.';
+        ?error.message:'Could not read this file. Try another PDF or Word document.';
       fileMessage(hint+' Your saved résumé is unchanged.',true);
     }finally{
       if(id===importId)setReading(false);
     }
-  };
+  }
   $('#prefs').addEventListener('close',()=>{
     ++importId;
+    draft=resume;
     setReading(false);
+    dropZone.classList.remove('dragging');
     picker.value='';
     fileMessage('');
-    editor.value=resume;
     $('#years').value=localStorage.getItem(yearsKey)||'';
     previewSkills();
   });
+  setReading(false);
   profileSummary();
   let cutoff=Number(localStorage.getItem('minFit')||'0.7'),reviewOnly=false;
   $('#cutoff').value=String(cutoff);
@@ -1247,8 +1265,7 @@ try{if(localStorage.getItem('jobplus-theme')==='forest')document.documentElement
   }
   $('#scoreNow').onclick=()=>{
     if(!$('#years').reportValidity())return;
-    if(editor.readOnly)return;
-    const draft=editor.value.trim();
+    if(dropZone.disabled || !draft)return;
     try{
       localStorage.setItem(profileKey,draft);
       localStorage.setItem(yearsKey,$('#years').value);
