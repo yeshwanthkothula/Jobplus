@@ -14,15 +14,14 @@ PROFILE = {
     "experienceYears": 7.5,
     "base": "Hyderabad",
 }
-KEYWORDS = {
-    "product design": 5, "product designer": 7, "ux": 4, "ui": 3,
-    "figma": 5, "design system": 5, "design systems": 5, "prototype": 3,
-    "accessibility": 3, "wcag": 3, "saas": 2, "ai": 3, "mcp": 2,
-    "user research": 2, "interaction design": 3, "visual design": 2,
-    "service design": 2, "frontend": 1, "web": 1,
-}
-ROLE_TERMS = ("product designer", "ux designer", "ui/ux", "user experience designer",
-              "interaction designer", "design lead", "experience designer")
+# Keep the public collector a candidate source. Only the browser has the résumé.
+INDIA = re.compile(r"\b(?:india|bengaluru|bangalore|hyderabad|gurugram|gurgaon|noida|delhi|mumbai|pune|chennai|ahmedabad|kolkata|jaipur|kochi|chandigarh|indore|bhubaneswar|thiruvananthapuram|mohali|vadodara|nagpur|visakhapatnam|coimbatore|mysuru|mysore|thane|goa|surat|lucknow|rajkot|madurai|kozhikode|trivandrum|ernakulam|bhopal|vijayawada|karnataka|telangana|maharashtra|tamil nadu|kerala|gujarat|uttar pradesh|west bengal|andhra pradesh|rajasthan|haryana|odisha|madhya pradesh|assam|delhi ncr)\b", re.I)
+DESIGN = re.compile(r"\b(?:(?:product|interaction|(?:user )?experience|user interface|ux|ui|design systems?)\s+design(?:ers?)?|design(?:er)?\s*[,/:]?\s*(?:ux|ui|product design|design systems?)|(?:ui[\s/&]+ux|ux[\s/&]+ui)\s*$)\b", re.I)
+EXCLUDED = re.compile(r"\b(?:engineer(?:ing)?|developer|architect|manager|product owner|researcher|writer|recruiter|artist|intern(?:ship)?|trainee|junior|jr|graduate|entry level|fresher|industrial|mechanical|physical product|hardware|fashion|graphic|instructional|learning experience|employee experience|customer experience|design ops|recruitment|director|head of)\b", re.I)
+REMOTE_INDIA = re.compile(
+    r"\b(?:location\s*[:–-]|remote (?:within|from|in)|work from anywhere in|"
+    r"open to (?:candidates|applicants) (?:based )?in|must be based in)\s*(?:remote[, -]+)?india\b", re.I
+)
 
 def get_json(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Jobplus/1.0 (personal job discovery)"})
@@ -30,29 +29,31 @@ def get_json(url):
         return json.loads(response.read().decode("utf-8"))
 
 def clean(value):
-    value = re.sub(r"<[^>]+>", " ", str(value or ""))
-    return re.sub(r"\s+", " ", unescape(value)).strip()
-
-def score(title, description):
-    text = (title + " " + description).lower()
-    points = sum(weight for term, weight in KEYWORDS.items() if term in text)
-    role_bonus = 18 if any(term in title.lower() for term in ROLE_TERMS) else 0
-    return min(98, round((points + role_bonus) / 65 * 100))
+    value = re.sub(r"<[^>]+>", " ", unescape(str(value or "")))
+    return re.sub(r"\s+", " ", value).strip()
 
 def normalize(title, company, location, description, url, source, date, mode="Not stated"):
     title, company, location = clean(title), clean(company), clean(location)
     description = clean(description)
-    fit = score(title, description)
-    if not title or not company or not url or fit < 22:
+    role = re.sub(r"[-–—]", " ", title)
+    if not company or not url or not DESIGN.search(role) or EXCLUDED.search(role):
+        return None
+    place = location
+    if re.search(r"\b(?:excluding|except|not (?:open|available) (?:to|in)|must (?:live|reside|be based) outside) india\b", f"{place} {description}", re.I):
+        return None
+    titled_india = location.lower() in ("", "remote", "see listing", "not stated", "worldwide") and re.search(
+        r"(?:^|[,(/|–—-])\s*(?:remote[ /-]*)?india\b", title, re.I
+    )
+    if not (INDIA.search(place) or titled_india or REMOTE_INDIA.search(description)):
         return None
     city = "Hyderabad" if "hyderabad" in location.lower() else location.split(",")[0].strip()
     return {
         "id": re.sub(r"[^a-zA-Z0-9]", "", url)[-48:],
-        "description": description[:8000], "fit": fit / 100, "role": title, "company": company,
+        "description": description[:8000], "fit": None, "role": title, "company": company,
         "status": "Not applied", "appliedOn": None, "recruiterResponse": "",
         "location": location or "Not stated", "city": city or "Not stated",
         "posted": "Recently listed", "experience": "Not stated", "mode": mode,
-        "why": "Matched against the Jobplus product-design keyword profile. Review the description and requirements before applying.",
+        "why": "Compare this listing with your saved résumé in Jobplus.",
         "watch": "", "url": url, "source": source,
         "foundOn": datetime.now().astimezone().date().isoformat(), "tracked": "match",
     }
