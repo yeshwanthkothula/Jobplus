@@ -78,6 +78,114 @@ def fetch_remotive():
             item.get("publication_date"), "Remote"))
     return rows
 
+# Only public recruitment feeds. No account, résumé or profile data goes to employers.
+BOARD_GROUPS = {
+    "Greenhouse": {
+        "coherehealth":"Cohere Health", "starrez":"StarRez", "smartsheet":"Smartsheet",
+        "karat":"Karat", "razorpaysoftwareprivatelimited":"Razorpay", "bitgo":"BitGo",
+        "phonepe":"PhonePe", "meesho":"Meesho", "postman":"Postman", "twilio":"Twilio",
+        "mongodb":"MongoDB", "okta":"Okta", "rubrik":"Rubrik", "databricks":"Databricks",
+        "stripe":"Stripe", "coinbase":"Coinbase", "airbnb":"Airbnb", "gitlab":"GitLab",
+        "zscaler":"Zscaler", "confluent":"Confluent", "coursera":"Coursera", "grafanalabs":"Grafana Labs",
+        "cloudflare":"Cloudflare", "sprinklr":"Sprinklr", "elastic":"Elastic", "hellofresh":"HelloFresh",
+        "freshworks":"Freshworks", "groww":"Groww", "browserstack":"BrowserStack",
+        "gleanwork":"Glean", "dbtlabsinc":"dbt Labs", "hackerrank":"HackerRank",
+        "mixpanel":"Mixpanel", "workato":"Workato", "atlan":"Atlan", "thoughtworks":"Thoughtworks",
+        "moveworks":"Moveworks", "highspot":"Highspot", "nutanix":"Nutanix", "docusign":"Docusign",
+    },
+    "Lever": {
+        "cred":"CRED", "meesho":"Meesho", "dreamsports":"Dream Sports", "sprinto":"Sprinto",
+        "atlan":"Atlan", "paytm":"Paytm", "quizizz":"Wayground", "zeotap":"Zeotap",
+        "porter":"Porter", "plumhq":"Plum", "jumpcloud":"JumpCloud", "inmobi":"InMobi",
+        "whatfix":"Whatfix", "highspot":"Highspot", "safetyculture":"SafetyCulture",
+    },
+    "Ashby": {
+        "deel":"Deel", "remote":"Remote", "notion":"Notion", "rippling":"Rippling",
+        "browserstack":"BrowserStack", "postman":"Postman", "mercor":"Mercor",
+        "supabase":"Supabase", "vimeo":"Vimeo", "replit":"Replit", "zapier":"Zapier",
+        "sentry":"Sentry", "elevenlabs":"ElevenLabs", "linear":"Linear", "vanta":"Vanta",
+    }
+}
+
+
+def fetch_board(source, slug, company):
+    urls = {
+        "Greenhouse": f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
+        "Lever": f"https://api.lever.co/v0/postings/{slug}?mode=json",
+        "Ashby": f"https://api.ashbyhq.com/posting-api/job-board/{slug}",
+    }
+    data = get_json(urls[source])
+    rows = data if source == "Lever" else data["jobs"]
+    if not isinstance(rows, list):
+        raise ValueError("Invalid job list")
+    jobs = []
+    for item in rows:
+        title = item.get("title") or item.get("text") or ""
+        if not DESIGN.search(re.sub(r"[-–—]", " ", title)) or item.get("isListed") is False:
+            continue
+        if source == "Greenhouse":
+            location = (item.get("location") or {}).get("name")
+            desc, url = item.get("content"), item.get("absolute_url")
+            posted = item.get("first_published")
+        elif source == "Lever":
+            location = (item.get("categories") or {}).get("location")
+            sections = [item.get("descriptionPlain"), *(x.get("content") for x in item.get("lists", [])), item.get("additionalPlain")]
+            desc, url = " ".join(filter(None, sections)), item.get("hostedUrl")
+            posted = item.get("createdAt")
+        else:
+            location = ", ".join(filter(None, [item.get("location"), *(x.get("location") for x in (item.get("secondaryLocations") or []))]))
+            desc, url = item.get("descriptionPlain"), item.get("jobUrl")
+            posted = item.get("publishedAt")
+        if not (url or "").startswith("https://"):
+            continue
+        mode = item.get("workplaceType") or ("Remote" if item.get("isRemote") else "Not stated")
+        job = normalize(title, company, location, desc, url, source, posted, mode)
+        if not job:
+            continue
+        prefix = {"Greenhouse":"gh", "Lever":"lever", "Ashby":"ashby"}[source]
+        if item.get("id"):
+            job["id"] = f"{prefix}-{slug}-{item['id']}"
+        job["board"] = source + "/" + slug
+        if isinstance(posted, str) and re.match(r"^\d{4}-\d\d-\d\d", posted):
+            job["posted"] = posted[:10]
+        jobs.append(job)
+    return jobs
+
+
+def refresh_boards(by_url):
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    completed = set()
+    additions = {}
+    failures = []
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        tasks = {pool.submit(fetch_board, source, slug, company): source + "/" + slug
+                 for source, group in BOARD_GROUPS.items() for slug, company in group.items()}
+        for task in as_completed(tasks):
+            board = tasks[task]
+            try:
+                jobs = task.result()
+            except Exception:
+                failures.append(board)
+                continue
+            completed.add(board)
+            for job in jobs:
+                url = job["url"]
+                prior = by_url.get(url)
+                if prior and (not prior.get("board") or prior.get("status") != "Not applied"):
+                    prior["description"] = job["description"] or prior.get("description", "")
+                    continue
+                if prior:
+                    job["foundOn"] = prior.get("foundOn") or job["foundOn"]
+                additions[url] = job
+    # Remove expired syndicated jobs only after a successful response from their board.
+    for url, job in list(by_url.items()):
+        if job.get("board") in completed and job.get("status") == "Not applied" and url not in additions:
+            del by_url[url]
+    for url in sorted(additions):
+        by_url[url] = additions[url]
+    return {"checked": len(completed), "unavailable": sorted(failures)}
+
+
 def main():
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
     # Keep existing manually curated/application-tracked records; merge new feed items.
@@ -93,6 +201,7 @@ def main():
                     by_url[job["url"]] = job
         except Exception as exc:
             errors.append(f"{name}: {type(exc).__name__}: {exc}")
+    boards = refresh_boards(by_url)
     jobs = sorted(by_url.values(), key=lambda j: (j.get("fit") or 0), reverse=True)
     payload = {
         "updated": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -100,7 +209,7 @@ def main():
         "odds": old.get("odds", {}),
         "jobs": jobs,
         "oddsNote": old.get("oddsNote", "Funnel estimates are illustrative, not predictions."),
-        "refresh": {"sources": ["Arbeitnow", "Remotive"], "errors": errors,
+        "refresh": {"sources": ["Arbeitnow", "Remotive", *BOARD_GROUPS], "boards": boards, "errors": errors,
                     "note": "LinkedIn is not scraped. Add an authorized job-feed/API integration for LinkedIn-sourced results."}
     }
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
