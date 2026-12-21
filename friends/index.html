@@ -456,6 +456,34 @@ footer .link{font-size:13px}
   .starting .welcome p{margin:12px 0 20px}
   .starting footer{display:flex;justify-content:space-between;gap:4px;margin-top:14px}
 }
+
+#sourceBar,#submission{display:flex;align-items:center;gap:14px;justify-content:space-between;margin:0 0 23px;padding:15px 0;border-block:1px solid var(--line)}
+#sourceBar strong,#submission{font-size:15px;letter-spacing:-.015em}
+#sourceBar small,.mailItem small{display:block;font-size:13px;color:var(--mute);margin-top:4px;line-height:1.5}
+#sourceBar button{flex-shrink:0}
+#submission{border:0;background:var(--hero);color:var(--ink);border-radius:12px;padding:14px 18px}
+#submission span{flex:1;overflow-wrap:anywhere}
+#submission button{white-space:nowrap}
+#sheetBody .progressLog,#sheetBody .mailItem{padding:18px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#sheetBody .progressLog{margin-top:20px}
+#sheetBody .eventLine{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:14px 0;border-bottom:1px solid var(--line)}
+#sheetBody .eventLine :is(p,b,small){grid-column:1/-1;margin:0}
+#sheetBody .eventLine time,#sheetBody .eventLine small{font-size:13px;color:var(--mute)}
+#sheetBody .eventLine b{font-size:14px}
+#sheetBody .eventLine .link{justify-self:start}
+#sheetBody .mailItem select{display:block;width:100%;margin-top:10px;min-height:42px;padding:8px;border:1px solid var(--line2);background:var(--card);color:var(--fg);border-radius:8px}
+#sheetBody .mailItem p,#sheetBody .eventLine p{font-size:14px;line-height:1.55;max-height:15em;overflow:auto}
+#sheetBody .progressLog .action,#sheetBody .mailItem .action{margin-top:12px}
+#sheetBody a.link{display:flex;min-height:44px;width:fit-content}
+.jobRole .replyLine{color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:13px}
+.roleLabel{min-width:0}
+@media(max-width:660px){
+ #sourceBar,#submission{flex-wrap:wrap;gap:8px;margin:0 0 14px;padding-block:12px}
+ #sourceBar>div,#submission span{flex-basis:100%}
+ #sourceBar button{font-size:14px}
+ #submission button{font-size:13px}
+ #sheetBody .mailItem select{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -554,6 +582,11 @@ footer .link{font-size:13px}
     <button class="primary action" id="newApplication"><i data-icon="plus"></i>Add application</button>
     <button class="action" id="matchProfile"><i data-icon="file"></i>Edit profile</button>
   </div>
+  <section id="sourceBar" hidden aria-label="Job sources and email">
+    <div><strong id="sourceLabel"></strong><small id="mailInfo" role="status"></small></div>
+    <button class="action" id="openEmails"><i data-icon="mail"></i><span id="mailLabel">Job emails</span></button>
+  </section>
+  <div id="submission" hidden></div>
       <section id="overview" class="pair" hidden>
         <article class="panel activity">
           <div class="row"><h2>Application activity</h2><select id="period" aria-label="Activity period"><option value="7">Last 7 days</option><option value="10" selected>Last 10 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></div>
@@ -627,7 +660,7 @@ footer .link{font-size:13px}
   if(window.top===window.self&&['375','390','768','1024'].includes(viewport)){
     const device=document.createElement('iframe');
     device.title='Jobplus responsive preview';
-    device.src=location.pathname+'?layout=profile1'+location.hash;
+    device.src=location.pathname+'?layout=apply1'+location.hash;
     device.style.cssText='display:block;margin:auto;border:0;width:min('+viewport+'px,100%);height:100dvh';
     document.body.replaceChildren(device);
     return;
@@ -1123,6 +1156,7 @@ footer .link{font-size:13px}
     const info=el('div',{class:'statusEdit'});if(resume||status(j)!=='Not applied')info.append(chip(j));
     if(appliedDate(j))info.append(el('span',{class:'muted'},'Applied '+pretty(appliedDate(j))));
     body.append(info);
+    if(status(j)!=='Not applied')body.append(progressFor(j));
     if(j.fit!=null&&j.matched){
       const panel=el('section',{class:'fitInfo'});
       const n=j.matched.length, total=n+j.missing.length;
@@ -1142,10 +1176,11 @@ footer .link{font-size:13px}
     const actions=el('div',{class:'actions'}),url=safe(j.url);
     if(url){
       const a=el('a',{class:'action primary',target:'_blank',rel:'noopener noreferrer',href:url},status(j)==='Not applied'?'View & apply':'Open listing');
-      if(status(j)==='Not applied')a.onclick=()=>{sheet.close();update(j,'Started')};
+      if(status(j)==='Not applied')a.onclick=()=>{sheet.close();recentJob=j.id;update(j,'Started');navigate('applications')};
       actions.append(a);
     }
     if(!resume&&status(j)==='Not applied')actions.append(button('Check résumé fit',showResume));
+    if(status(j)==='Started')actions.append(button('I applied',()=>confirmApplied(j),'action primary'));
     body.append(actions,el('hr'));
     const edit=el('div',{class:'statusEdit'}),sel=el('select',{'aria-label':'Application status'});
     selectOptions(sel,STAGES);sel.value=status(j);
@@ -1184,7 +1219,8 @@ footer .link{font-size:13px}
       }));
     }
   }
-  $('#newApplication').onclick=()=>{
+  $('#newApplication').onclick=()=>newApplication();
+  function newApplication(message=null){
     openSheet('Add application');
     const form=el('form',{class:'fields'});
     for(const [key,label,type,required] of [['company','Company','text',true],['role','Job title','text',true],['location','Location','text'],['mode','Work mode','select'],['appliedOn','Applied on','date',true],['status','Status','select'],['url','Listing URL (optional)','url']]){
@@ -1195,6 +1231,9 @@ footer .link{font-size:13px}
       if(type==='date'){input.max=today();input.value=today()}
       if(required){input.required=true;if(type==='text')input.pattern='.*\\S.*'}
       if(type==='url')input.pattern='https?://.+';
+      if(message&&key==='status'&&STAGES.slice(2).includes(message.stage))input.value=message.stage;
+      if(message&&key==='appliedOn'&&message.stage==='Applied'&&mailDay(message.ms)<=today())input.value=mailDay(message.ms);
+      if(message&&key==='url'&&message.links.length===1)input.value='https://www.linkedin.com/jobs/view/'+message.links[0].slice(3);
       wrap.append(input);form.append(wrap);
     }
     const bar=el('div',{class:'actions full'});
@@ -1204,10 +1243,18 @@ footer .link{font-size:13px}
       e.preventDefault();
       const j=Object.fromEntries(new FormData(form));j.company=j.company.trim();j.role=j.role.trim();
       const linked=catalog.find(x=>j.url&&x.url===j.url);
-      if(linked){details(linked);return}
+      if(linked){
+        if(message){linkReply(linked,message,j.status);sheet.close();navigate('applications');toast('Email linked to the existing role')}
+        else details(linked);
+        return;
+      }
       j.id='manual-'+crypto.randomUUID();j.source='Manual';j.foundOn=j.appliedOn;
       j.location=j.location.trim()||'India';j.city=j.location;
-      local[j.id]={job:{...j,status:'Not applied',appliedOn:null},status:j.status,appliedOn:j.appliedOn};
+      local[j.id]={job:{...j,status:'Not applied',appliedOn:null},status:j.status,appliedOn:j.appliedOn,events:[{label:j.status,day:j.appliedOn,ms:Date.parse(j.appliedOn)}]};
+      if(message){
+        linkReply(j,message,'');
+        mailNotice=unlinked.length?unlinked.length+' emails to review':'Email linked to '+j.company;
+      }
       save();sheet.close();refresh();navigate('applications');toast('Application added');
     };
     form.elements.company.focus();
@@ -1232,6 +1279,7 @@ footer .link{font-size:13px}
     openSheet('Notifications');
     if(!resume)body.append(button('Upload your résumé to start matching',showResume,'link'));
     if(pending.length)body.append(el('p',{},pending.length+' roles in India need more information.'),button('Review jobs',()=>navigate('all','review')));
+    if(unlinked.length)body.append(button('Review '+unlinked.length+' job emails',()=>openMail(),'link'));
     if(resume&&!pending.length)body.append(el('p',{},'Your job matches are up to date for the last search.'));
   };
   const accent=['var(--acc)','var(--ind)','var(--org)','var(--grn)'];
@@ -1399,6 +1447,15 @@ footer .link{font-size:13px}
       b.setAttribute('aria-label','View '+j.role+' at '+j.company);
       const label=el('span',{class:'roleLabel'},j.role);
       label.append(el('small',{},j.company));b.append(companyLogo(j.company),label);
+      if(apps){
+        const last=latestMail(j);
+        if(last)label.append(el('small',{class:'replyLine'},last.subject||last.preview));
+        else if(status(j)==='Started')label.append(el('small',{class:'replyLine'},'Confirm submission'));
+        else if(status(j)==='Applied'&&appliedDate(j)){
+          const days=Math.max(0,Math.round((Date.parse(today())-Date.parse(appliedDate(j)))/86400000));
+          label.append(el('small',{class:'replyLine'},days?'No reply linked after '+days+(days===1?' day':' days'):'Applied today'));
+        }
+      }else if(j.source==='LinkedIn')label.append(el('small',{class:'replyLine'},'LinkedIn alert'));
       row.onclick=e=>{if(!e.target.closest('button'))details(j)};
       const where=el('span',{class:'place',title:j.location});const place=el('span',{},locationName(j)),mode=formatMode(j);
       if(mode!=='Not specified')place.append(el('small',{},mode));
@@ -1451,6 +1508,7 @@ footer .link{font-size:13px}
     }
     $('#list').classList.toggle('home',home);$('#overview').hidden=!home;$('#list').hidden=stats||welcome;$('#insights').hidden=!stats;
     document.querySelectorAll('[data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    drawTracking();
     if(home){drawCal();drawActivity()}
     if(stats)insights();else if(!welcome)drawList();else $('#jobRows').replaceChildren();
   }
@@ -1829,7 +1887,7 @@ footer .link{font-size:13px}
         for(const other of items){
           const state=local[other.id];
           if(!state||other.id===job.id)continue;
-          for(const k of ['jd','saved','mail','notes'])if(state[k]!=null&&entry[k]==null)entry[k]=state[k];
+          for(const k of ['jd','saved','mail','notes','events'])if(state[k]!=null&&entry[k]==null)entry[k]=state[k];
         }
         if(Object.keys(entry).length)local[job.id]=entry;
       }
@@ -1838,7 +1896,8 @@ footer .link{font-size:13px}
   }
   function refresh() {
     const stored=Object.values(local).filter(x=>x.job&&(x.status||x.saved||x.jd||x.notes)).map(x=>x.job);
-    catalog=uniqueJobs([...employers,...stored]);
+    const alerts=resume?alertJobs.filter(j=>targetRole(j.role,resume.role)&&indiaJob(j,j.description)):[];
+    catalog=uniqueJobs([...employers,...alerts,...stored]);
     pending=[];
     const jobs=[];
     for(const j of catalog) {
@@ -1851,12 +1910,417 @@ footer .link{font-size:13px}
     renderAll();
   }
   function update(j,value) {
-    const entry=local[j.id]||={};
-    entry.job={...j}; entry.status=value;
-    if(['Not applied','Started'].includes(value)) entry.appliedOn=null;
-    else entry.appliedOn ||= j.appliedOn||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+    addEventFor(j,value);
     save();refresh();
   }
+
+  // Parse only text. Mail markup, tracking pixels, attachments and links are never inserted into the DOM.
+  const mailDay=ms=>new Date(ms+19800000).toISOString().slice(0,10);
+  function decodeMail64(value){
+    const input=value.replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/');
+    return new TextDecoder().decode(Uint8Array.from(atob(input),c=>c.charCodeAt(0)));
+  }
+  function printable(s){
+    return s.replace(/=\r?\n/g,'').replace(/(?:=[\da-f]{2})+/ig,hex=>new TextDecoder().decode(Uint8Array.from(hex.match(/[\da-f]{2}/ig),x=>parseInt(x,16))));
+  }
+  function mimeParts(raw,depth=0){
+    if(depth>6)return {};
+    raw=raw.replace(/\r\n/g,'\n');
+    const split=raw.indexOf('\n\n'),head=split<0?'':raw.slice(0,split).replace(/\n[ \t]+/g,' ');
+    const headers={};
+    for(const line of head.split('\n')){
+      const m=line.match(/^([a-z-]+):\s*(.*)$/i);
+      if(m)headers[m[1].toLowerCase()]=m[2].replace(/=\?[^?]+\?([bq])\?([^?]*)\?=/gi,(_,enc,s)=>enc.toLowerCase()==='b'?decodeMail64(s):printable(s.replace(/_/g,' ')));
+    }
+    let src=split<0?raw:raw.slice(split+2);
+    const type=headers['content-type']||'text/plain';
+    if(/attachment/i.test(headers['content-disposition']||'')||/name\s*=/i.test(type))return {};
+    const boundary=type.match(/boundary\s*=\s*"?([^";\s]+)/i)?.[1];
+    let text='',html='';
+    if(/^multipart/i.test(type)&&boundary){
+      const parts=src.split('--'+boundary).slice(1,16);
+      for(const part of parts){
+        if(part.startsWith('--'))break;
+        const p=mimeParts(part.trimStart(),depth+1);
+        if(p.text)text+=p.text+'\n';
+        if(p.html)html+=p.html+'\n';
+      }
+    }else if(/^text\/(?:plain|html)/i.test(type)){
+      if(/base64/i.test(headers['content-transfer-encoding']))src=decodeMail64(src);
+      else if(/quoted-printable/i.test(headers['content-transfer-encoding']))src=printable(src);
+      if(/^text\/html/i.test(type))html=src;else text=src;
+    }
+    return {subject:headers.subject||'',from:headers.from||'',date:headers.date||'',text,html};
+  }
+  function mailPlain(s){
+    return clean(String(s||'').replace(/<(script|style|head)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
+      .replace(/<\/(?:td|tr|li|a)>/gi,'\n').replace(/<img\b[^>]*>/gi,' '),true).replace(/\n+/g,'\n').trim();
+  }
+  function parseLinkedIn(source,ms){
+    const text=source.replace(/https%3A%2F%2F(?:[\w-]+(?:%2E|\.))*linkedin(?:%2E|\.)com%2F[^\s"'<> &]+/ig,link=>{try{return decodeURIComponent(link)}catch{return ''}});
+    const links=[...text.matchAll(/https:\/\/(?:[\w-]+\.)*linkedin\.com\/(?:comm\/)?jobs\/view\/(?:[\w-]+-)?(\d{6,18})(?=[/?#\s"'<>),]|$)[^ \t\n\r"<>]*/ig)].slice(0,100);
+    const found=new Map();
+    for(let i=0;i<links.length;i++){
+      const m=links[i],id=m[1],start=m.index+m[0].length;
+      const tail=text.slice(start,Math.min(start+2600,links[i+1]?.index??text.length));
+      const anchor=tail.match(/^[^<>]{0,600}>([\s\S]*?)<\/a>/i);
+      const prior=mailPlain(text.slice(Math.max(0,m.index-650),m.index)).split('\n').map(x=>x.trim()).filter(Boolean);
+      let lines=mailPlain(anchor?tail.slice(anchor[0].length):tail).split('\n').map(x=>x.trim()).filter(x=>x&&!/^https?:|^view job|^apply now|^see more/i.test(x));
+      let role=anchor?mailPlain(anchor[1]):'';
+      if(!anchor){
+        const block=prior.slice(-6).filter(x=>!/^https?:|^view job|^apply now|^see more/i.test(x));
+        if(block.length&&indiaPlace.test(block.at(-1))){lines=block.slice(-2);role=block.at(-3)||''}
+        else if(block.length&&/^.{2,120} at .{2,80}$/i.test(block.at(-1)))role=block.at(-1);
+        else role=lines.shift()||'';
+      }
+      if(!role||/^(view|apply|see job|see more|learn more|show all|jobs? alert)\b/i.test(role)||role.length>150)continue;
+      const at=role.match(/^(.{2,100}) at (.{2,80})$/i);
+      if(at)role=at[1];
+      const parts=(lines[0]||'').split(/\s*[·•|]\s*/);
+      const company=(at?.[2]||parts[0]||'LinkedIn alert').slice(0,90);
+      const place=[...parts.slice(1),...lines.slice(at?0:1,5)].find(l=>l.length<130&&indiaJob({location:l},''))||'See listing';
+      const prev=found.get(id);
+      if(prev&&prev.location!=='See listing')continue;
+      const description=lines.slice(0,7).filter(t=>!t.includes(company)&&!t.includes(place)&&!/^view |^easy apply/i.test(t)).join('\n').slice(0,1100);
+      found.set(id,{id:'linkedin-'+id,role,company,location:place,city:place.split(',')[0],description,
+        foundOn:mailDay(ms),source:'LinkedIn',url:'https://www.linkedin.com/jobs/view/'+id});
+    }
+    return [...found.values()];
+  }
+  function mailStage(s){
+    if(/\b(?:not (?:be )?(?:selected|moving forward|proceeding|shortlisted|taking (?:your|the) application forward)|decided (?:to pursue other|not to (?:move|proceed))|regret to inform|will not be (?:moving|proceeding)|application (?:was )?(?:unsuccessful|rejected)|other candidates have been selected)\b/i.test(s))return 'Rejected';
+    if(/\b(?:interview (?:cancelled|canceled)|withdrawn|offer withdrawn|no longer|position (?:has been|is) closed)\b/i.test(s))return '';
+    if(/\b(?:offer letter|pleased to offer you|job offer for|offer of employment)\b/i.test(s))return 'Offer';
+    if(/\b(?:final (?:round|interview))\b/i.test(s))return 'Final round';
+    if(/\b(?:interview (?:request|invitation|scheduled|confirmation|with|for|at)|(?:invite|invitation|schedule|arrange|inviting|availability|invited)[^.!\n]{0,75}\binterview)\b/i.test(s))return 'Interview';
+    if(/\b(?:you(?:'ve| have) been shortlisted|application (?:has been|was) shortlisted)\b/i.test(s))return 'Shortlisted';
+    if(/\b(?:application (?:was |has been )?viewed|viewed your application)\b/i.test(s))return 'Viewed by recruiter';
+    if(/\b(?:your application (?:has been |was |is )?(?:received|submitted|sent)|application (?:confirmation|received|submitted|sent to)|thank(?:s| you) for (?:applying|your application)|we(?:'ve| have)? received your application|successfully applied)\b/i.test(s))return 'Applied';
+    return '';
+  }
+  const mailWords=t=>' '+String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
+  function replyMatch(m){
+    const text=mailWords(m.subject+' '+m.preview.slice(0,950));
+    const idMatch=tracked().filter(j=>m.links.includes(postingKey(j.url))&&postingKey(j.url));
+    if(idMatch.length===1)return idMatch[0];
+    const both=tracked().filter(j=>{
+      const c=mailWords(j.company),r=mailWords(j.role);
+      return c.trim().length>=3&&r.trim().length>=4&&text.includes(c)&&text.includes(r);
+    });
+    return both.length===1?both[0]:null;
+  }
+  function parseJobMail(raw,id='',stamp=0){
+    const p=typeof raw==='string'?mimeParts(raw):raw;
+    const ms=stamp||Date.parse(p.date)||Date.now();
+    const subject=String(p.subject||'').trim().slice(0,240);
+    const from=String(p.from||'').trim().slice(0,150);
+    const visible=mailPlain(p.text||p.html).split(/\n(?:On [^\n]{3,250} wrote:|From: |>|-{2,}\s*Original Message)/i)[0];
+    const content=subject+'\n'+visible.slice(0,1250);
+    const linked=/@(?:[\w-]+\.)*linkedin\.com>?\s*$/i.test(from);
+    const stage=mailStage(content);
+    const isAlert=(linked||(!id&&!from))&&!stage&&!/your application|your interview|your submission/i.test(subject);
+    const jobs=isAlert?[...parseLinkedIn(p.html||'',ms),...parseLinkedIn(p.text||'',ms)]:[];
+    const links=[...((p.html||'')+'\n'+(p.text||'')).matchAll(/https:\/\/(?:[\w-]+\.)*linkedin\.com\/(?:comm\/)?jobs\/view\/(?:[\w-]+-)?(\d{6,18})\b/gi)].map(m=>'li:'+m[1]);
+    const preview=visible.replace(/https?:\/\/\S+/g,'[link]').replace(/\n{2,}/g,'\n').trim().slice(0,1250);
+    const key=(subject+'|'+from+'|'+preview).split('').reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,0);
+    return {id:id||'import-'+key,from,subject,ms,stage,links,preview,jobs};
+  }
+
+  // Only confirmed submissions and unambiguous confirmation messages advance an application.
+  let alertJobs=[],unlinked=[],mailNotice='',recentJob='',lastBoardCheck=0;
+  try{alertJobs=JSON.parse(storage.getItem('jobAlerts')||'[]').filter(j=>/^linkedin-\d+$/.test(j.id)&&j.foundOn>=mailDay(Date.now()-30*86400000))}catch{}
+  function addEventFor(j,stage,ms=Date.now(),message=null){
+    const entry=local[j.id]||={};
+    const old=status(j);
+    if(message&&entry.events?.some(e=>e.mailId===message.id))return false;
+    if(!message&&stage===old)return false;
+    entry.job={...j};entry.events||=[];
+    if(!entry.events.length&&old!=='Not applied'&&old!=='Started'&&appliedDate(j)){
+      entry.events.push({label:old,day:appliedDate(j),ms:Date.parse(appliedDate(j))});
+    }
+    if(stage){
+      entry.status=stage;
+      if(['Not applied','Started'].includes(stage))entry.appliedOn=null;
+      else entry.appliedOn ||= (message?mailDay(ms):j.appliedOn)||today();
+    }
+    entry.events.push({label:stage||'Recruiter reply',day:mailDay(ms),ms,...(message?{mailId:message.id,subject:message.subject,from:message.from,preview:message.preview}:{})});
+    entry.events.sort((a,b)=>a.ms-b.ms);
+    entry.events=entry.events.slice(-35);
+    return true;
+  }
+  function latestMail(j){return local[j.id]?.events?.filter(e=>e.mailId).at(-1)}
+  function confirmApplied(j){
+    if(status(j)==='Started'||status(j)==='Not applied')update(j,'Applied');
+    recentJob='';sheet.close();navigate('applications');toast('Application recorded');
+  }
+  function progressFor(j){
+    const section=el('section',{class:'progressLog'});
+    const events=local[j.id]?.events||[];
+    section.append(el('h3',{},'Application progress'));
+    const steps=events.length?[...events].reverse():[{label:status(j),day:appliedDate(j)}];
+    for(const e of steps){
+      const line=el('div',{class:'eventLine'});
+      line.append(el('strong',{},e.label),el('time',{},e.day?pretty(e.day):''));
+      if(e.mailId){
+        line.append(el('b',{},e.subject||'Message'),el('small',{},e.from),el('p',{},e.preview));
+        if(/^[\da-f]{8,32}$/i.test(e.mailId))line.append(externalLink('Read in Gmail','https://mail.google.com/mail/u/0/#all/'+e.mailId));
+        line.append(button('Remove message',()=>{
+          local[j.id].events=events.filter(v=>v!==e);save();refresh();details(j);
+        },'link'));
+      }
+      section.append(line);
+    }
+    if(!latestMail(j))section.append(el('p',{},status(j)==='Started'?'Confirm submission when you finish applying.':'No reply linked yet.'));
+    section.append(button('Add recruiter reply',()=>openMail(j),'action'));
+    return section;
+  }
+  function drawTracking(){
+    const here=page==='applications',bar=$('#sourceBar');
+    bar.hidden=!(here||(page==='all'&&resume));
+    const receipt=$('#submission');
+    receipt.hidden=true;
+    if(bar.hidden)return;
+    $('#sourceLabel').textContent=here?(tracked().filter(j=>appliedDate(j)).length+' submitted, '+tracked().filter(j=>latestMail(j)).length+' with email updates'):
+      'Employer boards'+(alertJobs.length?' and LinkedIn alerts':'');
+    $('#mailLabel').textContent=unlinked.length?'Review emails ('+unlinked.length+')':here?'Job emails':'LinkedIn alerts';
+    $('#mailInfo').textContent=mailNotice|| (here?'Add confirmations and recruiter replies to your timeline.':'Checks employer boards every 5 minutes while this tab is active.');
+    const job=tracked().find(j=>j.id===recentJob&&status(j)==='Started');
+    if(job){
+      receipt.hidden=false;
+      receipt.replaceChildren(el('span',{},'Did you submit your application for '+job.role+' at '+job.company+'?'),
+        button('I applied',()=>confirmApplied(job),'action primary'),
+        button('Still working on it',()=>{recentJob='';receipt.hidden=true},'link'));
+    }
+  }
+  function externalLink(title,url){
+    return el('a',{class:'link',href:url,target:'_blank',rel:'noopener noreferrer'},title);
+  }
+  function storeAlerts(rows){
+    const ids=new Map();
+    for(const j of [...rows,...alertJobs]){
+      if(ids.has(j.id)&&ids.get(j.id).location!=='See listing')continue;
+      ids.set(j.id,j);
+    }
+    alertJobs=[...ids.values()].sort((a,b)=>b.foundOn.localeCompare(a.foundOn)).slice(0,250);
+    try{storage.setItem('jobAlerts',JSON.stringify(alertJobs))}catch{toast('Browser storage is full. Alerts are available for this session.')}
+  }
+  function linkReply(j,m,stage){
+    if(!addEventFor(j,stage,m.ms,m))return false;
+    unlinked=unlinked.filter(x=>x.id!==m.id);
+    save();refresh();return true;
+  }
+  function processMail(messages,automatic=false){
+    let linked=0,review=0;
+    const fresh=new Map();
+    const known=new Set(alertJobs.map(j=>j.id));
+    const seen=new Set(Object.values(local).flatMap(v=>(v.events||[]).map(e=>e.mailId)).filter(Boolean));
+    for(const m of messages.sort((a,b)=>a.ms-b.ms)){
+      if(m.jobs.length){
+        for(const j of m.jobs){
+          if(!resume||!targetRole(j.role,resume.role)||!indiaJob(j,j.description))continue;
+          if(!known.has(j.id)&&!fresh.has(j.id))fresh.set(j.id,j);
+        }
+        continue;
+      }
+      if(seen.has(m.id)||unlinked.some(x=>x.id===m.id)||(!m.subject&&!m.preview))continue;
+      const j=replyMatch(m);
+      if(automatic&&!m.stage&&!j&&!/interview|application|recruiter|shortlist|candidate|offer letter|hiring team/i.test(m.subject))continue;
+      if(automatic&&/@(?:[\w-]+\.)*linkedin\.com>?\s*$/i.test(m.from)&&!m.stage&&!j)continue;
+      const already=!!j&&appliedDate(j);
+      const afterStart=j&&(!local[j.id]?.events?.length||m.ms>=local[j.id].events.at(-1).ms-300000);
+      const canConfirm=j&&afterStart&&status(j)==='Started'&&m.stage==='Applied';
+      if(automatic&&j&&(canConfirm||(already&&mailDay(m.ms)>=already&&(!m.stage||m.stage===status(j))))){
+        if(addEventFor(j,canConfirm?'Applied':'',m.ms,m)){linked++;seen.add(m.id)}
+      }else{
+        unlinked.push(m);review++;
+      }
+    }
+    if(fresh.size)storeAlerts([...fresh.values()]);
+    if(linked)save();
+    mailNotice=[fresh.size+' new role alerts',linked+' linked emails',unlinked.length+' to review'].join(', ');
+    if(!automatic&&!linked&&!review&&!fresh.size)mailNotice='No new matching alerts or replies. Check your profile and the email content.';
+    refresh();
+    return {linked,review,alerts:fresh.size};
+  }
+  function reviewMessage(m,target){
+    const row=el('article',{class:'mailItem'});
+    const match=target||replyMatch(m);
+    row.append(el('strong',{},m.subject||'Message'),el('small',{},[m.from,pretty(mailDay(m.ms))].filter(Boolean).join(' / ')),el('p',{},m.preview));
+    const jobs=tracked(),pick=el('select',{'aria-label':'Choose application'}),stage=el('select',{'aria-label':'Update stage'});
+    pick.add(new Option('Select an application',''));
+    for(const j of jobs)pick.add(new Option(j.company+' / '+j.role,j.id));
+    if(match)pick.value=match.id;
+    selectOptions(stage,STAGES.slice(2),'Keep current status');
+    if(m.stage&&match&&status(match)!==m.stage&&(!appliedDate(match)||m.stage!=='Applied'))stage.value=m.stage;
+    const actions=el('div',{class:'actions'});
+    actions.append(button('Link email',()=>{
+      const job=jobs.find(j=>j.id===pick.value);
+      if(!job){toast('Select an application first');return}
+      linkReply(job,m,stage.value);
+      mailNotice=unlinked.length?unlinked.length+' emails to review':'Email linked to '+job.company;
+      drawTracking();details(job);toast('Email linked');
+    },'action primary'),button('Dismiss',()=>{
+      unlinked=unlinked.filter(x=>x.id!==m.id);
+      mailNotice=unlinked.length?unlinked.length+' emails to review':'No pending emails';
+      drawTracking();openMail(target);
+    },'link'));
+    if(jobs.length)row.append(pick,stage,actions);
+    else row.append(button('Dismiss',()=>{unlinked=unlinked.filter(x=>x.id!==m.id);mailNotice='';drawTracking();openMail()},'link'));
+    row.append(button('Add as a new application',()=>newApplication(m),'link'));
+    return row;
+  }
+
+  const gmailClientId=''; // Public Google web client ID only. Never add a client secret.
+  const gmailScope='https://www.googleapis.com/auth/gmail.readonly';
+  let gmailSession=null,lastMailCheck=0,mailBusy=false,mailGeneration=0;
+  const checkedMail=new Set();
+  function googleConnect(btn){
+    const authorize=()=>{
+      const gen=++mailGeneration;
+      const client=window.google.accounts.oauth2.initTokenClient({
+        client_id:gmailClientId,scope:gmailScope,include_granted_scopes:false,
+        callback:response=>{
+          if(gen!==mailGeneration)return;
+          if(response.error||!response.access_token||!response.scope?.split(' ').includes(gmailScope)){
+            mailNotice='Read access was not granted.';drawTracking();openMail();return;
+          }
+          gmailSession={token:response.access_token,expires:Date.now()+Number(response.expires_in)*1000};
+          checkedMail.clear();syncMail(true);
+        },
+        error_callback:()=>{btn.disabled=false;btn.textContent='Connect Gmail';toast('Google sign-in did not finish. Try again.')}
+      });
+      client.requestAccessToken({prompt:'select_account'});
+    };
+    if(window.google?.accounts?.oauth2)return authorize();
+    btn.disabled=true;btn.textContent='Loading Google…';
+    const lib=el('script',{src:'https://accounts.google.com/gsi/client',async:true});
+    lib.onload=()=>{btn.disabled=false;btn.textContent='Continue with Google';btn.onclick=authorize};
+    lib.onerror=()=>{btn.disabled=false;btn.textContent='Connect Gmail';toast('Could not load Google. You can still import a message.')};
+    document.head.append(lib);
+  }
+  function stopMail(){
+    ++mailGeneration;gmailSession=null;mailBusy=false;checkedMail.clear();unlinked=[];
+    mailNotice='Gmail checks stopped for this tab.';drawTracking();
+  }
+  async function syncMail(manual=false){
+    if(!gmailSession||mailBusy)return;
+    if(Date.now()>=gmailSession.expires){stopMail();mailNotice='Reconnect Gmail to continue checking for updates.';drawTracking();if(manual)openMail();return}
+    const session=gmailSession;
+    mailBusy=true;lastMailCheck=Date.now();
+    mailNotice='Looking for job emails…';drawTracking();
+    if(manual)openMail();
+    const read=async path=>{
+      if(session!==gmailSession)throw Error('cancelled');
+      const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages'+path,{
+        headers:{Authorization:'Bearer '+session.token},cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(18000)
+      });
+      if(!r.ok)throw Error(r.status===401?'expired':'unavailable');
+      return r.json();
+    };
+    try{
+      const query='in:inbox newer_than:14d {from:linkedin.com subject:application subject:interview subject:shortlisted subject:"offer letter" subject:"next steps" subject:"thank you for applying" subject:"moving forward" subject:"your candidacy" subject:recruitment subject:"job offer"}';
+      const data=await read('?maxResults=100&q='+encodeURIComponent(query));
+      const ids=(data.messages||[]).map(m=>m.id).filter(id=>/^[\da-f]{8,32}$/i.test(id)&&!checkedMail.has(id));
+      const incoming=[];
+      for(let i=0;i<ids.length;i+=4){
+        await Promise.all(ids.slice(i,i+4).map(async id=>{
+          const msg=await read('/'+id+'?format=full&fields=id,internalDate,payload');
+          const header=k=>msg.payload.headers?.find(h=>h.name.toLowerCase()===k)?.value||'';
+          const parts={from:header('from'),subject:header('subject'),text:'',html:''};
+          function visit(p){
+            if(p.filename)return;
+            if(p.parts)p.parts.forEach(visit);
+            if(p.body?.data&&/^text\/(plain|html)$/.test(p.mimeType)&&p.body.data.length<3000000)
+              parts[p.mimeType==='text/html'?'html':'text']+=decodeMail64(p.body.data)+'\n';
+          }
+          visit(msg.payload);
+          incoming.push(parseJobMail(parts,id,Number(msg.internalDate)));
+        }));
+      }
+      if(session!==gmailSession)return;
+      processMail(incoming,true);
+      incoming.forEach(m=>checkedMail.add(m.id));
+      mailNotice+=' / Checked '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+    }catch(e){
+      if(session!==gmailSession)return;
+      if(e.message==='expired')gmailSession=null;
+      mailNotice=gmailSession?'Gmail check failed. Try again or import a message.':'Reconnect Gmail to continue checking for updates.';
+    }finally{
+      if(mailGeneration&&(!gmailSession||session===gmailSession)){
+        mailBusy=false;drawTracking();if(manual&&sheet.open&&$('#sheetTitle').textContent==='Job emails')openMail();
+      }
+    }
+  }
+  function openMail(target=null){
+    openSheet('Job emails');
+    const note=el('p',{role:'status'},mailNotice||'Link a confirmation or recruiter reply to an application.');
+    body.append(note);
+    if(resume){
+      const search='https://www.linkedin.com/jobs/search/?keywords='+encodeURIComponent(resume.role)+'&location=India';
+      body.append(el('h3',{},'LinkedIn alerts'),el('p',{},'Turn on daily email alerts for your role in India. Import an alert to check it against your profile. Listings with too little detail for a score go to Needs review.'),
+        externalLink('Set up a LinkedIn alert',search));
+      if(alertJobs.length)body.append(button('Clear imported alerts',()=>{
+        if(!confirm('Remove imported alerts from this browser? Saved jobs and applications will stay.'))return;
+        alertJobs=[];storeAlerts([]);mailNotice='Imported alerts cleared.';refresh();openMail(target);
+      },'link'));
+    }else body.append(el('p',{},'Start a résumé search first to import LinkedIn job alerts.'));
+    body.append(el('hr'),el('h3',{},'Gmail'));
+    if(gmailClientId){
+      body.append(el('p',{},'Google requests read access to your mailbox. Jobplus checks up to 100 recent job-related inbox messages from the past 14 days every 5 minutes while this tab is visible and connected. Access ends when the tab closes or the token expires. Linked messages and job alerts stay in this browser.'));
+      if(gmailSession){
+        const sync=button(mailBusy?'Checking…':'Check Gmail now',()=>syncMail(true),'action primary');sync.disabled=mailBusy;
+        body.append(sync,button('Stop Gmail checks',()=>{stopMail();openMail(target)},'link'));
+      }else{
+        const connect=button('Connect Gmail',()=>googleConnect(connect),'action primary');body.append(connect);
+      }
+    }else body.append(el('p',{},'Automatic inbox checks aren’t connected. Open a job email in Gmail, choose More, then Download message. Import that file below, or paste the email text.'));
+    const filter='newer_than:14d {from:linkedin.com subject:application subject:interview subject:offer subject:shortlisted subject:"next steps"}';
+    body.append(externalLink('Find job emails in Gmail','https://mail.google.com/mail/u/0/#search/'+encodeURIComponent(filter)));
+    const upload=el('input',{type:'file',accept:'.eml,.txt,message/rfc822,text/plain',multiple:true,'aria-label':'Import job email files'});
+    upload.hidden=true;
+    const pick=button('Import email files',()=>upload.click(),'action primary');
+    const paste=el('details'),text=el('textarea',{'aria-label':'Job email text',placeholder:'Paste a recruiter reply, confirmation or LinkedIn alert with job links'});
+    const run=messages=>{
+      if(!messages.length){note.textContent='Choose an email to import.';return}
+      if(!resume&&messages.some(m=>m.jobs.length)){note.textContent='Use your résumé first, then import LinkedIn alerts.';return}
+      const results=processMail(messages);
+      if(results.alerts&&!results.review){
+        sheet.close();navigate('all',pending.some(j=>j.source==='LinkedIn')?'review':'all');toast(mailNotice);
+      }else openMail(target);
+    };
+    upload.onchange=async()=>{
+      const files=Array.from(upload.files||[]);
+      if(!files.length)return;
+      if(files.length>12||files.some(f=>!/\.(eml|txt)$/i.test(f.name)||f.size>3000000)){note.textContent='Choose up to 12 EML or TXT files, each under 3 MB.';upload.value='';return}
+      pick.disabled=true;
+      try{
+        const parsed=await Promise.all(files.map(async f=>{
+          const data=await f.text();
+          return parseJobMail(/\.eml$/i.test(f.name)?data:{text:data});
+        }));
+        if(sheet.open&&body.contains(pick))run(parsed);
+      }catch{note.textContent='Could not read this file. Paste the email text instead.'}
+      finally{pick.disabled=false;upload.value=''}
+    };
+    paste.append(el('summary',{},'Paste email text'),text,button('Review message',()=>{
+      if(!text.value.trim()){text.focus();return}
+      run([parseJobMail({text:text.value.trim().slice(0,180000)})]);
+    }));
+    body.append(el('hr'),el('h3',{},'Import from this device'),el('p',{},'EML or TXT files up to 3 MB. Jobplus saves linked excerpts and alerts in this browser. Use a separate browser profile on shared devices.'),pick,upload,paste);
+    if(unlinked.length){
+      body.append(el('hr'),el('h3',{},'Review emails ('+unlinked.length+')'));
+      if(!tracked().length)body.append(el('p',{},'Confirm the role and company to add the email to a new application.'));
+      unlinked.forEach(m=>body.append(reviewMessage(m,unlinked.length===1?target:null)));
+    }
+  }
+  $('#openEmails').onclick=()=>openMail();
+  function liveCheck(){
+    if(document.hidden||sheet.open||quick.open||$('#prefs').open)return;
+    if(resume&&!searching&&Date.now()-lastBoardCheck>=300000)refreshSources();
+    if(gmailSession&&Date.now()-lastMailCheck>=300000)syncMail();
+  }
+  setInterval(liveCheck,30000);
+  document.addEventListener('visibilitychange',liveCheck);
   const greenhouse={coherehealth:'Cohere Health',starrez:'StarRez',smartsheet:'Smartsheet',karat:'Karat',
     razorpaysoftwareprivatelimited:'Razorpay',bitgo:'BitGo',mongodb:'MongoDB',okta:'Okta',rubrik:'Rubrik',
     twilio:'Twilio',databricks:'Databricks',stripe:'Stripe',coinbase:'Coinbase',airbnb:'Airbnb',
@@ -1924,6 +2388,7 @@ footer .link{font-size:13px}
   async function refreshSources(){
     if(!resume)return;
     controller?.abort();
+    lastBoardCheck=Date.now();
     const current=controller=new AbortController(),profile=resume;
     const queue=boards.slice(),results=new Map();
     activeBoards=queue.length;
@@ -1934,7 +2399,7 @@ footer .link{font-size:13px}
     const report=()=>{
       $('#boardState').textContent=searching?'Checking employer boards ('+checked+'/'+activeBoards+')':
         received+' of '+activeBoards+' employer boards responded';
-      employers=[...results.values()].flat();
+      if(!searching||!employers.length)employers=[...results.values()].flat();
       feed.updated=new Date().toISOString();
       refresh();
     };
