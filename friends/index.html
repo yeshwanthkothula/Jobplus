@@ -296,6 +296,7 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
       <button data-page="insights"><i data-icon="bars"></i>Insights</button>
       <hr>
       <button id="resumeNav"><i data-icon="file"></i>My résumé</button>
+      <button id="shareLink"><i data-icon="copy"></i>Copy share link</button>
 </nav>
     <div class="sideEnd">
       <div class="resumeCall">
@@ -321,7 +322,7 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
         <p id="resumeDesc">Find jobs based on your skills and experience.</p>
         <button id="matchProfile" class="action">Upload résumé</button>
       </div>
-      <button id="profile" aria-label="Open profile settings"><span class="avatar" id="profileNumber"></span><span><strong>My workspace</strong><small id="profileLabel"></small></span><i data-icon="settings"></i></button>
+      <button id="profile" aria-label="Open profile settings"><span class="avatar"><i data-icon="user"></i></span><span><strong>My workspace</strong><small id="profileLabel"></small></span><i data-icon="settings"></i></button>
     </div>
   </aside>
   <button id="shade" hidden aria-label="Close navigation"></button>
@@ -427,18 +428,37 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
 </dialog>
 <script>
 (() => {
-  const slot=new URLSearchParams(location.search).get('space');
-  if(!/^(?:0[1-9]|10)$/.test(slot)){
-    document.body.replaceChildren();
-    const main=document.createElement('main'),msg=document.createElement('h1');
-    msg.textContent='Open your Jobplus workspace link';
-    main.append(msg,'Use the full link you received for this pilot.');document.body.append(main);return;
-  }
-  const prefix='jobplus:friends:'+slot+':';
+  const publicPath=location.pathname.replace(/index\.html$/i,'');
+  const publicLink=location.origin+publicPath;
+  // A new browser always starts with the same unnumbered, local profile.
+  // Reuse existing pilot data in place. Never combine multiple people's records.
+  const root='jobplus:friends:';
+  const mainPrefix=root+'local:';
+  const prefix=(()=>{
+    try{
+      const hasRecords=key=>['profile','tracker'].some(name=>localStorage.getItem(key+name));
+      const previous=Array.from({length:10},(_,i)=>root+String(i+1).padStart(2,'0')+':').filter(hasRecords);
+      const requested=root+new URLSearchParams(location.search).get('space')+':';
+      const remembered=localStorage.getItem(root+'current');
+      if(previous.includes(requested)){
+        localStorage.setItem(root+'current',requested);
+        return requested;
+      }
+      if(previous.includes(remembered))return remembered;
+      if(remembered===mainPrefix||hasRecords(mainPrefix))return mainPrefix;
+      const selected=previous.length===1?previous[0]:mainPrefix;
+      localStorage.setItem(root+'current',selected);
+      return selected;
+    }catch{return mainPrefix}
+  })();
+  if(location.search||location.pathname!==publicPath)history.replaceState(null,'',publicPath+location.hash);
   const storage={
     getItem(k){try{return localStorage.getItem(prefix+k)}catch{return null}},
     setItem(k,v){localStorage.setItem(prefix+k,v)},
-    clear(){for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key)}
+    clear(){
+      for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key);
+      localStorage.setItem(root+'current',mainPrefix);
+    }
   };
   if(storage.getItem('theme')==='midnight')document.documentElement.dataset.theme='midnight';
   const SEED={jobs:[]};
@@ -654,6 +674,8 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     check:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',
     message:'M3 6q0-2 2-2h14q2 0 2 2v10q0 2-2 2H9l-6 4ZM8 9h8M8 13h5',
     offer:'M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3q0 7 5 7M17 5h4q0 7-5 7M12 14v6M8 21h8',
+    user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-1a8 6 0 0 1 16 0v1',
+    copy:'M9 8h10q2 0 2 2v9q0 2-2 2H10q-2 0-2-2V10q0-2 1-2ZM4 16H3V3h13v1',
     more:'M5 12h.1M12 12h.1M19 12h.1'
   };
   function icon(name){
@@ -1213,7 +1235,6 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
   const picker=$('#resumeFile'),dropZone=$('#chooseResume'),fileStatus=$('#fileStatus');
   let importId=0;
   function profileSummary(){
-    $('#profileNumber').textContent=slot;
     $('#profileLabel').textContent=resume?resume.role:'Set up your profile';
     $('#matchProfile').textContent=resume?'Edit profile':'Upload résumé';
     $('#resumeTitle').textContent=resume?'Your profile':'Get job matches';
@@ -1287,12 +1308,12 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
   }
   $('#resumeNav').onclick=$('#matchProfile').onclick=showResume;
   $('#profile').onclick=()=>{
-    openSheet('Workspace '+slot);
+    openSheet('My workspace');
     body.append(el('strong',{},resume?.role||'Your job profile'),
-      el('p',{},'Your profile, saved jobs, notes and applications are stored in this browser. Your link does not transfer your records to other devices.'),
+      el('p',{},'Your profile, saved jobs, notes and applications are stored in this browser. Use a separate browser profile on a shared computer. Your records do not sync across devices.'),
       button('Edit profile',showResume),el('hr'),button('Clear this workspace',()=>{
         if(!confirm('Remove this profile, saved jobs, notes and applications from this browser?'))return;
-        storage.clear();location.replace(location.pathname+location.search+'#all');
+        storage.clear();history.replaceState(null,'',publicPath);location.reload();
       }));
   };
   $('#dismiss').onclick=()=>$('#prefs').close();
@@ -1320,6 +1341,19 @@ main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;
     if($('#prefs').open && event.dataTransfer?.types.includes('Files'))event.preventDefault();
   });
   $('#begin').onclick=showResume;
+  $('#shareLink').onclick=async()=>{
+    closeMenu();
+    try{
+      await navigator.clipboard.writeText(publicLink);
+      toast('Link copied. Your profile stays in this browser.');
+    }catch{
+      openSheet('Share Jobplus');
+      const input=el('input',{type:'text',readonly:'','aria-label':'Jobplus link',style:'width:100%'});
+      input.value=publicLink;
+      body.append(el('p',{},'Everyone can use this link with their own browser profile.'),input);
+      input.focus();input.select();
+    }
+  };
   let cutoff=Number(storage.getItem('minFit')||'0');
   $('#cutoff').value=String(cutoff);
   const qualifies=j=>status(j)==='Not applied' && j.fit!=null && j.fit>=cutoff;
