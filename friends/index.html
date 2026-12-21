@@ -432,6 +432,22 @@ footer .link{font-size:13px}
 .stage span:nth-child(2){background:var(--line)}
 #manualFields summary::-webkit-details-marker{display:initial}
 #searchLinks{font-size:14px}
+#useSaved{display:block;margin-top:15px;min-height:40px;text-decoration:underline;text-underline-offset:4px}
+#privacy{margin-right:auto}
+#privacy:not([hidden])~#updated,#privacy:not([hidden])~#boardState{display:none}
+@media(min-width:821px){
+  main.starting{padding-top:clamp(40px,13vh,165px)}
+  .starting #intro{min-height:clamp(330px,45vh,480px)}
+  .starting .folio{width:43%;right:2.5%}
+}
+@media(max-width:660px){
+  .starting #intro{padding:24px 20px}
+  .starting .folio{position:relative;display:block;order:-1;top:auto;right:auto;width:min(76%,260px);height:auto;margin:0 auto 16px}
+  .starting #intro{flex-direction:column;align-items:stretch}
+  .starting #intro h1{max-width:none;font-size:clamp(26px,7vw,32px)}
+  .starting .welcome p{margin:12px 0 20px}
+  .starting footer{display:flex;justify-content:space-between;gap:4px;margin-top:14px}
+}
 </style>
 </head>
 <body>
@@ -451,22 +467,23 @@ footer .link{font-size:13px}
     <button data-page="insights"><i data-icon="bars"></i><span>Insights</span></button>
   </nav>
   <div class="tools">
-    <button class="iconBtn" id="searchBtn" aria-label="Search all jobs" title="Search all jobs (Ctrl or Cmd K)"><i data-icon="search"></i></button>
+    <button class="iconBtn" id="searchBtn" hidden aria-label="Search all jobs" title="Search all jobs (Ctrl or Cmd K)"><i data-icon="search"></i></button>
     <button class="iconBtn" id="theme" aria-label="Switch theme"></button>
-    <button class="iconBtn" id="bell" aria-label="Notifications" title="Notifications"><i data-icon="bell"></i></button>
+    <button class="iconBtn" id="bell" hidden aria-label="Notifications" title="Notifications"><i data-icon="bell"></i></button>
     <button id="profile" class="iconBtn" aria-label="My workspace" title="My workspace"><i data-icon="user"></i></button>
   </div>
 </div></header>
 <main class="shell" id="workspace" tabindex="-1">
-  <section id="intro" hidden>
+  <section id="intro">
     <div class="welcome">
       <h1>Find jobs that fit your résumé</h1>
-      <p>Upload your résumé to see how your skills match open roles across India.</p>
+      <p>Upload your résumé or enter your skills to find matching jobs across India.</p>
       <div class="welcomeActions">
         <button id="begin" class="action primary"><i data-icon="upload"></i>Upload résumé</button>
         <button id="manual" class="action"><i data-icon="pen"></i>Enter manually</button>
       </div>
       <small>Or drop a PDF, DOC, DOCX or TXT file here, up to 10 MB</small>
+      <button id="useSaved" class="link" hidden>Use saved profile</button>
     </div>
     <svg class="folio" aria-hidden="true" viewBox="0 0 490 302" fill="none" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -524,12 +541,12 @@ footer .link{font-size:13px}
 </svg>
 
   </section>
-  <div class="mast">
+  <div class="mast" hidden>
     <div><h1 id="title"></h1><p id="subtitle"></p></div>
     <button class="primary action" id="newApplication"><i data-icon="plus"></i>Add application</button>
     <button class="action" id="matchProfile"><i data-icon="file"></i>Edit profile</button>
   </div>
-      <section id="overview" class="pair">
+      <section id="overview" class="pair" hidden>
         <article class="panel activity">
           <div class="row"><h2>Application activity</h2><select id="period" aria-label="Activity period"><option value="7">Last 7 days</option><option value="10" selected>Last 10 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></div>
           <div class="metrics" id="metrics"></div>
@@ -541,9 +558,8 @@ footer .link{font-size:13px}
           <div class="calfoot"><i data-icon="calendar"></i><span id="calSum"></span><button id="today" class="link">Today</button></div>
         </article>
       </section>
-      <section id="list" aria-label="Jobs">
+      <section id="list" hidden aria-label="Jobs">
         <div class="listHead">
-          <h2 id="explore">Explore jobs <span id="total"></span></h2>
           <div class="tabs" id="tabs"></div>
           <button id="viewAll" class="link">View all</button>
           <div class="sortBox">
@@ -570,7 +586,7 @@ footer .link{font-size:13px}
         <div class="panel pad"><h2 id="modeTitle">Working arrangements</h2><div id="modes"></div></div></div>
         <div id="matchLocations" class="panel pad"><h2>Job locations</h2><div class="mapwrap"><div id="map" class="chart"></div><div><p class="muted"><span id="kCities"></span> cities with matches</p><div id="cityList"></div></div></div></div>
       </section>
-  <footer><span id="boardState" role="status"></span><span id="updated"></span>
+  <footer><span id="privacy" hidden>Your résumé stays on this device.</span><span id="boardState" role="status"></span><span id="updated"></span>
   <button class="link" id="shareLink"><i data-icon="copy"></i>Copy share link</button></footer>
 </main>
 <dialog id="sheet" aria-labelledby="sheetTitle"><div class="row dialogTitle"><h2 id="sheetTitle"></h2><button class="iconBtn" id="closeSheet" aria-label="Close details"><i data-icon="x"></i></button></div><div id="sheetBody"></div></dialog>
@@ -603,7 +619,7 @@ footer .link{font-size:13px}
   if(window.top===window.self&&['375','390','768','1024'].includes(viewport)){
     const device=document.createElement('iframe');
     device.title='Jobplus responsive preview';
-    device.src=location.pathname+'?layout=teal2'+location.hash;
+    device.src=location.pathname+'?layout=profile1'+location.hash;
     device.style.cssText='display:block;margin:auto;border:0;width:min('+viewport+'px,100%);height:100dvh';
     document.body.replaceChildren(device);
     return;
@@ -1093,7 +1109,7 @@ footer .link{font-size:13px}
   const filterText=(rows,query)=>rows.filter(j=>query.trim().toLowerCase().split(/\s+/).every(word=>[j.company,j.role,j.location,j.city,locationName(j),j.team].join(' ').toLowerCase().includes(word)));
   function showResults(){
     const bucket=$('#results');bucket.replaceChildren();
-    const rows=[...new Map([...tracked(),...(resume?matches():browse()),...pending,...saved()].map(j=>[j.id,j])).values()];
+    const rows=[...new Map([...tracked(),...matches(),...pending,...saved()].map(j=>[j.id,j])).values()];
     const visible=filterText(rows,$('#quickSearch').value);
     if(!visible.length)bucket.append(el('p',{class:'empty'},'No jobs found. Try a company or city.'));
     visible.slice(0,60).forEach(j=>bucket.append(result(j)));
@@ -1104,7 +1120,7 @@ footer .link{font-size:13px}
   if(/Mac/.test(navigator.platform))$('kbd').textContent='⌘ K';
   document.addEventListener('keydown',e=>{
 
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!$('dialog[open]')){e.preventDefault();$('#searchBtn').click()}
+    if(!$('#searchBtn').hidden&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!$('dialog[open]')){e.preventDefault();$('#searchBtn').click()}
   });
   $('#bell').onclick=()=>{
     openSheet('Notifications');
@@ -1181,7 +1197,6 @@ footer .link{font-size:13px}
   document.querySelectorAll('#fitSeg button').forEach(b=>b.onclick=()=>{
     fitMode=b.dataset.f;document.querySelectorAll('#fitSeg button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));drawFit();
   });
-  const browse=()=>catalog.filter(j=>status(j)==='Not applied'&&j.url);
   function clearFilters(){
     for(const key of ['query','mode','stage','city'])$('#'+key).value='';
     offset=0;
@@ -1191,7 +1206,7 @@ footer .link{font-size:13px}
   }
   function drawList(){
     const home=page==='overview',apps=tab==='applications',review=tab==='review',discover=page==='all';
-    const welcome=discover&&!resume;
+    if(discover&&!resume)return;
     const opts=home?[['applications','Recent applications'],...(resume?[['all','Top matches']]:[])]:discover&&resume?[['all','All matches'],['new','Newest'],['review','Needs review']]:[];
     const tabs=$('#tabs');tabs.hidden=!opts.length;
     if(tabs.dataset.view!==JSON.stringify(opts)){
@@ -1206,7 +1221,6 @@ footer .link{font-size:13px}
       b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
       if(b.dataset.tab==='review')b.children[0].textContent=pending.length;
     }
-    $('#explore').hidden=!welcome;
     $('.sortBox').hidden=home||!discover;
     $('#sort').options[1].disabled=!resume||review;
     if((!resume||review)&&$('#sort').value==='best')$('#sort').value='recent';
@@ -1216,7 +1230,7 @@ footer .link{font-size:13px}
     $('#stage').hidden=!apps;
     $('#cities').hidden=$('#arrangement').hidden=apps;
     $('#minFilter').hidden=!resume||!discover||review;
-    const ranked=resume?matches():browse();
+    const ranked=matches();
     let rows=apps?tracked():review?pending:tab==='new'&&resume?newest():tab==='saved'?saved():ranked;
     if(!home){
       const cities=[...new Set(rows.map(locationName))].sort();
@@ -1229,9 +1243,8 @@ footer .link{font-size:13px}
     }
     const filtered=['query','city','stage','mode'].some(k=>$('#'+k).value.trim());
     $('#resetFilters').hidden=!filtered;
-    $('#total').textContent=rows.length?rows.length.toLocaleString('en-IN'):'';
     const summary=$('#matchSummary');
-    summary.hidden=!discover||welcome;
+    summary.hidden=!discover;
     if(!summary.hidden){
       summary.textContent=(searching?'Checking '+checked+' of '+activeBoards+' boards. ':'')+
         (review?'These jobs need more information before we can score them.':rows.length+' matching '+(rows.length===1?'job':'jobs')+' in India.');
@@ -1263,8 +1276,8 @@ footer .link{font-size:13px}
       }else if(resume&&pending.length){
         empty.textContent='These openings need more details for a fit score.';action('Review jobs',()=>goTab('review'));
       }else{
-        empty.textContent=resume?'No matching openings yet. Check your job title and skills or search the sites below.':'No openings found on the connected boards right now.';
-        action(resume?'Edit profile':'Refresh jobs',resume?showResume:refreshSources);
+        empty.textContent='No matching openings yet. Check your job title and skills or search the sites below.';
+        action('Edit profile',showResume);
       }
       host.append(empty);return;
     }
@@ -1317,6 +1330,11 @@ footer .link{font-size:13px}
     $('#updated').textContent=DATA.updated?'Feed updated '+new Date(DATA.updated).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST':'';
     const welcome=page==='all'&&!resume;
     $('#intro').hidden=!welcome;
+    $('#workspace').classList.toggle('starting',welcome);
+    $('#privacy').hidden=!welcome;
+    $('#useSaved').hidden=!welcome||!savedProfile;
+    $('#searchBtn').hidden=welcome||(!resume&&!tracked().length&&!saved().length);
+    $('#bell').hidden=!resume;
     const sites=$('#searchLinks');sites.hidden=page!=='all'||!resume;
     if(!sites.hidden){
       const role=encodeURIComponent(resume.role);
@@ -1325,10 +1343,10 @@ footer .link{font-size:13px}
         el('a',{target:'_blank',rel:'noreferrer',href:'https://in.indeed.com/jobs?q='+role+'&l=India'},'Indeed'),
         el('a',{target:'_blank',rel:'noreferrer',href:'https://www.naukri.com/'+resume.role.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-jobs'},'Naukri'));
     }
-    $('#list').classList.toggle('home',home);$('#overview').hidden=!home;$('#list').hidden=stats;$('#insights').hidden=!stats;
+    $('#list').classList.toggle('home',home);$('#overview').hidden=!home;$('#list').hidden=stats||welcome;$('#insights').hidden=!stats;
     document.querySelectorAll('[data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
     if(home){drawCal();drawActivity()}
-    if(stats)insights();else drawList();
+    if(stats)insights();else if(!welcome)drawList();else $('#jobRows').replaceChildren();
   }
   const indiaPlace=/\b(?:india|bengaluru|bangalore|hyderabad|gurugram|gurgaon|noida|delhi|mumbai|pune|chennai|ahmedabad|kolkata|jaipur|kochi|chandigarh|indore|bhubaneswar|thiruvananthapuram|mohali|vadodara|nagpur|visakhapatnam|coimbatore|mysuru|mysore|thane|goa|surat|lucknow|rajkot|madurai|kozhikode|trivandrum|ernakulam|bhopal|vijayawada|karnataka|telangana|maharashtra|tamil nadu|kerala|gujarat|uttar pradesh|west bengal|andhra pradesh|rajasthan|haryana|odisha|madhya pradesh|assam|delhi ncr)\b/i;
   function indiaJob(j,jd) {
@@ -1480,10 +1498,10 @@ footer .link{font-size:13px}
     return {fit:matched.length/skills.length,why,matched,missing,minimum};
   }
   const profileKey='profile';
-  let feed={jobs:[]},employers=[],catalog=[],pending=[],resume=null;
+  let feed={jobs:[]},employers=[],catalog=[],pending=[],resume=null,savedProfile=null;
   try{
     const p=JSON.parse(storage.getItem(profileKey));
-    if(p?.role&&Array.isArray(p.skills))resume=p;
+    if(typeof p?.role==='string'&&p.role.trim()&&Array.isArray(p.skills)&&p.skills.length)savedProfile=p;
   }catch{}
   const experienceYears=()=>resume&&resume.years!==''?Number(resume.years):null;
   const picker=$('#resumeFile'),dropZone=$('#chooseResume'),fileStatus=$('#fileStatus');
@@ -1519,9 +1537,14 @@ footer .link{font-size:13px}
     const next={role,years,skills};
     try{storage.setItem(profileKey,JSON.stringify(next))}
     catch{fileMessage('Could not save this profile. Check browser storage.',true);return}
-    resume=next;
+    savedProfile=next;
+    startMatching();
+  }
+  function startMatching(){
+    if(!savedProfile)return;
+    resume=savedProfile;
     profileSummary();
-    $('#prefs').close();
+    if($('#prefs').open)$('#prefs').close();
     employers=[];feed={jobs:[]};
     refresh();
     navigate('all');
@@ -1555,16 +1578,16 @@ footer .link{font-size:13px}
   function showResume(){
     if(sheet.open)sheet.close();if(quick.open)quick.close();
     $('#syncState').textContent='Your file stays on this device. Only your job title, skills and experience are saved to this profile.';
-    populate(resume);
+    populate(savedProfile);
     $('#manualFields').open=!!resume;
-    $('#manualFields summary').textContent=resume?'Your job profile':'Enter your details manually';
+    $('#manualFields summary').textContent=savedProfile?'Your job profile':'Enter your details manually';
     $('#prefs').showModal();
     $('#chooseResume').focus();
   }
   $('#matchProfile').onclick=showResume;
   $('#profile').onclick=()=>{
     openSheet('My workspace');
-    body.append(el('strong',{},resume?.role||'Your job profile'),
+    body.append(el('strong',{},savedProfile?.role||'Your job profile'),
       el('p',{},'Your profile, saved jobs, notes and applications are stored in this browser. Use a separate browser profile on a shared computer. Your records do not sync across devices.'),
       button('Edit profile',showResume),el('hr'),button('Clear this workspace',()=>{
         if(!confirm('Remove this profile, saved jobs, notes and applications from this browser?'))return;
@@ -1595,6 +1618,7 @@ footer .link{font-size:13px}
   for(const name of ['dragover','drop'])document.addEventListener(name,event=>{
     if(event.dataTransfer?.types.includes('Files'))event.preventDefault();
   });
+  $('#useSaved').onclick=startMatching;
   $('#begin').onclick=showResume;
   $('#manual').onclick=()=>{
     showResume();$('#manualFields').open=true;$('#jobTitle').focus();
@@ -1768,15 +1792,14 @@ footer .link{font-size:13px}
     const jobs=[];
     for(const row of rows){
       const role=clean(row.title||row.text);
-      if(!role||row.isListed===false||(profile&&!targetRole(role,profile.role)))continue;
+      if(!role||row.isListed===false||!targetRole(role,profile.role))continue;
       const location=clean(source==='greenhouse'?row.location?.name:source==='lever'?row.categories?.location:
         [row.location,...(row.secondaryLocations||[]).map(x=>x.location)].filter(Boolean).join(', '));
       const url=row.absolute_url||row.hostedUrl||row.jobUrl;
       if(!safe(url))continue;
-      if(profile&&!row.content&&source==='greenhouse'&&Number.isInteger(row.id)&&indiaJob({role,location},'')){
+      if(!row.content&&source==='greenhouse'&&Number.isInteger(row.id)&&indiaJob({role,location},'')){
         try{row.content=(await get('/'+row.id)).content}catch{}
       }
-      if(!profile&&!indiaJob({role,location},'')&&!/remote|worldwide|apac/i.test(location))continue;
       const description=clean(row.content||row.descriptionHtml||[row.descriptionPlain,...(row.lists||[]).map(i=>i.content),row.additionalPlain].filter(Boolean).join('\n\n'),true).slice(0,18000);
       if(!indiaJob({role,location},description))continue;
       const id=source+'-'+slug+'-'+(row.id||url);
@@ -1793,11 +1816,10 @@ footer .link{font-size:13px}
   }
   let searching=false,partial=false,controller=null,checked=0,received=0,activeBoards=0;
   async function refreshSources(){
+    if(!resume)return;
     controller?.abort();
     const current=controller=new AbortController(),profile=resume;
-    // Start with a cross-section on first visit. A personalised refresh checks every board.
-    const starter=new Set(['coherehealth','starrez','okta','mongodb','bitgo','razorpaysoftwareprivatelimited','pay2dc','tide','instead','zscaler','hackerrank','paytm','cred','deel','meesho','coursera']);
-    const queue=profile?boards.slice():boards.filter(b=>starter.has(b.slug)),results=new Map();
+    const queue=boards.slice(),results=new Map();
     activeBoards=queue.length;
     const cohort=profile?.role||'';
     let published=0;
@@ -1861,7 +1883,7 @@ footer .link{font-size:13px}
       if(page==='insights')insights();
     },100)
   });
-  themeLabel();refresh();refreshSources();
+  themeLabel();refresh();
 })();
 </script>
 </body>
