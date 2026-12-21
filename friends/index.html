@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="en" data-theme="forest">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jobplus | Find matches for your résumé</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+:root {
+  color-scheme:light;
+  --bg:#f5f7fb;--card:#fff;--card2:#f8f9fc;--line:#e4e8f0;--line2:#dce1eb;
+  --fg:#161f34;--second:#48546b;--mute:#65728a;--dim:#8491a8;
+  --acc:#295beb;--acc-soft:#eaf0ff;--grn:#0b976b;--org:#d88712;--red:#d74a55;
+  --ind:#815ad8;--teal:#06949a;--pur:#9a50c9;--grid:#e5eaf3;--dot:#d9e1ed;
+  --side:232px;--gutter:clamp(22px,2.7vw,48px);--lift:0 2px 4px #15284c04,0 1px 2px #15284c04
+}
+[data-theme=midnight] {
+  color-scheme:dark;
+  --bg:#10131d;--card:#191e2b;--card2:#1e2433;--line:#2b3142;--line2:#383f53;--fg:#f1f4ff;
+  --second:#cad2e4;--mute:#a1adc4;--dim:#8795ac;--acc:#8eacff;--acc-soft:#263659;--grn:#5cd3ac;
+  --red:#ff9099;--org:#f7bc6a;--ind:#b99afa;--grid:#30394e;--dot:#39425d
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.48 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.015em}
+button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button,a,select,summary{cursor:pointer}
+button,a{touch-action:manipulation}
+button{border:0;padding:0;background:none}
+a{color:var(--acc);text-decoration:none}
+button:disabled{opacity:.5;cursor:default}
+button:hover:not(:disabled),a:hover{color:var(--acc)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+h1,h2,p,hr{margin:0}
+h1{font-size:clamp(26px,2.2vw,33px);line-height:1.2;letter-spacing:-.044em;font-weight:680}
+h2{font-size:17px;font-weight:650;letter-spacing:-.032em;line-height:1.35}
+strong,b{font-weight:610}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+svg{display:block}
+.ico,.ui-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.iconBtn,.action,.link,.country,.row,.bar,.barEnd,.quickTop,.brand,.searchBtn,.searchField,.mast,.toolbar,.listHead,.listFoot,footer,.arrows,.calfoot,.cell,.tabs,.actions{display:flex;align-items:center;gap:10px}
+.row,.mast,.listHead,.listFoot,footer{justify-content:space-between}
+.iconBtn{justify-content:center;height:34px;width:34px;border-radius:8px;color:var(--second);flex:none}
+.iconBtn:hover:not(:disabled){background:var(--card2)}
+.action,.link{justify-content:center;font-weight:550;gap:7px;font-size:13px;white-space:nowrap}
+.action{background:var(--card);border:1px solid var(--line2);padding:0 15px;height:38px;border-radius:9px;box-shadow:var(--lift)}
+.link{color:var(--acc)}
+.link:hover{text-decoration:underline}
+.action.primary,#setup #scoreNow{background:#305ded;color:white;border:1px solid #2452e7;box-shadow:0 2px 3px #1547c31a,inset 0 1px 0 #ffffff1f}
+.action.primary:hover:not(:disabled),#setup #scoreNow:hover:not(:disabled){background:#234bd6;color:white}
+.action .ico{width:17px;height:17px;stroke-width:2}
+#sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:0 16px;overflow:auto;z-index:8}
+.brand{height:77px;flex:none;font-size:24px;font-weight:750;letter-spacing:-.055em;color:var(--fg);padding-left:10px}
+nav{display:grid;gap:5px;margin-top:17px}
+nav button{display:flex;align-items:center;gap:13px;color:var(--second);font-weight:510;font-size:14px;text-align:left;border-radius:9px;height:42px;padding:0 13px}
+nav button .ico{color:var(--mute)}
+nav button:hover{background:var(--card2)}
+nav button[aria-current=page]{background:var(--acc-soft);color:var(--acc);font-weight:610}
+nav button[aria-current=page] .ico{color:inherit;stroke-width:2}
+nav hr{margin:14px 9px}
+.counter{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;border-radius:6px;padding:1px 6px;background:var(--bg);color:var(--second);font-weight:600}
+.counter:empty{display:none}
+.sideEnd{margin-top:auto;padding-top:32px}
+.resumeCall{text-align:center;position:relative;border-radius:14px;padding:10px 14px 16px;margin:0 2px 22px;background:linear-gradient(145deg,var(--acc-soft),color-mix(in srgb,var(--acc-soft) 46%,var(--card)));border:1px solid color-mix(in srgb,var(--acc) 12%,var(--card))}
+.folder{width:120px;margin:0 auto 5px}
+.resumeCall strong{font-size:14px}
+.resumeCall p{font-size:12px;margin:5px 0 13px;line-height:1.5;color:var(--second)}
+.resumeCall button{width:100%;height:34px;font-size:12.5px;color:var(--acc);border-color:color-mix(in srgb,var(--acc) 25%,var(--card))}
+.resumeCall button:hover{background:var(--acc-soft)}
+#profile{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-top:1px solid var(--line);padding:20px 2px}
+#profile strong{font-size:12.5px;display:block;letter-spacing:-.025em}
+#profile small,.sub,.muted,footer,.why{font-size:12px;color:var(--mute)}
+#profile .ico{width:16px;margin-left:auto;color:var(--mute)}
+.avatar{font-size:13px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#dee6ff;color:#274aaf;font-weight:650}
+.content{margin-left:var(--side)}
+.bar{height:68px;background:var(--card);border-bottom:1px solid var(--line);padding:0 var(--gutter);gap:18px}
+#menu{margin-left:-7px}
+.searchBtn{font-size:13.5px;color:var(--mute);padding-left:20px;border-left:1px solid var(--line2);height:24px}
+.searchBtn kbd{font-family:inherit;font-size:11px;color:var(--mute);background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:2px 5px;margin-left:7px}
+.barEnd{margin-left:auto;gap:9px}
+.country{font-size:13px;font-weight:500;gap:6px;padding-right:18px;border-right:1px solid var(--line);color:var(--second)}
+.country .ico{width:16px}
+#shade{position:fixed;inset:0;background:#09133055;z-index:7}
+main{max-width:1500px;margin:auto;padding:30px var(--gutter)}
+#subtitle{margin-top:6px;font-size:13px;color:var(--mute)}
+#newApplication{height:40px;padding-inline:16px}
+.mast{margin-bottom:24px}
+.pair{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(315px,1fr);gap:20px;margin-bottom:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--lift);min-width:0}
+.pad,.activity,.calendar{padding:22px 24px}
+.activity,.calendar{display:flex;flex-direction:column}
+input,textarea,select{background:var(--card);border:1px solid var(--line2);padding:9px 11px;border-radius:8px;min-width:0;max-width:100%;color:var(--fg)}
+select{font-size:13px;min-height:34px;color:var(--second);padding:6px 28px 6px 11px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' stroke='%23748094' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+#period{font-size:12px;min-height:31px;font-weight:500}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 16px}
+.metrics button{text-align:left;display:flex;flex-direction:column;gap:5px;align-items:flex-start;padding-left:clamp(12px,1.8vw,36px);border-left:1px solid var(--line)}
+.metrics button:first-child{border:0;padding:0}
+.metrics span{color:var(--mute);font-size:12.5px;font-weight:490;display:flex;align-items:center;gap:7px}
+.metrics svg{width:15px;height:15px;stroke-width:2}
+.metrics b{font-size:28px;line-height:1.16;font-weight:630;letter-spacing:-.045em}
+#activityChart,.chart{position:relative;min-width:0;isolation:isolate}
+#activityChart{height:184px;flex:auto}
+#activityChart>svg{position:absolute;inset:0;overflow:visible}
+#activityChart text,.chart text{font-family:inherit;letter-spacing:0}
+.tip{background:var(--fg);color:var(--card);box-shadow:0 3px 12px #12213421;position:absolute;z-index:1;font-size:12px;pointer-events:none;padding:7px 10px;border-radius:7px;line-height:1.4;white-space:nowrap;transform:translate(-50%,-100%)}
+.arrows{gap:3px}
+.arrows .iconBtn{height:30px;width:29px;border:1px solid var(--line);border-radius:7px}
+.arrows .ico{width:15px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;justify-items:center;row-gap:4px;flex:auto;margin:15px -6px 14px}
+.dow{font-size:11.5px;font-weight:520;color:var(--mute);margin:1px 0 5px}
+.d{display:grid;place-items:center;font-size:13px;font-weight:480;width:32px;height:32px;border-radius:9px;font-variant-numeric:tabular-nums}
+.d.out{opacity:.38}
+.d.has{color:var(--acc);background:var(--acc-soft);font-weight:620}
+.d.today,.d:hover:not(:disabled){background:#315df1;color:white!important}
+.calfoot{border-top:1px solid var(--line);padding-top:14px;gap:7px;color:var(--mute);font-size:12px}
+.calfoot .ico{width:16px}
+.calfoot .link{margin-left:auto;font-size:12px}
+.listPanel{overflow:hidden}
+.listHead,.toolbar,.listFoot{padding:0 23px}
+.listHead{height:62px}
+.tabs{height:100%;gap:24px}
+.tabs button{height:100%;font-size:14px;font-weight:530;color:var(--mute);position:relative;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.tabs button[aria-pressed=true]{color:var(--acc);font-weight:610}
+.tabs button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;height:2px;background:var(--acc);border-radius:2px;left:0;right:0}
+.tabs button:hover{color:var(--fg)}
+.tabs .counter{margin:0}
+.toolbar{padding-block:4px 17px;flex-wrap:wrap}
+.searchField,.min{border-radius:8px;border:1px solid var(--line2);padding:0 10px;display:flex;align-items:center;height:36px;font-size:13px;color:var(--mute)}
+.min select{border:none;padding-right:24px;background-position:right 2px center}
+.searchField{flex:1;min-width:205px}
+.searchField input,.quickTop input{background:none;outline:none;border:none;padding:0;flex:1;font-size:13px}
+.searchField:focus-within{border-color:var(--acc)}
+.searchField svg{width:16px}
+.toolbar>select{height:36px;max-width:196px}
+.jobrow{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(160px,1.45fr) minmax(96px,.85fr) minmax(100px,.72fr) minmax(115px,.87fr) 34px;gap:16px;align-items:center;padding:13px 23px;font-size:13px;color:var(--second);border-top:1px solid var(--line);min-height:65px}
+.jobrow.head{background:var(--card2);color:var(--mute);font-weight:500;font-size:12px;min-height:39px;padding-block:9px}
+.jobrow:not(.head){cursor:pointer}
+.jobrow:not(.head):hover{background:var(--card2)}
+.cell{min-width:0;text-align:left;gap:11px;color:var(--fg);font-weight:590}
+.cell span:not(.logo),.ellipsis{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.logo{width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;border-radius:9px;letter-spacing:-.03em;font-weight:680;font-size:14px}
+.logo svg{width:100%;height:100%}
+.jobrow .role{font-weight:480;color:var(--fg)}
+.jobrow .role small{display:none}
+#matchSummary{font-size:12.5px;color:var(--mute);padding:0 22px 15px;line-height:1.6}
+#matchSummary .link{font-size:inherit;margin-left:7px}
+.fitInfo{margin:14px 0;padding:16px;background:var(--card2);border-radius:10px}
+.fitInfo h3{margin:0;font-size:17px;letter-spacing:-.03em}
+.fitInfo progress{accent-color:var(--acc);height:8px;width:100%;margin-top:10px}
+.fitInfo p{line-height:1.55;margin:5px 0 10px;overflow-wrap:anywhere}
+.fitInfo p:last-child{margin-bottom:0}
+@media(max-width:740px){#matchSummary{padding-inline:15px}}
+.badge{display:inline-flex;width:fit-content;max-width:100%;align-items:center;border-radius:6px;color:var(--tone,var(--acc));font-size:12px;font-weight:550;padding:4px 9px;background:color-mix(in srgb,var(--tone,var(--acc)) 10%,var(--card));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jobrow .iconBtn{color:var(--mute)}
+.iconBtn[data-saved=true]{color:var(--acc)}
+.iconBtn[data-saved=true] svg{fill:var(--acc)}
+.listFoot{padding-block:13px;color:var(--mute);font-size:12px;border-top:1px solid var(--line)}
+.empty{text-align:center;padding:48px 20px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.empty .action{margin:16px auto 0}
+footer{gap:16px;flex-wrap:wrap;margin-top:24px}
+dialog{width:min(510px,94vw);border:1px solid var(--line);border-radius:18px;padding:24px;color:var(--fg);background:var(--card);box-shadow:0 22px 72px #0a122e33;max-height:90dvh;overscroll-behavior:contain;overflow:auto}
+dialog::backdrop{background:rgb(11 21 43/.38)}
+body:has(dialog[open]){overflow:hidden}
+.dialogTitle{margin:0 0 17px}
+.dialogTitle h2{font-size:20px}
+#sheet{width:min(565px,95vw)}
+#sheetBody p{margin:12px 0;color:var(--second);font-size:13px;overflow-wrap:anywhere;white-space:pre-line}
+#sheetBody textarea{min-height:125px;resize:vertical}
+#sheetBody .cell{font-size:16px}
+#sheetBody .actions{margin-top:18px}
+.actions{flex-wrap:wrap}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fields label,#sheetBody>label,.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--second);font-weight:520}
+#sheetBody>label{margin-top:15px}
+.fields input,.fields select,#sheetBody textarea{font-size:14px;font-weight:400}
+.full{grid-column:1/-1}
+#sheetBody details{margin-top:16px}
+#sheetBody summary{font-size:13px;color:var(--acc);font-weight:550}
+#sheetBody textarea{width:100%;margin:10px 0;display:block}
+#sheetBody .statusEdit{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#quick{padding:0;margin:12vh auto auto;width:min(540px,95vw)}
+.quickTop{padding:14px 19px;border-bottom:1px solid var(--line)}
+.quickTop input{font-size:15px}
+#results{max-height:60vh;overflow:auto;padding:8px}
+.result{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:11px 8px;border-radius:9px}
+.result:hover{background:var(--card2)}
+.result span{min-width:0;overflow-wrap:anywhere}
+.result .badge{margin-left:auto;flex:none}
+.result small{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);font-size:13px;z-index:10;padding:11px 18px;background:var(--fg);color:var(--card);border-radius:10px;box-shadow:var(--lift);max-width:90vw}
+#setup{font-size:13px;line-height:1.55}
+#setup p{margin:14px 0 8px}
+#setup summary{font-weight:600;color:var(--fg)}
+#setup>summary{list-style:none;font-size:18px;letter-spacing:-.03em}
+#setup>summary small{font-weight:400;font-size:12px;display:block;letter-spacing:0;color:var(--mute)}
+#setup button,#setup input,#setup select{max-width:100%;margin:6px 6px 6px 0}
+#setup button:not(#chooseResume){padding:9px 13px;border:1px solid var(--line);border-radius:9px;font-weight:550}
+#dismiss{position:absolute;right:20px;top:18px;font-size:24px;color:var(--mute)}
+#setup details{border-top:1px solid var(--line);padding-top:15px;margin-top:14px}
+#setup details a{display:block;margin:7px 0}
+#mailStatus{font-size:12px;color:var(--acc);padding:5px 0!important;border:none!important}
+
+#setup #chooseResume .browse{color:var(--acc)}
+#setup #years{margin-left:8px}
+#setup #detected{line-height:1.6}
+#insights{display:grid;gap:20px}#fitSummary button{display:block;margin-top:14px}
+#insights .pair{margin-bottom:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#insights h2{margin-bottom:14px}
+#insights .seg{display:flex;gap:4px}
+.seg button{font-size:12px;padding:5px 8px;border-radius:6px}
+.seg button[aria-pressed=true]{background:var(--acc-soft);color:var(--acc)}
+.chart{height:250px;margin-top:8px}
+.mapwrap{display:grid;grid-template-columns:1fr 1fr;gap:25px}
+#cityList{max-height:232px;overflow:auto}
+.city,.stage{display:flex;align-items:center;width:100%;justify-content:space-between;gap:15px;padding:8px 0;font-size:13px;cursor:pointer}
+.stage span:first-child{width:138px;text-align:left}
+.stage span:nth-child(2){height:6px;flex:1;background:var(--bg);border-radius:5px}
+.stage i{display:block;height:6px;background:var(--acc);border-radius:5px}
+.city.hl{color:var(--acc)}
+body.slim .content{margin:0}
+body.slim #sidebar{display:none}
+@media(min-width:1051px){#shade{display:none}}
+@media(max-height:790px){.folder{width:78px}.sideEnd{padding-top:15px}.resumeCall{margin-bottom:12px}.brand{height:68px}nav{margin-top:10px;gap:3px}nav button{height:39px}nav hr{margin:9px}#profile{padding:15px 0}}
+@media(max-width:1220px){:root{--side:211px;--gutter:24px}#sidebar{padding-inline:11px}.calendar,.activity,.pad{padding:19px}.pair{gap:16px}.metrics button{padding-left:12px}.metrics span{font-size:12px;gap:5px}.jobrow{gap:10px;padding-inline:19px}.metrics svg{width:14px}.jobrow{grid-template-columns:1.15fr 1.26fr .9fr .8fr .92fr 30px}}
+@media(max-width:1050px){#sidebar{display:none;--side:235px}body.menuOpen #sidebar{display:flex}.content{margin:0}#menu{display:flex}}
+@media(max-width:850px){.pair{grid-template-columns:minmax(0,1fr) 292px}.metrics svg{display:none}.metrics button{padding-left:9px}.jobrow{grid-template-columns:1.25fr 1.45fr .9fr .85fr 30px}.jobrow .loc{display:none}.activity,.calendar{padding:17px}.tabs{gap:16px}.tabs button{font-size:13px}}
+@media(max-width:740px){
+:root{--gutter:16px}.pair,#insights .pair,.mapwrap{grid-template-columns:minmax(0,1fr)}.bar{height:58px;gap:10px}.barEnd{gap:1px}.country,.searchBtn kbd{display:none}.searchBtn{font-size:13px;padding-left:10px;gap:6px;white-space:nowrap}.searchBtn span span{display:none}
+main{padding-block:23px}.mast{margin-bottom:19px}#newApplication{padding:0 11px;font-size:12.5px;height:36px}#subtitle{font-size:12px;max-width:44vw}h1{font-size:24px}h2{font-size:16px}
+#overview{display:contents}main{display:flex;flex-direction:column;gap:16px}.mast{margin-bottom:2px}.calendar{order:4}.listPanel{order:3}footer{order:6;margin-top:2px;font-size:11px}.activity{order:2}.metrics b{font-size:23px}.metrics span{font-size:11.5px}.metrics{margin-top:18px}#activityChart{height:150px}.panel{border-radius:13px}.dow{font-size:12px}.d{width:34px;height:34px}
+.listHead,.toolbar,.listFoot{padding-inline:15px}.listHead{height:53px}.listHead .link{font-size:12px}.tabs{gap:15px;overflow-x:auto;scrollbar-width:none}.tabs button{font-size:12.5px}.tabs .counter{display:none}.tabs button:after{bottom:0}.tabs button{flex:none}.jobrow.head{display:none}
+.jobrow{grid-template-columns:36px minmax(0,1fr) auto 26px;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;padding:13px 14px}.jobrow .cell{display:contents}.jobrow .cell .logo{grid-row:1/3;grid-column:1}.jobrow .cell span:not(.logo){grid-row:2;grid-column:2;font-size:12px;font-weight:450;color:var(--mute)}.jobrow .role{grid-row:1;grid-column:2;color:var(--fg);font-weight:590}.jobrow .when{grid-row:2;grid-column:3;font-size:11px;text-align:right;color:var(--mute)}.jobrow .badge{grid-row:1;grid-column:3;justify-self:end;font-size:11px;padding:2px 6px;max-width:92px;display:block}.jobrow .iconBtn{grid-row:1/3;grid-column:4;width:28px}
+.toolbar{gap:8px;padding-top:5px}.searchField{flex-basis:100%;min-width:0}.searchField input{min-width:0;font-size:16px}.toolbar select{max-width:100%;font-size:12px}.toolbar>select{flex:1 1 42%;min-width:0}.min{white-space:nowrap;flex:none}.min select{width:auto}.fields{grid-template-columns:1fr}.field{gap:4px}.fields input,dialog textarea,dialog select{font-size:16px}dialog{padding:20px}#quick{margin-top:5vh}.chart{overflow:hidden}.quickTop input{font-size:16px}#toast{width:max-content}
+}
+@media(max-width:440px){.tabs button{font-size:12px}.tabs{gap:13px}.listPanel.home .tabs button:nth-child(3):not([aria-pressed=true]){display:none}.listHead{gap:6px}.metrics span{font-size:11px}.metrics button{padding-left:7px}#period{font-size:11px;padding-left:7px}.listHead .link{font-size:11.5px}.activity{padding:15px 13px}.metrics{grid-template-columns:1fr 1.12fr 1fr .75fr}.resumeCall{margin-top:20px}#newApplication .ico{width:15px}.mast #subtitle{max-width:48vw}}
+#setup #years{width:135px}
+#setup #chooseResume{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;max-width:100%;margin:16px 0 12px;padding:24px 12px;color:var(--fg);font:inherit;line-height:1.4;border:1px dashed var(--dim);border-radius:14px;background:var(--card2)}
+#chooseResume>*{pointer-events:none}
+#chooseResume svg{color:var(--acc);margin-bottom:4px}
+#chooseResume strong{font-weight:600;font-size:16px}
+#chooseResume .browse{color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#setup #chooseResume:hover,#setup #chooseResume.dragging{background:var(--acc-soft);border-color:var(--acc)}
+#setup #chooseResume.dragging{outline:2px solid var(--acc);outline-offset:-2px}
+#setup #chooseResume:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#setup button:disabled{cursor:default;opacity:.55}
+#setup #fileTypes,#setup #fileStatus{font-size:12px;color:var(--mute)}
+#setup #fileStatus{margin:0 0 10px;overflow-wrap:anywhere}
+#setup #fileStatus[data-error="true"]{color:var(--fg);font-weight:550}
+#setup #detected{margin:8px 0 14px}
+#allEmpty{margin:12px 0 0}
+
+#setup #chooseResume{margin:18px 0 14px}
+#setup summary::-webkit-details-marker{display:none}
+#setup #scoreNow{margin:0 0 12px}
+#setup #years{max-width:35%}
+#prefs .mailPane{display:none}
+#prefs.inbox .resumePane{display:none}
+#prefs.inbox .mailPane{display:block}
+#prefs.inbox #setup .mailPane>details{border:0;margin-top:0;padding:0}
+#prefs.inbox #setup .mailPane>details>summary{display:none}
+#activityChart{overflow:clip}
+#sheet .result strong{font-size:14px}
+@media(max-width:740px){.resumeCall{padding-block:10px}.resumeCall .folder{width:70px}}
+
+#setup label{display:block;font-weight:550;font-size:13px}
+#setup #skills,#setup #jobTitle{display:block;width:100%;font:inherit;font-weight:420;padding:10px 12px;border-radius:8px;border:1px solid var(--line2);color:var(--fg);background:var(--card2);margin:6px 0 13px}
+#setup #skills{min-height:72px;resize:vertical}
+#setup #years{margin:4px 0 0}
+#setup #chooseResume{padding:17px;margin:12px 0}
+#setup #scoreNow{width:100%;margin:4px 0 0}
+#setup #syncState{margin-top:8px}
+#profileLabel{max-width:136px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#intro{padding:36px clamp(20px,5vw,70px) 46px;text-align:center}
+#intro h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.035em;margin:8px 0 12px}
+#intro p{max-width:480px;margin:0 auto 24px;color:var(--second);line-height:1.65}
+#intro .action{margin:0 auto}
+#intro small{display:block;color:var(--mute);margin-top:20px;line-height:1.6}
+#intro svg{margin:auto;width:108px;display:block}
+#searchLinks{display:flex;flex-wrap:wrap;font-size:13px;gap:14px;align-items:center;color:var(--mute);padding:14px 22px;border-top:1px solid var(--line)}
+#searchLinks a{color:var(--acc);font-weight:550}
+@media(max-width:740px){#setup #skills,#setup #jobTitle,#setup #years{font-size:16px}#intro{padding:22px 16px 32px}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside id="sidebar" aria-label="Jobplus navigation">
+    <a href="#overview" class="brand" aria-label="Jobplus home">
+      <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#315cf5"/><path d="M7 21v1a7 7 0 1 0 14 0V8" fill="none" stroke="white" stroke-width="4.6" stroke-linecap="round"/><path d="M13 14h15" stroke="white" stroke-width="4.6" stroke-linecap="round"/></svg>Jobplus
+    </a>
+    <nav aria-label="Workspace">
+      <button data-page="overview"><i data-icon="grid"></i>Overview</button>
+      <button data-page="all"><i data-icon="case"></i>Job matches<span class="counter" id="matchCount"></span></button>
+      <button data-page="saved"><i data-icon="bookmark"></i>Saved jobs</button>
+      <button data-page="applications"><i data-icon="layers"></i>Applications<span class="counter" id="appCount"></span></button>
+      <button data-page="insights"><i data-icon="bars"></i>Insights</button>
+      <hr>
+      <button id="resumeNav"><i data-icon="file"></i>My résumé</button>
+</nav>
+    <div class="sideEnd">
+      <div class="resumeCall">
+        <svg class="folder" viewBox="0 0 160 96" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="folderBack" x1="40" y1="26" x2="94" y2="92" gradientUnits="userSpaceOnUse"><stop stop-color="#497cff"/><stop offset="1" stop-color="#2042c8"/></linearGradient>
+            <linearGradient id="folderFront" x1="85" y1="34" x2="87" y2="89" gradientUnits="userSpaceOnUse"><stop stop-color="#80adff"/><stop offset=".35" stop-color="#5186ff"/><stop offset="1" stop-color="#2758e9"/></linearGradient>
+          </defs>
+          <g transform="rotate(-7 80 50)">
+            <path d="M39 30q0-6 6-6h20l7 7h40q6 0 6 6v38q0 7-7 7H46q-7 0-7-7Z" fill="url(#folderBack)"/>
+            <rect x="53" y="17" width="52" height="57" rx="4" transform="rotate(-6 53 17)" fill="#bdceff"/>
+            <g transform="rotate(15 84 38)">
+              <rect x="59" y="7" width="53" height="60" rx="4" fill="#fff" stroke="#d6e2ff"/>
+              <circle cx="71" cy="20" r="5" fill="#91adf7"/>
+              <path d="M81 18h20M81 23h13M67 32h36M67 38h28M67 44h33" stroke="#b6c8f6" stroke-width="2.7" stroke-linecap="round"/>
+            </g>
+            <path d="M40 77l7-32q1-5 6-5h67q6 0 5 6l-7 31q-1 6-8 6H46q-7 0-6-6" fill="url(#folderFront)" stroke="#84adff" stroke-width=".8"/>
+            <path d="M49 46h71" stroke="#adc6ff" stroke-width="1" opacity=".6"/>
+            <path d="M77 62h12m-6-6v12" stroke="#ebf3ff" stroke-width="3.2" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <strong id="resumeTitle">Get job matches</strong>
+        <p id="resumeDesc">Find jobs based on your skills and experience.</p>
+        <button id="matchProfile" class="action">Upload résumé</button>
+      </div>
+      <button id="profile" aria-label="Open profile settings"><span class="avatar" id="profileNumber"></span><span><strong>My workspace</strong><small id="profileLabel"></small></span><i data-icon="settings"></i></button>
+    </div>
+  </aside>
+  <button id="shade" hidden aria-label="Close navigation"></button>
+  <div class="content">
+    <header class="bar">
+      <button class="iconBtn" id="menu" aria-label="Toggle navigation" aria-controls="sidebar"><i data-icon="panel"></i></button>
+      <button class="searchBtn" id="searchBtn"><i data-icon="search"></i><span>Search<span> jobs or companies</span></span><kbd>Ctrl K</kbd></button>
+      <div class="barEnd">
+        <span class="country"><i data-icon="pin"></i>India</span>
+        <button id="reloadJobs" class="iconBtn" title="Refresh job feeds" aria-label="Refresh job feeds"><i data-icon="refresh"></i></button>
+        <button id="theme" class="iconBtn" aria-label="Switch theme"></button>
+        <button id="bell" class="iconBtn" title="Notifications" aria-label="Notifications"><i data-icon="bell"></i></button>
+      </div>
+    </header>
+    <main>
+      <div class="mast">
+        <div><h1 id="title">Overview</h1><p id="subtitle"></p></div>
+        <button class="primary action" id="newApplication"><i data-icon="plus"></i><span>Add application</span></button>
+      </div>
+      <section id="overview" class="pair">
+        <article class="panel activity">
+          <div class="row"><h2>Application activity</h2><select id="period" aria-label="Activity period"><option value="7">Last 7 days</option><option value="10" selected>Last 10 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></div>
+          <div class="metrics" id="metrics"></div>
+          <div id="activityChart"></div>
+        </article>
+        <article class="panel calendar">
+          <div class="row"><h2 id="calTitle"></h2><div class="arrows"><button class="iconBtn" aria-label="Previous month" id="prev"><i data-icon="left"></i></button><button class="iconBtn" aria-label="Next month" id="next"><i data-icon="right"></i></button></div></div>
+          <div class="cal" id="cal"></div>
+          <div class="calfoot"><i data-icon="calendar"></i><span id="calSum"></span><button id="today" class="link">Today</button></div>
+        </article>
+      </section>
+      <section id="intro" class="panel" hidden><svg class="folder" viewBox="0 0 160 96" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="introBack" x1="40" y1="26" x2="94" y2="92" gradientUnits="userSpaceOnUse"><stop stop-color="#497cff"/><stop offset="1" stop-color="#2042c8"/></linearGradient>
+            <linearGradient id="introFront" x1="85" y1="34" x2="87" y2="89" gradientUnits="userSpaceOnUse"><stop stop-color="#80adff"/><stop offset=".35" stop-color="#5186ff"/><stop offset="1" stop-color="#2758e9"/></linearGradient>
+          </defs>
+          <g transform="rotate(-7 80 50)">
+            <path d="M39 30q0-6 6-6h20l7 7h40q6 0 6 6v38q0 7-7 7H46q-7 0-7-7Z" fill="url(#introBack)"/>
+            <rect x="53" y="17" width="52" height="57" rx="4" transform="rotate(-6 53 17)" fill="#bdceff"/>
+            <g transform="rotate(15 84 38)">
+              <rect x="59" y="7" width="53" height="60" rx="4" fill="#fff" stroke="#d6e2ff"/>
+              <circle cx="71" cy="20" r="5" fill="#91adf7"/>
+              <path d="M81 18h20M81 23h13M67 32h36M67 38h28M67 44h33" stroke="#b6c8f6" stroke-width="2.7" stroke-linecap="round"/>
+            </g>
+            <path d="M40 77l7-32q1-5 6-5h67q6 0 5 6l-7 31q-1 6-8 6H46q-7 0-6-6" fill="url(#introFront)" stroke="#84adff" stroke-width=".8"/>
+            <path d="M49 46h71" stroke="#adc6ff" stroke-width="1" opacity=".6"/>
+            <path d="M77 62h12m-6-6v12" stroke="#ebf3ff" stroke-width="3.2" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <h2>Find jobs that fit your résumé</h2>
+        <p>Upload your résumé to identify your role and skills. Jobplus checks openings in India, including remote and hybrid jobs, and ranks them by skill match.</p>
+        <button id="begin" class="primary action">Upload résumé</button>
+        <small>PDF, DOC, DOCX or TXT up to 10 MB<br>Your file is read on this device. You can also enter your details manually.</small>
+      </section>
+      <section id="list" class="panel listPanel">
+        <div class="listHead">
+          <div class="tabs" id="tabs"></div>
+          <button id="viewAll" class="link">View all</button>
+        </div>
+        <div class="toolbar" id="filters" hidden>
+          <label class="searchField"><i data-icon="search"></i><input id="query" aria-label="Filter roles by company, title or location" type="search" placeholder="Filter by role, company or city"></label>
+          <select id="stage" aria-label="Application status"></select>
+          <select id="city" aria-label="Location"></select>
+          <select id="mode" aria-label="Work mode"><option value="">All work modes</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select>
+          <label class="min" id="minFilter">Min. fit<select id="cutoff" aria-label="Minimum fit"><option value="0">Any</option><option value="0.5">50%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option></select></label>
+        </div>
+        <div id="matchSummary" hidden role="status"></div>
+        <div id="jobRows"></div>
+        <div class="listFoot" id="listFoot" hidden></div><div id="searchLinks" hidden></div>
+      </section>
+      <section id="insights" hidden>
+        <div class="panel pad"><div class="row"><h2>Résumé fit</h2><div class="seg" id="fitSeg"><button data-f="all">All</button><button data-f="scored" aria-pressed="true">Open</button><button data-f="strong">80%+</button></div></div><p class="muted" id="fitSummary"></p><div class="chart" id="fitChart"></div></div>
+        <div class="pair"><div class="panel pad"><h2>Applications by stage</h2><div id="stages"></div></div>
+        <div class="panel pad"><h2 id="modeTitle">Working arrangements</h2><div id="modes"></div></div></div>
+        <div id="matchLocations" class="panel pad"><h2>Job locations</h2><div class="mapwrap"><div id="map" class="chart"></div><div><p class="muted"><span id="kCities"></span> cities with matches</p><div id="cityList"></div></div></div></div>
+      </section>
+      <footer><span id="boardState" role="status">Checking employer boards…</span><span id="updated"></span><span id="liveState" hidden></span></footer>
+    </main>
+  </div>
+</div>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="row dialogTitle"><h2 id="sheetTitle"></h2><button class="iconBtn" id="closeSheet" aria-label="Close details"><i data-icon="x"></i></button></div><div id="sheetBody"></div></dialog>
+<dialog id="quick" aria-label="Search jobs"><div class="quickTop"><i data-icon="search"></i><input autocomplete="off" type="search" id="quickSearch" aria-label="Search jobs or companies" placeholder="Search jobs, companies or cities"><button aria-label="Close search" class="iconBtn" id="quickClose"><i data-icon="x"></i></button></div><div id="results"></div></dialog>
+<div id="toast" hidden role="status"></div>
+  <dialog id="prefs" aria-labelledby="prefTitle"><button aria-label="Close settings" id="dismiss">×</button>  <div id="setup">
+    <h2 id="prefTitle">My résumé</h2><p id="syncState" class="muted" role="status"></p><div class="resumePane">
+    <input hidden type="file" id="resumeFile" aria-label="Select a résumé file" accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+    <button type="button" id="chooseResume" aria-labelledby="uploadTitle uploadHint" aria-describedby="fileTypes">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 17V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M2 18l3-8h17l-3 9a2 2 0 0 1-2 1H4a2 2 0 0 1-2-2Z"/></svg>
+      <strong id="uploadTitle">Upload résumé</strong>
+      <span id="uploadHint"><span class="browse">Browse from PC</span> or drag and drop</span>
+      <span id="fileTypes">PDF, DOC, DOCX or TXT up to 10 MB</span>
+    </button>
+    <p id="fileStatus" role="status" aria-live="polite"></p>
+    <label for="jobTitle">Target job title</label>
+    <input type="text" id="jobTitle" maxlength="100" autocomplete="off">
+    <label for="skills">Skills, separated by commas</label>
+    <textarea id="skills" rows="3" maxlength="3500"></textarea>
+    <label for="years">Years of relevant experience</label>
+    <input type="number" min="0" max="80" step="any" id="years">
+    <p id="detected" class="why"></p>
+    <button id="scoreNow">Update matches</button>
+  </div></div>
+</dialog>
+<script>
+(() => {
+  const slot=new URLSearchParams(location.search).get('space');
+  if(!/^(?:0[1-9]|10)$/.test(slot)){
+    document.body.replaceChildren();
+    const main=document.createElement('main'),msg=document.createElement('h1');
+    msg.textContent='Open your Jobplus workspace link';
+    main.append(msg,'Use the full link you received for this pilot.');document.body.append(main);return;
+  }
+  const prefix='jobplus:friends:'+slot+':';
+  const storage={
+    getItem(k){try{return localStorage.getItem(prefix+k)}catch{return null}},
+    setItem(k,v){localStorage.setItem(prefix+k,v)},
+    clear(){for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key)}
+  };
+  if(storage.getItem('theme')==='midnight')document.documentElement.dataset.theme='midnight';
+  const SEED={jobs:[]};
+  const STAGES = ['Not applied','Started','Applied','Viewed by recruiter','Shortlisted','Interview','Final round','Offer','Rejected','No response (2+ weeks)'];
+  const SHORT = {Started:'Started','Not applied':'Not applied','Applied':'Applied','Viewed by recruiter':'Viewed','Shortlisted':'Short-listed','Interview':'Interview','Final round':'Final','Offer':'Offer','Rejected':'Rejected','No response (2+ weeks)':'No reply'};
+  const CITY = {Hyderabad:[78.49,17.39],Bengaluru:[77.59,12.97],Bangalore:[77.59,12.97],Gurugram:[77.03,28.46],Gurgaon:[77.03,28.46],Mumbai:[72.88,19.08],Noida:[77.39,28.54],Pune:[73.86,18.52],Chennai:[80.27,13.08],Delhi:[77.21,28.61],'New Delhi':[77.21,28.61],Ahmedabad:[72.57,23.02],Kolkata:[88.36,22.57],Jaipur:[75.79,26.91],Kochi:[76.27,9.93],Chandigarh:[76.78,30.73],Indore:[75.86,22.72],Coimbatore:[76.96,11.02],Bhubaneswar:[85.82,20.30],Thiruvananthapuram:[76.94,8.52],Mohali:[76.72,30.70],Vadodara:[73.18,22.31],Nagpur:[79.09,21.15],Visakhapatnam:[83.22,17.69]};
+  const INDIA = [[68.2,23.7],[70.0,20.9],[72.6,21.0],[72.8,19.0],[73.5,16.0],[74.8,12.8],[76.3,9.5],[77.5,8.1],[78.2,8.9],[79.8,10.3],[80.3,13.1],[80.2,15.8],[82.3,16.6],[84.9,19.2],[86.9,21.0],[88.6,21.6],[89.0,22.0],[88.8,26.3],[92.0,26.8],[95.3,27.9],[97.3,28.3],[95.5,29.3],[92.0,27.8],[89.8,28.2],[88.1,27.9],[84.0,28.6],[80.9,30.2],[79.0,31.3],[78.7,32.5],[77.8,35.5],[76.5,35.0],[74.0,34.6],[73.8,33.2],[74.6,31.0],[73.4,29.9],[71.0,27.9],[70.0,26.6],[70.3,25.3],[68.8,24.3]];
+  const PAL = ['--acc','--ind','--teal','--grn','--org','--pur','--red'];
+  const NS = 'http://www.w3.org/2000/svg';
+  const C = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const LS = 'tracker';
+  let DATA = SEED, local = {};
+  try { local = JSON.parse(storage.getItem(LS) || '{}') || {}; } catch (e) { local = {}; }
+
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, attrs = {}, text) => { const n = document.createElement(tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; };
+  const sv = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+  const pct = (v) => v == null ? '—' : Math.round(v * 100) + '%';
+  const safe = (u) => /^https?:\/\//.test(u || '') ? u : null;
+  const initials = (s) => s.replace(/\(.*?\)/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const hue = (s) => { const v = 'var(' + PAL[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.length] + ')'; return `background:color-mix(in srgb, ${v} 14%, transparent);color:${v}`; };
+
+  const status = (j) => local[j.id]?.status || j.status || 'Not applied';
+  const save = () => { try{storage.setItem(LS, JSON.stringify(local))}catch{toast('Browser storage is full. Changes will only last for this session.')} };
+
+
+  function tipFor(host) { let t = host.querySelector('.tip'); if (!t) { t = el('div', {class: 'tip', hidden: ''}); host.appendChild(t); } return t; }
+  function showTip(host, x, y, html) { const t = tipFor(host); t.replaceChildren(...html); t.hidden = false; t.style.left = x + 'px'; t.style.top = y + 'px'; }
+  function hideTip(host) { const t = host.querySelector('.tip'); if (t) t.hidden = true; }
+  const line = (b, s) => { const d = el('div'); if (b) d.appendChild(el('b', {style: 'font-weight:500'}, b)); if (s) d.appendChild(el('div', {style: 'color:var(--mute)'}, s)); return d; };
+
+  // smooth path (monotone-ish cardinal)
+  function smooth(pts) {
+    if (pts.length < 2) return pts.length ? `M${pts[0][0]},${pts[0][1]}` : '';
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, t = 0.18;
+      d += ` C${p1[0] + (p2[0] - p0[0]) * t},${p1[1] + (p2[1] - p0[1]) * t} ${p2[0] - (p3[0] - p1[0]) * t},${p2[1] - (p3[1] - p1[1]) * t} ${p2[0]},${p2[1]}`;
+    }
+    return d;
+  }
+
+  let fitMode = 'scored';
+  function drawFit() {
+    const host = $('#fitChart'); host.replaceChildren();
+    let rows = DATA.jobs.filter(j=>typeof j.fit==='number' && (fitMode==='all'||status(j)==='Not applied'));
+    if (fitMode === 'strong') rows = rows.filter(j=>j.fit >= 0.8);
+    const summary=$('#fitSummary');
+    $('#fitSeg').hidden=!DATA.jobs.some(j=>typeof j.fit==='number');
+    host.hidden=!rows.length;
+    if(!rows.length){
+      summary.textContent=!resume?'Upload a résumé to see how your skills compare with job requirements.':fitMode==='strong'?'No open roles meet the 80% threshold.':'No scored roles in this view.';
+      summary.append(button(resume?'View jobs':'Upload résumé',resume?()=>navigate('all'):showResume,'action'));
+      return;
+    }
+    summary.textContent=rows.length+(rows.length===1?' role':' roles')+' with an average fit of '+pct(rows.reduce((a,j)=>a+j.fit,0)/rows.length);
+    rows.sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1));
+    const W = host.clientWidth || 600, H = host.clientHeight || 230, m = {l: 30, r: 14, t: 34, b: 26};
+    const svg = sv('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Fit score for each role, highest first'});
+    const defs = sv('defs');
+    const acc = C('--acc');
+    defs.innerHTML = `<linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${acc}" stop-opacity=".22"/><stop offset="1" stop-color="${acc}" stop-opacity="0"/></linearGradient>`;
+    svg.appendChild(defs);
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const lo = 0, hi = 1;
+    const x = (i) => m.l + (rows.length <= 1 ? iw / 2 : (i / (rows.length - 1)) * iw);
+    const y = (v) => m.t + ih - ((Math.max(lo, v) - lo) / (hi - lo)) * ih;
+    for (const v of [0, 0.2, 0.4, 0.6, 0.8, 1]) {
+      svg.appendChild(sv('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: C('--grid')}));
+      const t = sv('text', {x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', fill: C('--dim'), 'font-size': 11}); t.textContent = Math.round(v * 100); svg.appendChild(t);
+    }
+    const ty = y(0.8); const tl = sv('text', {x: W - m.r, y: ty - 6, 'text-anchor': 'end', fill: C('--grn'), 'font-size': 11, 'font-weight': 500}); tl.textContent = 'strong match'; svg.appendChild(tl);
+    const pts = rows.map((r, i) => [x(i), y(r.fit ?? 0.7)]);
+    const path = smooth(pts);
+    svg.appendChild(sv('path', {d: path + ` L${pts.at(-1)[0]},${m.t + ih} L${pts[0][0]},${m.t + ih} Z`, fill: 'url(#ga)'}));
+    svg.appendChild(sv('path', {d: path, fill: 'none', stroke: acc, 'stroke-width': 2.5, 'stroke-linecap': 'round'}));
+    const avg = rows.reduce((s, r) => s + (r.fit ?? 0.7), 0) / rows.length;
+    svg.appendChild(sv('line', {x1: m.l, x2: W - m.r, y1: y(avg), y2: y(avg), stroke: C('--org'), 'stroke-width': 1.5, 'stroke-dasharray': '4 4'}));
+    rows.forEach((r, i) => {
+      if(i % Math.ceil(rows.length/Math.max(1,Math.floor(iw/35))))return;
+      const lab = sv('text', {x: x(i), y: H - 6, 'text-anchor': 'middle', fill: C('--dim'), 'font-size': 10.5}); lab.textContent = i + 1; svg.appendChild(lab);
+    });
+    const cur = sv('line', {y1: m.t, y2: m.t + ih, stroke: C('--dim'), 'stroke-dasharray': '3 3', opacity: 0});
+    const dot = sv('circle', {r: 5.5, fill: C('--card'), stroke: acc, 'stroke-width': 3, opacity: 0});
+    svg.append(cur, dot);
+    const hit = sv('rect', {x: m.l - 10, y: 0, width: iw + 20, height: H, fill: 'transparent'});
+    hit.addEventListener('pointermove', (ev) => {
+      const bx = svg.getBoundingClientRect(); const px = ev.clientX - bx.left;
+      let i = rows.length <= 1 ? 0 : Math.round(((px - m.l) / iw) * (rows.length - 1)); i = Math.max(0, Math.min(rows.length - 1, i));
+      const r = rows[i];
+      cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); cur.setAttribute('opacity', 1);
+      dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(r.fit ?? 0.7)); dot.setAttribute('opacity', 1);
+      showTip(host, x(i), y(r.fit ?? 0.7) - 6, [line(r.company + ' · ' + (r.fit == null ? 'not scored' : pct(r.fit)), r.role)]);
+    });
+    hit.addEventListener('pointerleave', () => { cur.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); hideTip(host); });
+    svg.appendChild(hit);
+    host.appendChild(svg);
+  }
+
+  let calCursor = null;
+  function drawCal() {
+    const host = $('#cal'); host.replaceChildren();
+    const found = DATA.jobs.filter(j => j.foundOn && qualifies(j)).map(j => j.foundOn);
+    const applied = DATA.jobs.map(appliedDate).filter(Boolean);
+    const counts = {}, apc = {};
+    for (const d of found) counts[d] = (counts[d] || 0) + 1;
+    for (const d of applied) apc[d] = (apc[d] || 0) + 1;
+
+    if (!calCursor) { const ref = new Date(today()+'T12:00:00'); calCursor = new Date(ref.getFullYear(), ref.getMonth(), 1); }
+    const Y = calCursor.getFullYear(), M = calCursor.getMonth();
+    $('#calTitle').textContent = calCursor.toLocaleString('en-IN', {month: 'long', year: 'numeric'});
+    const first = new Date(Y, M, 1), lead = (first.getDay() + 6) % 7, days = new Date(Y, M + 1, 0).getDate();
+    const todayKey = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
+    for (const w of ['Mo','Tu','We','Th','Fr','Sa','Su']) host.appendChild(el('div', {class: 'dow'}, w));
+    for (let i = 0; i < lead; i++) host.appendChild(el('div', {class: 'd out'}, String(new Date(Y, M, i - lead + 1).getDate())));
+    let month = 0, amonth = 0;
+    for (let d = 1; d <= days; d++) {
+      const key = `${Y}-${String(M + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const total = counts[key] || 0, apps = apc[key] || 0;
+      month += total; amonth += apps;
+      const c = el('button', {type:'button',class:'d cal-day' + (total || apps ? ' has' : '') + (key === todayKey ? ' today' : ''), 'aria-label': key + ': ' + total + ' jobs found, ' + apps + ' applications'});
+      c.appendChild(document.createTextNode(String(d)));
+
+      c.title = total + ' jobs found · ' + apps + ' applications';
+      c.addEventListener('click', () => {
+        const rows = DATA.jobs.filter(j => (qualifies(j) && j.foundOn === key) || appliedDate(j) === key);
+        openJobDrawer(new Date(key + 'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long'}) + ' activity', 'Jobs found or applications recorded on this day', rows);
+      });
+      host.appendChild(c);
+    }
+    const tail = (7 - ((lead + days) % 7)) % 7;
+    for (let i = 1; i <= tail; i++) host.appendChild(el('div', {class: 'd out'}, String(i)));
+    $('#calSum').textContent=amonth+(amonth===1?' application':' applications')+' this month';
+  }
+  function moveCalendar(delta) { calCursor = new Date((calCursor || new Date()).getFullYear(), (calCursor || new Date()).getMonth() + delta, 1); drawCal(); }
+  function inPoly(x, y, p) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if (((p[i][1] > y) !== (p[j][1] > y)) && (x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0])) c = !c; } return c; }
+  let hlCity = null;
+  function drawMap() {
+    const matches=DATA.jobs.filter(qualifies);
+    const host = $('#map'); host.replaceChildren();
+    const W = host.clientWidth || 300, H = host.clientHeight || 280;
+    const lon0 = 67.5, lon1 = 98, lat0 = 6.5, lat1 = 36;
+    const s = Math.min(W / (lon1 - lon0), H / (lat1 - lat0));
+    const ox = (W - (lon1 - lon0) * s) / 2, oy = (H - (lat1 - lat0) * s) / 2;
+    const X = (lo) => ox + (lo - lon0) * s, Y = (la) => oy + (lat1 - la) * s;
+    const counts = {};
+    for (const j of matches) { const k = (j.city || '').trim(); if (CITY[k]) counts[k] = (counts[k] || 0) + 1; }
+    const svg = sv('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Map of India with roles by city: ' + Object.entries(counts).map(([k, v]) => k + ' ' + v).join(', ')});
+    const step = Math.max(6, s * 0.75);
+    for (let yy = oy; yy < H; yy += step * 0.87) {
+      const row = Math.round((yy - oy) / (step * 0.87));
+      for (let xx = ox + (row % 2 ? step / 2 : 0); xx < W; xx += step) {
+        const lo = lon0 + (xx - ox) / s, la = lat1 - (yy - oy) / s;
+        if (!inPoly(lo, la, INDIA)) continue;
+        let near = null, nd = 1e9;
+        for (const k in counts) { const d = Math.hypot(CITY[k][0] - lo, CITY[k][1] - la); if (d < nd) { nd = d; near = k; } }
+        const heat = near && nd < 1.2 + counts[near] * 0.35;
+        svg.appendChild(sv('circle', {cx: xx, cy: yy, r: step * 0.32, fill: heat ? (hlCity === near ? C('--org') : C('--acc')) : C('--dot'), opacity: heat ? (hlCity && hlCity !== near ? 0.35 : 0.9) : 1}));
+      }
+    }
+    for (const k in counts) {
+      const [lo, la] = CITY[k];
+      const g = sv('g');
+      g.appendChild(sv('circle', {cx: X(lo), cy: Y(la), r: 5 + counts[k] * 1.6, fill: 'none', stroke: C('--card'), 'stroke-width': 2}));
+      g.appendChild(sv('circle', {cx: X(lo), cy: Y(la), r: 3, fill: C('--card')}));
+      g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label','Show jobs in '+k);
+      g.addEventListener('pointermove', () => showTip(host, X(lo), Y(la) - 8, [line(k, counts[k] + (counts[k] === 1 ? ' role' : ' roles'))]));
+      g.addEventListener('pointerleave', () => hideTip(host));
+      const choose = () => { hlCity = k; drawCities(); openJobDrawer(k + ' jobs', 'Location · ' + k, matches.filter(j => (j.city||j.location||'').toLowerCase() === k.toLowerCase())); };
+      g.addEventListener('click', choose); g.addEventListener('keydown', e => {if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
+      svg.appendChild(g);
+    }
+    host.appendChild(svg);
+  }
+
+  function drawCities() {
+    const matches=DATA.jobs.filter(qualifies);
+    const host = $('#cityList'); host.replaceChildren();
+    const c = {}; for (const j of matches) { const k = j.city || j.location || 'Other'; c[k] = (c[k] || 0) + 1; }
+    const rows = Object.entries(c).sort((a, b) => b[1] - a[1]);
+    $('#kCities').textContent = rows.filter(([k]) => k !== 'Remote').length;
+    for (const [k, v] of rows) {
+      const d = el('div', {class: 'city' + (hlCity === k ? ' hl' : ''), tabindex: '0'});
+      const l = el('span'); l.append(el('span', {class: 'dot', style: k === 'Remote' ? 'background:var(--teal)' : ''}), document.createTextNode(k));
+      d.append(l, el('b', {style: 'font-weight:500'}, String(v)));
+      const on = () => { hlCity = k; drawMap(); host.querySelectorAll('.city').forEach((n) => n.classList.toggle('hl', n === d)); };
+      const off = () => { hlCity = null; drawMap(); d.classList.remove('hl'); };
+      const choose = () => openJobDrawer(k + ' jobs', 'Location · ' + k, matches.filter(j => (j.city||j.location||'').toLowerCase() === k.toLowerCase()));
+      d.addEventListener('click', choose); d.addEventListener('keydown', e => {if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
+      d.addEventListener('pointerenter', on); d.addEventListener('pointerleave', off); d.addEventListener('focus', on); d.addEventListener('blur', off);
+      host.appendChild(d);
+    }
+  }
+
+  const icons={
+    grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+    case:'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2M9 7V4h6v3M3 11q9 5 18 0M12 12v3',
+    layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+    bookmark:'M7 3h10q2 0 2 2v16l-7-5-7 5V5q0-2 2-2Z',
+    bars:'M4 20v-6h3v6zM11 20V9h3v11zM18 20V4h3v16z',
+    mail:'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 7l9 6 9-6',
+    file:'M6 2h8l5 5v13q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM13 2v6h6M8 12h7M8 16h5',
+    settings:'M9.5 3l.5-1h4l.6 2.5 2.8 1.6 2.4-.7 2 3.5-1.8 1.8v3l1.8 1.8-2 3.4-2.4-.7-2.8 1.6L14 22h-4l-.6-2.2-2.8-1.6-2.4.7-2-3.4L4 13.7v-3L2.2 9l2-3.5 2.4.7 2.8-1.6ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+    panel:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16',
+    search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
+    pin:'M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    refresh:'M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 15-3l2 4M3 14l2 4a8.5 8.5 0 0 0 15-3',
+    bell:'M5 10a7 7 0 0 1 14 0c0 4 1 5 2 7H3c1-2 2-3 2-7ZM10 20q2 3 4 0',
+    moon:'M20.5 15.5A9 9 0 0 1 8.5 3.5a9 9 0 1 0 12 12Z',
+    sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+    plus:'M12 5v14M5 12h14',x:'M6 6l12 12M6 18 18 6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',
+    calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4M16 3v4M3 10h18',
+    check:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',
+    message:'M3 6q0-2 2-2h14q2 0 2 2v10q0 2-2 2H9l-6 4ZM8 9h8M8 13h5',
+    offer:'M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3q0 7 5 7M17 5h4q0 7-5 7M12 14v6M8 21h8',
+    more:'M5 12h.1M12 12h.1M19 12h.1'
+  };
+  function icon(name){
+    const svg=sv('svg',{viewBox:'0 0 24 24',class:'ico','aria-hidden':true});
+    svg.append(sv('path',{d:icons[name], 'stroke-width':name==='more'?3:1.75}));
+    return svg;
+  }
+  document.querySelectorAll('[data-icon]').forEach(n=>n.replaceWith(icon(n.dataset.icon)));
+  const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
+  const pretty=(day,opts={day:'numeric',month:'short',year:'numeric'})=>day&&/^\d{4}-\d\d-\d\d$/.test(day)?new Date(day+'T12:00:00').toLocaleDateString('en-GB',opts):'—';
+  const appliedDate=j=>status(j)==='Started'||status(j)==='Not applied'?null:local[j.id]?.appliedOn||j.appliedOn;
+  const tracked=()=>DATA.jobs.filter(j=>status(j)!=='Not applied').sort((a,b)=>(appliedDate(b)||b.foundOn||'').localeCompare(appliedDate(a)||a.foundOn||''));
+  const matches=()=>DATA.jobs.filter(qualifies).sort((a,b)=>b.fit-a.fit||(b.foundOn||'').localeCompare(a.foundOn||''));
+  const saved=()=>catalog.filter(j=>local[j.id]?.saved);
+  const newest=()=>{const rows=matches(),day=rows.map(j=>j.foundOn||'').sort().at(-1);return rows.filter(j=>j.foundOn===day)};
+  const formatMode=j=>{
+    const text=[j.mode,j.location,j.role].join(' ');
+    if(/\bhybrid\b/i.test(text))return 'Hybrid';
+    if(/\bremote\b/i.test(text))return 'Remote';
+    if(/\b(?:office|on.?site)\b/i.test(text))return 'On-site';
+    const mode=j.description?.match(/\b(?:work (?:mode|model|arrangement)|location|this (?:role|position) is)\s*[:–-]?\s*(?:a |fully |an )?(remote|hybrid|on.?site)\b/i)?.[1];
+    return mode?(/^hybrid/i.test(mode)?'Hybrid':/^remote/i.test(mode)?'Remote':'On-site'):'Not specified';
+  };
+  const locationName=j=>j.city||j.location||'Not specified';
+  const titles={overview:'Overview',all:'Job matches',applications:'Applications',saved:'Saved jobs',insights:'Insights'};
+  const initial=location.hash.slice(1)||'all';
+  let page=initial==='new'?'all':Object.hasOwn(titles,initial)?initial:'overview';
+  let tab=initial==='new'?'new':page==='overview'?'applications':page,offset=0,toastTimer;
+  const sheet=$('#sheet'), body=$('#sheetBody'), quick=$('#quick');
+  function toast(message){
+    $('#toast').textContent=message;$('#toast').hidden=false;
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,3200);
+  }
+  function button(label,fn,cls='action'){
+    const b=el('button',{type:'button',class:cls},label);
+    b.onclick=fn;return b;
+  }
+  function openSheet(title){
+    closeMenu();
+    if(quick.open)quick.close();
+    $('#sheetTitle').textContent=title;
+    body.replaceChildren();
+    if(!sheet.open)sheet.showModal();
+    sheet.scrollTop=0;
+  }
+  $('#closeSheet').onclick=()=>sheet.close();
+  $('#quickClose').onclick=()=>quick.close();
+  for(const dialog of [sheet,quick,$('#prefs')])dialog.addEventListener('click',e=>{
+    if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}
+  });
+  const phone=()=>matchMedia('(max-width:1050px)').matches;
+  function closeMenu(){
+    document.body.classList.remove('menuOpen');
+    $('#shade').hidden=true;$('#menu').setAttribute('aria-expanded',String(!phone()&&!document.body.classList.contains('slim')));
+  }
+  $('#menu').onclick=()=>{
+    if(phone()){
+      document.body.classList.remove('slim');
+      document.body.classList.add('menuOpen');$('#shade').hidden=false;
+      $('#menu').setAttribute('aria-expanded','true');
+      $('nav button').focus();
+    }else {document.body.classList.toggle('slim');closeMenu();renderAll()}
+  };
+  $('#shade').onclick=closeMenu;
+  function navigate(next,sub=next){
+    page=next;tab=sub;offset=0;
+    if(page==='overview'&&sub==='overview')tab='applications';
+    for(const id of ['query','city','stage','mode'])$('#'+id).value='';
+    closeMenu(); if(sheet.open)sheet.close();if(quick.open)quick.close();
+    history.replaceState(null,'','#'+(sub==='new'?'new':page));
+    renderAll();window.scrollTo(0,0);
+  }
+  document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>navigate(b.dataset.page));
+  $('.brand').onclick=e=>{e.preventDefault();navigate('overview')};
+  function companyLogo(company){
+    const design={
+      'PhonePe':['#6035a1','white','पे'],'Jobgether':['#c0f570','#172711','jg'],'Navi':['#6138c7','white','n'],
+      'ADP':['#ed1c25','white','ADP'],'Gravia':['#141b2e','white','G'],'Cricbuzz.com':['#008778','white','cb'],
+      'Amazon':['#232f3e','white','a'],'TinyPal':['#ffe287','#24243c','tp'],'Nutrola':['#238156','white','N'],
+      'Cohere Health':['#17505d','white','C'],'Teradata':['#fb7033','white','t'],'Template.net':['#1649da','white','T']
+    };
+    const brand=Object.hasOwn(design,company)?design[company]:null;
+    if(!brand)return el('span',{class:'logo',style:hue(company),'aria-hidden':true},initials(company));
+    const [bg,fg,s]=brand;
+    const n=el('span',{class:'logo','aria-hidden':true,style:'background:'+bg+';color:'+fg+';font-size:'+(s.length===1?23:s==='ADP'?11:17)+'px;letter-spacing:-.06em;'+(company==='PhonePe'?'border-radius:50%':'')},s);
+    return n;
+  }
+  function chip(j){
+    const s=status(j), label=s==='Not applied'?(j.fit==null?'Needs review':pct(j.fit)+' fit'):s;
+    const tone=s==='Shortlisted'?'ind':s==='Interview'||s==='Final round'||s==='Offer'?'grn':s==='Rejected'?'red':s==='Not applied'&&j.fit==null?'org':s==='Started'||s.startsWith('No response')?'mute':'acc';
+    return el('span',{class:'badge',style:'--tone:var(--'+tone+')',title:label},label);
+  }
+  function result(j){
+    const b=button('',()=>details(j),'result');
+    const t=el('span');t.append(el('strong',{},j.role),el('small',{},j.company+' / '+locationName(j)));
+    b.append(companyLogo(j.company),t,chip(j));return b;
+  }
+  function openJobDrawer(title,subtitle,rows){
+    openSheet(title);body.append(el('p',{},subtitle));
+    if(!rows.length)body.append(el('p',{},'No activity for this selection.'));
+    rows.forEach(j=>body.append(result(j)));
+  }
+  function bookmark(j){
+    const on=!!local[j.id]?.saved;
+    const b=button('',e=>{
+      e.stopPropagation();
+      const entry=local[j.id]||={};
+      entry.saved=!on;entry.job={...j};save();renderAll();
+      if(sheet.open)details(j);
+      toast(on?'Removed from saved jobs':'Job saved');
+    },'iconBtn');
+    b.dataset.saved=String(on);b.setAttribute('aria-pressed',String(on));
+    b.title=(on?'Unsave ':'Save ')+j.role+' at '+j.company;b.setAttribute('aria-label',b.title);
+    b.append(icon('bookmark'));return b;
+  }
+  function selectOptions(s,values,placeholder){
+    const old=s.value;
+    s.replaceChildren();
+    if(placeholder)s.add(new Option(placeholder,''));
+    for(const v of values)s.add(new Option(v,v));
+    if(values.includes(old))s.value=old;
+  }
+  function details(j){
+    openSheet(j.role);
+    const top=el('div',{class:'row'}),company=el('div',{class:'cell'});
+    company.append(companyLogo(j.company),el('span',{},j.company));top.append(company,bookmark(j));
+    body.append(top,el('p',{},[j.location,formatMode(j),j.experience,j.source].filter(s=>s&&!/^(not stated|see listing|not specified)$/i.test(s)).join(' / ')));
+    const info=el('div',{class:'statusEdit'});info.append(chip(j));
+    if(appliedDate(j))info.append(el('span',{class:'muted'},'Applied '+pretty(appliedDate(j))));
+    body.append(info);
+    if(j.fit!=null&&j.matched){
+      const panel=el('section',{class:'fitInfo'});
+      const n=j.matched.length, total=n+j.missing.length;
+      panel.append(el('h3',{},pct(j.fit)+' résumé fit'),el('progress',{value:j.fit,max:1,'aria-label':'Résumé skill fit'}),
+        el('p',{},n+' of '+total+' recognised skills match. The percentage reflects skill overlap. Check the requirements before applying.'),
+        el('strong',{},'In your profile'),el('p',{},j.matched.join(', ')));
+      if(j.missing.length)panel.append(el('strong',{},'Not in your profile'),el('p',{},j.missing.join(', ')));
+      if(j.minimum!=null){
+        const years=experienceYears();
+        panel.append(el('p',{},'Experience required: '+j.minimum+'+ years. '+(years==null?'Your experience is unconfirmed.':'You have '+years+' years.')));
+        if(years==null)panel.append(button('Add experience',showResume));
+      }
+      body.append(panel);
+    }else if(j.why)body.append(el('p',{},j.why));
+    if(j.recruiterResponse)body.append(el('p',{},j.recruiterResponse));
+    if(j.watch&&!j.description)body.append(el('p',{},j.watch));
+    const actions=el('div',{class:'actions'}),url=safe(j.url);
+    if(url){
+      const a=el('a',{class:'action primary',target:'_blank',rel:'noopener noreferrer',href:url},status(j)==='Not applied'?'View & apply':'Open listing');
+      if(status(j)==='Not applied')a.onclick=()=>{sheet.close();update(j,'Started')};
+      actions.append(a);
+    }
+    if(!resume&&status(j)==='Not applied')actions.append(button('Upload résumé',showResume));
+    body.append(actions,el('hr'));
+    const edit=el('div',{class:'statusEdit'}),sel=el('select',{'aria-label':'Application status'});
+    selectOptions(sel,STAGES);sel.value=status(j);
+    edit.append(el('strong',{},'Status'),sel,button('Save status',()=>{sheet.close();update(j,sel.value);toast('Application status updated')}));
+    body.append(edit);
+    const jd=el('details'),area=el('textarea',{'aria-label':'Job description',placeholder:'Paste the full job description'});
+    area.value=local[j.id]?.jd||j.description||'';
+    jd.append(el('summary',{},area.value?'View or edit job description':'Add job description'),area,button('Save description',()=>{
+      const entry=local[j.id]||={};entry.jd=area.value.trim();entry.job={...j};save();sheet.close();refresh();toast('Job description updated');
+    }));
+    body.append(jd);
+    if(status(j)!=='Not applied'){
+      const notes=el('textarea',{'aria-label':'Application notes',placeholder:'Follow-up, contacts or next steps'});
+      notes.value=local[j.id]?.notes||'';
+      body.append(el('hr'),el('strong',{},'Private notes'),notes,button('Save notes',()=>{
+        const entry=local[j.id]||={};entry.job={...j};entry.notes=notes.value.trim();save();sheet.close();toast('Notes saved in this browser');
+      }));
+    }
+  }
+  $('#newApplication').onclick=()=>{
+    openSheet('Add application');
+    const form=el('form',{class:'fields'});
+    for(const [key,label,type,required] of [['company','Company','text',true],['role','Job title','text',true],['location','Location','text'],['mode','Work mode','select'],['appliedOn','Applied on','date',true],['status','Status','select'],['url','Listing URL (optional)','url']]){
+      const wrap=el('label',{class:key==='url'?'full':''},label);
+      const input=el(type==='select'?'select':'input',{name:key});
+      if(type==='select')selectOptions(input,key==='mode'?['Not specified','Remote','Hybrid','On-site']:STAGES.slice(2));
+      else input.type=type;
+      if(type==='date'){input.max=today();input.value=today()}
+      if(required){input.required=true;if(type==='text')input.pattern='.*\\S.*'}
+      if(type==='url')input.pattern='https?://.+';
+      wrap.append(input);form.append(wrap);
+    }
+    const bar=el('div',{class:'actions full'});
+    bar.append(el('button',{type:'submit',class:'primary action'},'Add application'),button('Cancel',()=>sheet.close()));
+    form.append(bar);body.append(form);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const j=Object.fromEntries(new FormData(form));j.company=j.company.trim();j.role=j.role.trim();
+      const linked=catalog.find(x=>j.url&&x.url===j.url);
+      if(linked){details(linked);return}
+      j.id='manual-'+crypto.randomUUID();j.source='Manual';j.foundOn=j.appliedOn;
+      j.location=j.location.trim()||'India';j.city=j.location;
+      local[j.id]={job:{...j,status:'Not applied',appliedOn:null},status:j.status,appliedOn:j.appliedOn};
+      save();sheet.close();refresh();navigate('applications');toast('Application added');
+    };
+    form.elements.company.focus();
+  };
+  const filterText=(rows,query)=>rows.filter(j=>query.trim().toLowerCase().split(/\s+/).every(word=>[j.company,j.role,j.location,j.city].join(' ').toLowerCase().includes(word)));
+  function showResults(){
+    const bucket=$('#results');bucket.replaceChildren();
+    const rows=[...new Map([...tracked(),...matches(),...pending,...saved()].map(j=>[j.id,j])).values()];
+    const visible=filterText(rows,$('#quickSearch').value);
+    if(!visible.length)bucket.append(el('p',{class:'empty'},'No jobs found. Try a company or city.'));
+    visible.forEach(j=>bucket.append(result(j)));
+  }
+  $('#searchBtn').onclick=()=>{closeMenu();$('#quickSearch').value='';showResults();quick.showModal();$('#quickSearch').focus()};
+  $('#quickSearch').oninput=showResults;
+  $('#quickSearch').onkeydown=e=>{if(e.key==='Enter')$('#results button')?.click()};
+  if(/Mac/.test(navigator.platform))$('kbd').textContent='⌘ K';
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')closeMenu();
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!$('dialog[open]')){e.preventDefault();$('#searchBtn').click()}
+  });
+  $('#bell').onclick=()=>{
+    openSheet('Notifications');
+    if(!resume)body.append(button('Upload your résumé to start matching',showResume,'link'));
+    if(pending.length)body.append(el('p',{},pending.length+' roles in India need more information.'),button('Review jobs',()=>navigate('all','review')));
+    if(resume&&!pending.length)body.append(el('p',{},'Your job matches are up to date for the last search.'));
+  };
+  const accent=['var(--acc)','var(--ind)','var(--org)','var(--grn)'];
+  function drawActivity(){
+    const host=$('#activityChart'),n=Number($('#period').value);
+    const dates=Array.from({length:n},(_,i)=>new Date(Date.parse(today())-(n-1-i)*86400000).toISOString().slice(0,10));
+    const rows=tracked().filter(j=>dates.includes(appliedDate(j)));
+    const groups=[rows,rows.filter(j=>status(j)==='Shortlisted'),rows.filter(j=>['Interview','Final round'].includes(status(j))),rows.filter(j=>status(j)==='Offer')];
+    const m=$('#metrics');m.replaceChildren();
+    ['Applied','Shortlisted','Interviews','Offers'].forEach((name,i)=>{
+      const b=button('',()=>openJobDrawer(name,'Applications submitted in the last '+n+' days',groups[i]),'');
+      const label=el('span'),ic=icon(['case','check','message','offer'][i]);ic.style.color=accent[i];label.append(ic,name);
+      b.append(label,el('b',{},groups[i].length));m.append(b);
+    });
+    host.replaceChildren();
+    const vals=dates.map(d=>rows.filter(j=>appliedDate(j)===d));
+    const W=host.clientWidth||570,H=host.clientHeight||184,px=20,py=10,bottom=H-29;
+    const max=Math.max(4,Math.ceil(Math.max(...vals.map(a=>a.length))/4)*4);
+    const x=i=>px+i*(W-px-14)/(n-1),y=v=>bottom-(bottom-py)*v/max;
+    const svg=sv('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H,role:'group','aria-label':'Applications submitted per day'});
+    svg.innerHTML='<defs><linearGradient id="activityFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".23"/><stop offset="1" stop-color="var(--acc)" stop-opacity=".015"/></linearGradient></defs>';
+    function label(t,a,b,anchor='middle'){
+      const l=sv('text',{x:a,y:b,'text-anchor':anchor,fill:'var(--mute)','font-size':11});l.textContent=t;svg.append(l);
+    }
+    for(let i=0;i<=4;i++){
+      const value=i*max/4,Y=y(value);
+      svg.append(sv('line',{x1:px,y1:Y,x2:W-12,y2:Y,stroke:'var(--grid)','stroke-dasharray':i?'4 4':'none'}));
+      label(value,0,Y+4,'start');
+    }
+    const step=Math.ceil(n*49/W);
+    const pts=vals.map((a,i)=>[x(i),y(a.length)]);
+    let d='M'+pts[0].join(' ');
+    pts.slice(1).forEach(([a,b],i)=>{const [p,q]=pts[i],gap=(a-p)*.45;d+=' C'+(p+gap)+' '+q+' '+(a-gap)+' '+b+' '+a+' '+b});
+    svg.append(sv('path',{d:d+' V'+bottom+' H'+px+'Z',fill:'url(#activityFill)'}),sv('path',{d,stroke:'var(--acc)','stroke-width':2.6,fill:'none'}));
+    host.append(svg);
+    pts.forEach(([a,b],i)=>{
+      const day=dates[i],count=vals[i].length;
+      if(i%step===0)label(pretty(day,{month:'short',day:'numeric'}),a,H-5,i===n-1?'end':'middle');
+      const g=sv('g',{tabindex:0,role:'button','aria-label':day+' '+count+' applications',cursor:'pointer'});
+      const w=x(1)-x(0);
+      g.append(sv('rect',{x:a-w/2,y:0,width:w,height:bottom+6,fill:'transparent'}));
+      if(count||n<=10)g.append(sv('circle',{cx:a,cy:b,r:3.6,stroke:'var(--acc)','stroke-width':2.1,fill:'var(--card)'}));
+      const show=()=>showTip(host,Math.min(W-66,Math.max(66,a)),b-10,[line(pretty(day,{day:'numeric',month:'short'}),count+(count===1?' application':' applications'))]);
+      const choose=()=>openJobDrawer(pretty(day),'Applications submitted',vals[i]);
+      g.onpointerenter=show;g.onfocus=show;g.onblur=g.onpointerleave=()=>hideTip(host);g.onclick=choose;
+      g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}};
+      svg.append(g);
+    });
+  }
+  $('#period').onchange=drawActivity;
+  function bars(id,rows,labels,key){
+    const host=$(id);host.replaceChildren();
+    labels.forEach(label=>{
+      const group=rows.filter(j=>key(j)===label);
+      const b=button('',()=>openJobDrawer(label,'Jobs in this group',group),'stage'),s=el('span');
+      s.append(el('i',{style:'width:'+group.length*100/Math.max(1,rows.length)+'%'}));
+      b.append(el('span',{},label),s,el('b',{},group.length));host.append(b);
+    });
+  }
+  function insights(){
+    const rows=matches();
+    drawFit();
+    bars('#stages',tracked(),STAGES.slice(1),status);
+    $('#modeTitle').textContent=rows.length?'Work modes for matches':'Work modes for applications';
+    bars('#modes',rows.length?rows:tracked(),['Remote','Hybrid','On-site','Not specified'],formatMode);
+    $('#matchLocations').hidden=!rows.length;
+    if(rows.length){drawMap();drawCities()}
+  }
+  document.querySelectorAll('#fitSeg button').forEach(b=>b.onclick=()=>{
+    fitMode=b.dataset.f;document.querySelectorAll('#fitSeg button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));drawFit();
+  });
+  function drawList(){
+    const home=page==='overview',apps=tab==='applications',review=tab==='review';
+    const opts=home?[['applications','Recent applications'],['all','Top matches'],['review','Needs review']]:page==='all'?[['all','All matches'],['new','New jobs'],['review','Needs review']]:[[page,titles[page]]];
+    const tabs=$('#tabs');tabs.replaceChildren();
+    opts.forEach(([id,label])=>{
+      const b=button(label,()=>{tab=id;offset=0;$('#query').value='';$('#city').value='';$('#mode').value='';drawList()},'');
+      if(id==='review')b.append(el('span',{class:'counter'},pending.length));
+      b.setAttribute('aria-pressed',String(id===tab));tabs.append(b);
+    });
+    $('#viewAll').hidden=!home;
+    $('#viewAll').onclick=()=>navigate(apps?'applications':'all',tab);
+    $('#filters').hidden=home;$('#stage').hidden=!apps;$('#city').hidden=apps;
+    $('#mode').hidden=apps;$('#minFilter').hidden=page!=='all'||review;
+    let rows=apps?tracked():review?pending:tab==='new'?newest():tab==='saved'?saved():matches();
+    if(!home){
+      selectOptions($('#city'),[...new Set(rows.map(locationName))].sort(),'All locations');
+      rows=filterText(rows,$('#query').value).filter(j=>apps?(!$('#stage').value||status(j)===$('#stage').value):
+        (!$('#city').value||locationName(j)===$('#city').value)&&(!$('#mode').value||formatMode(j)===$('#mode').value));
+    }
+    const summary=$('#matchSummary');
+    summary.hidden=page!=='all';
+    if(!summary.hidden){
+      const count=rows.length;
+      const total=catalog.filter(j=>status(j)==='Not applied'&&j.fit!=null).length;
+      const prefix=searching?'Searching '+checked+' of '+boards.length+' boards… ':partial?received+' of '+boards.length+' boards responded. ':'';
+      const info=review?'Listings need more information before they can be scored.':
+        !resume?'':count+' of '+total+' scored jobs shown, highest skill fit first.';
+      summary.textContent=prefix+info;
+      if(!review&&resume&&experienceYears()==null){
+        summary.append(' Experience unconfirmed.');
+      }
+      if(resume)summary.append(button('Edit profile',showResume,'link'));
+      if(!summary.textContent)summary.hidden=true;
+    }
+    const host=$('#jobRows');host.replaceChildren();
+    const foot=$('#listFoot');foot.hidden=home||!rows.length;
+    if(!rows.length){
+      const empty=el('div',{class:'empty'});
+      const noResume=!resume&&!apps&&!review&&tab!=='saved';
+      empty.textContent=noResume?'Upload your résumé to find jobs in India.':tab==='saved'&&!saved().length?'Bookmark a job to keep it here.':apps?'No applications in this view.':review?'No roles need review.':'No jobs meet these filters yet.';
+      if(page==='all'&&searching&&!noResume)empty.textContent='Looking for relevant jobs in India…';
+      else if(noResume)empty.append(button('Upload résumé',showResume,'action primary'));
+      else if(page==='all'&&!review&&pending.length&&matches().length===0){
+        if(catalog.some(j=>j.fit!=null&&status(j)==='Not applied')){
+          empty.textContent='No jobs meet your minimum fit. Try a lower percentage.';
+        }else{
+          empty.textContent='No confirmed matches yet. You can review listings with incomplete requirements.';
+          empty.append(button('Review listings',()=>navigate('all','review')));
+        }
+      }
+      else if(page==='all'&&!review&&!matches().length){
+        empty.textContent=catalog.some(j=>j.fit!=null&&status(j)==='Not applied')?'Try lowering the minimum fit.':'No matching openings found on the connected boards. Try a different job title or check the job sites below.';
+        empty.append(button('Edit profile',showResume));
+      }else if(!home)empty.append(button('Reset filters',()=>navigate(page,tab)));
+      host.append(empty);return;
+    }
+    const header=el('div',{class:'jobrow head'});
+    const headings=['Company','Job title','Location',apps?'Applied on':'Work mode',apps?'Status':review?'Review':'Fit',''];
+    headings.forEach((label,i)=>header.append(el('span',{class:i===2?'loc':''},label)));
+    host.append(header);
+    const amount=home?6:12;
+    if(offset>=rows.length)offset=0;
+    for(const j of rows.slice(offset,offset+amount)){
+      const row=el('div',{class:'jobrow'}),b=button('',()=>details(j),'cell');
+      b.setAttribute('aria-label','View '+j.role+' at '+j.company);
+      b.append(companyLogo(j.company),el('span',{title:j.company},j.company));
+      row.onclick=e=>{if(!e.target.closest('button'))details(j)};
+      const extra=apps?pretty(appliedDate(j)):formatMode(j);
+      row.append(b,el('span',{class:'role ellipsis',title:j.role},j.role),el('span',{class:'loc ellipsis',title:j.location},locationName(j)),el('span',{class:'when ellipsis',title:extra},extra),chip(j));
+      if(apps){
+        const edit=button('',()=>details(j),'iconBtn');edit.setAttribute('aria-label','Manage '+j.company+' application');edit.append(icon('more'));row.append(edit);
+      }else row.append(bookmark(j));
+      host.append(row);
+    }
+    if(!home){
+      const pager=el('div',{class:'arrows'});
+      for(const [iconName,inc] of [['left',-amount],['right',amount]]){
+        const b=button('',()=>{offset+=inc;drawList();window.scrollTo(0,0)},'iconBtn');
+        b.setAttribute('aria-label',inc<0?'Previous page':'Next page');
+        b.disabled=offset+inc<0||offset+inc>=rows.length;b.append(icon(iconName));pager.append(b);
+      }
+      foot.replaceChildren(el('span',{},(offset+1)+'–'+Math.min(rows.length,offset+amount)+' of '+rows.length),pager);
+    }
+  }
+  selectOptions($('#stage'),STAGES.slice(1),'All statuses');
+  for(const sel of ['#stage','#mode','#city'])$(sel).onchange=()=>{offset=0;drawList()};
+  $('#query').oninput=()=>{offset=0;drawList()};
+  function renderAll(){
+    const home=page==='overview',stats=page==='insights';
+    $('#title').textContent=titles[page];
+    $('#subtitle').textContent=({overview:pretty(today(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}),all:resume?resume.role+' jobs in India':'Jobs in India, matched to your experience',saved:'Bookmarked on this device',applications:'Track your progress and recruiter replies',insights:'Your application and job match data'})[page];
+    $('#matchCount').textContent=matches().length||'';
+    $('#appCount').textContent=tracked().length;
+    $('#updated').textContent=DATA.updated?'Feed updated '+new Date(DATA.updated).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST':'';
+    const welcome=page==='all'&&!resume;
+    $('#intro').hidden=!welcome;
+    const sites=$('#searchLinks');sites.hidden=page!=='all'||!resume;
+    if(!sites.hidden){
+      const role=encodeURIComponent(resume.role);
+      sites.replaceChildren('Search this role on',
+        el('a',{target:'_blank',rel:'noreferrer',href:'https://www.linkedin.com/jobs/search/?keywords='+role+'&location=India'},'LinkedIn'),
+        el('a',{target:'_blank',rel:'noreferrer',href:'https://in.indeed.com/jobs?q='+role+'&l=India'},'Indeed'),
+        el('a',{target:'_blank',rel:'noreferrer',href:'https://www.naukri.com/'+resume.role.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-jobs'},'Naukri'));
+    }
+    $('#list').classList.toggle('home',home);$('#overview').hidden=!home;$('#list').hidden=stats||welcome;$('#insights').hidden=!stats;
+    document.querySelectorAll('[data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    if(home){drawCal();drawActivity()}
+    if(stats)insights();else drawList();
+  }
+  const indiaPlace=/\b(?:india|bengaluru|bangalore|hyderabad|gurugram|gurgaon|noida|delhi|mumbai|pune|chennai|ahmedabad|kolkata|jaipur|kochi|chandigarh|indore|bhubaneswar|thiruvananthapuram|mohali|vadodara|nagpur|visakhapatnam|coimbatore|mysuru|mysore|thane|goa|surat|lucknow|rajkot|madurai|kozhikode|trivandrum|ernakulam|bhopal|vijayawada|karnataka|telangana|maharashtra|tamil nadu|kerala|gujarat|uttar pradesh|west bengal|andhra pradesh|rajasthan|haryana|odisha|madhya pradesh|assam|delhi ncr)\b/i;
+  function indiaJob(j,jd) {
+    const place=[j.location,j.city].filter(Boolean).join(' ');
+    if (/\b(?:excluding|except|not (?:open|available) (?:to|in)|must (?:live|reside|be based) outside) india\b/i.test(place+' '+jd)) return false;
+    if (indiaPlace.test(place)||/\b(?:Indore|Guwahati|Warangal|Mangalore|Mangaluru|Ghaziabad|Faridabad|Navi Mumbai|Kochi|Trichy|Thiruvananthapuram|Patna|Greater Noida|Nashik|Dehradun|Vizag|Gandhinagar|Ludhiana|Ranchi|Raipur|Vellore|Bhubaneshwar|Jammu|Agra)\b/i.test(place)) return true;
+    if (/^(?:remote|see listing|not stated|worldwide)?$/i.test((j.location||'').trim())
+        && /(?:^|[,(/|–—-])\s*(?:remote[ /-]*)?india\b/i.test(j.role)) return true;
+    // An office, client or team in India is not evidence of hiring there.
+    return /\b(?:location\s*[:–-]|remote (?:within|from|in)|work from anywhere in|open to (?:candidates|applicants) (?:based )?in|must be based in)\s*(?:remote[, -]+)?india\b/i.test(jd);
+  }
+  function requiredYears(j,jd) {
+    const field=/\b(\d{1,2}(?:\.\d+)?)\s*(?:[-–—]|to)?\s*(?:\d{1,2})?\s*\+?\s*(?:years?|yrs?)\b/i;
+    const listed=field.exec(j.experience||'')||field.exec(j.role||'');
+    const requirement=new RegExp(field.source+'\\s+(?:of\\s+)?(?:(?:relevant|professional|hands on|product|digital|ux|ui|design|industry|work|related)\\s+){0,4}(?:experience|in (?:product design|ux|ui|design)|designing)\\b','i');
+    const match=requirement.exec(jd);
+    const minimums=[listed,match].filter(Boolean).map(m=>Number(m[1]));
+    return minimums.length?Math.max(...minimums):null;
+  }
+  // The first relevant job title anchors the search. A free-form title also works.
+  const occupations=[
+    ['QA Engineer','qa engineer|test engineer|testing engineer|sdet|qa analyst|software tester|quality assurance engineer|automation tester|qa automation|manual tester|quality engineer','Selenium|Cypress|Playwright|TestNG|Appium|Postman|Regression testing|Test automation|Manual testing|API testing|JMeter|Test cases|Cucumber'],
+    ['Data Engineer','data engineer|etl developer|analytics engineer|big data engineer|data platform engineer','ETL|Airflow|Kafka|Spark|PySpark|Snowflake|Databricks|Data warehousing|BigQuery|dbt|Data pipelines'],
+    ['Data Scientist','data scientist|machine learning engineer|ml engineer|ai engineer|applied scientist|ai ml engineer|nlp engineer|ml scientist','Machine learning|PyTorch|TensorFlow|NLP|Deep learning|Pandas|NumPy|Generative AI|LLM|MLOps|Computer vision|Statistics|Scikit learn'],
+    ['Data Analyst','data analyst|business intelligence|bi analyst|bi developer|power bi developer|product analyst|analytics analyst|reporting analyst','Power BI|Tableau|Data analysis|Data visualization|Looker|DAX|Power Query|Dashboards|A/B testing|Data modelling'],
+    ['Business Analyst','business analyst|systems analyst|business systems analyst|functional consultant','Business analysis|Requirements gathering|User stories|BPMN|UAT|Process mapping|Stakeholder management'],
+    ['Product Manager','product manager|product owner|product management|product lead|head of product','Product management|Product strategy|Roadmap|Product discovery|A/B testing|Product analytics|Prioritization|Go to market|OKRs'],
+    ['Project Manager','project manager|program manager|programme manager|scrum master|project coordinator|delivery manager|project management','Project management|PMP|Scrum|Budgeting|Resource planning|Risk management|MS Project|Stakeholder management'],
+    ['UX Researcher','ux researcher|user researcher|user experience researcher|design researcher','User research|User interviews|Usability testing|Research design|Qualitative research|Quantitative research'],
+    ['Product Designer','product designer|product design|ux designer|ui designer|ui ux designer|ux ui designer|experience designer|user experience designer|interaction designer|user interface designer|ux design|ui design|designer ux|designer ui|designer product|design systems designer','Figma|Wireframing|Prototyping|User research|Design systems|Design tokens|Interaction design|Accessibility|User flows|Usability testing|Information architecture|Journey mapping|Responsive design|Visual design|Sketch|Framer|Adobe XD|UX writing|FigJam'],
+    ['Graphic Designer','graphic designer|graphic design|visual designer|brand designer|motion designer|creative designer|communication designer|video editor','Photoshop|Illustrator|After Effects|Premiere Pro|InDesign|Branding|Motion graphics|Typography|Video editing|Canva|Blender|Graphic design'],
+    ['Frontend Developer','frontend developer|frontend engineer|front end developer|front end engineer|react developer|ui developer|ui engineer|angular developer|web developer|frontend|front end','React|Angular|Vue|Next.js|CSS|HTML|Tailwind|Redux|JavaScript|TypeScript|Web accessibility'],
+    ['Backend Developer','backend developer|back end developer|backend engineer|back end engineer|backend|back end|java developer|python developer|node js developer|net developer|golang developer','Spring Boot|Django|Flask|FastAPI|Node.js|Express|REST APIs|GraphQL|Microservices|Distributed systems|RabbitMQ|Hibernate'],
+    ['Full Stack Developer','full stack|fullstack|mern developer|mean developer','Full stack|MERN|MEAN|Web development|Laravel|PHP|Ruby on Rails'],
+    ['Mobile Developer','mobile developer|mobile engineer|android developer|ios developer|flutter developer|android engineer|ios engineer|react native developer|mobile application developer','Flutter|Dart|React Native|Swift|Kotlin|iOS|Android|Jetpack Compose|Objective C'],
+    ['DevOps Engineer','devops|site reliability|sre|cloud engineer|cloud architect|platform engineer|infrastructure engineer|systems administrator|system administrator','DevOps|Kubernetes|Docker|Terraform|Ansible|CI/CD|Jenkins|Linux|Prometheus|Grafana|Helm|GitHub Actions|Bash'],
+    ['Security Analyst','security analyst|cybersecurity|cyber security|security engineer|security consultant|information security|soc analyst','SIEM|Incident response|SOC|Splunk|Information security|Network security|IAM|Compliance|Risk assessment'],
+    ['IT Support','it support|technical support|service desk|desktop support|help desk|support engineer|systems engineer|network engineer','ITIL|Active Directory|Troubleshooting|Windows|ServiceNow|Networking|Cisco|DNS|TCP/IP|Help desk'],
+    ['Software Engineer','software engineer|software developer|software development engineer|application developer|sde|software architect|software engineering|programmer|developer','Software development|Object oriented programming|Data structures|Algorithms|System design|Unit testing|Code review'],
+    ['HR Specialist','human resources|hr specialist|hr executive|recruiter|recruitment|talent acquisition|hr manager|hrbp|hr business partner|people operations|human resource','Recruitment|Talent acquisition|Sourcing|Employee relations|HRIS|Payroll|Onboarding|Performance management|Workday|Interviewing|ATS|Employee engagement'],
+    ['Accountant','accountant|accounting|accounts executive|finance executive|financial controller|accounts payable|accounts receivable|audit associate|auditor|chartered accountant|tax analyst','Accounting|GST|Tally|Taxation|Auditing|Reconciliation|Bookkeeping|Financial statements|Accounts payable|Accounts receivable|IFRS|TDS|GAAP|General ledger'],
+    ['Financial Analyst','financial analyst|finance analyst|investment analyst|credit analyst|risk analyst|investment banking|fp a|finance manager|banking analyst','Financial analysis|Financial modelling|Budgeting|Forecasting|Valuation|Financial reporting|Credit risk|Financial planning|Investment banking'],
+    ['Marketing Specialist','marketing|seo specialist|seo analyst|social media manager|campaign manager|growth marketer|performance marketer|digital marketer|brand manager','Marketing|SEO|SEM|Google Ads|Meta Ads|Paid media|Google Analytics|Social media|Email marketing|Content strategy|Campaign management|HubSpot|Lead generation|Digital marketing'],
+    ['Content Writer','content writer|copywriter|technical writer|editorial|content specialist|content strategist|content editor','Copywriting|Content writing|Technical writing|WordPress|Editing|Proofreading|Storytelling|Content creation'],
+    ['Sales Executive','sales|business development|account executive|account manager|relationship manager|commercial manager','Sales|Prospecting|Cold calling|Negotiation|Account management|Salesforce|CRM|Business development|Enterprise sales|Pipeline management'],
+    ['Customer Support','customer support|customer service|customer success|customer experience|support specialist|customer care|process associate','Customer service|Customer support|Zendesk|Customer success|Freshdesk|Ticketing|Chat support|Customer retention|Customer satisfaction'],
+    ['Operations Specialist','operations manager|operations executive|operations specialist|operations analyst|operations associate|business operations','Operations management|Process improvement|Six Sigma|Quality control|Process automation|Reporting'],
+    ['Supply Chain Specialist','supply chain|logistics|procurement|warehouse manager|inventory manager|purchase executive|sourcing manager','Supply chain|Procurement|Logistics|Inventory management|Vendor management|Demand planning|Warehouse management|Purchasing'],
+    ['Civil Engineer','civil engineer|site engineer|structural engineer|quantity surveyor|construction manager|planning engineer','AutoCAD|Revit|Civil engineering|Construction|Site supervision|Quantity surveying|Structural analysis|Primavera|STAAD|Estimation'],
+    ['Mechanical Engineer','mechanical engineer|mechanical design engineer|production engineer|manufacturing engineer|maintenance engineer','Mechanical engineering|SolidWorks|CATIA|Manufacturing|ANSYS|CAD|GD&T|CNC|Maintenance|HVAC'],
+    ['Electrical Engineer','electrical engineer|electronics engineer|embedded engineer|embedded software engineer|vlsi engineer','Electrical engineering|Electronics|Embedded systems|MATLAB|PCB|Verilog|PLC|SCADA|Microcontrollers|VLSI'],
+    ['Teacher','teacher|lecturer|professor|educator|tutor|instructor|academic coordinator','Teaching|Lesson planning|Curriculum development|Classroom management|Assessment|Education|Tutoring|Mathematics'],
+    ['Nurse','nurse|nursing officer|nursing assistant','Nursing|Patient care|ICU|Clinical care|BLS|Emergency care'],
+    ['Pharmacist','pharmacist|pharmacy assistant|clinical pharmacist|pharmacy technician','Pharmacy|Dispensing|Pharmacology|Medication management|Clinical research|Pharmacovigilance'],
+    ['Legal Counsel','legal counsel|legal associate|lawyer|advocate|paralegal|legal advisor|legal executive','Contract drafting|Litigation|Legal research|Corporate law|Due diligence|Contracts|Legal compliance']
+  ];
+  const common='Java|Python|JavaScript|TypeScript|C++|C#|.NET|GoLang|Ruby|Rust|SQL|MySQL|PostgreSQL|NoSQL|Oracle|MongoDB|Redis|AWS|Azure|GCP|Git|Jira|Agile|Excel|PowerPoint|SAP|ERP|Microsoft Office|Google Sheets|Automation|Analytics|SaaS|B2B|B2C|Fintech|Ecommerce|Insurance|Healthcare|Retail|Banking|Engineering|Leadership|Training|Mentoring|Research|Communication|Team management|Project planning|Presentation|Problem solving|Collaboration';
+  const lexicon=[...new Set([...occupations.map(row=>row[2]),common].join('|').split('|'))];
+  function standard(text){
+    return ' '+String(text||'').normalize('NFKC').toLowerCase()
+      .replace(/c\+\+/g,'cplusplus').replace(/c#/g,'csharp').replace(/\.net\b/g,' dotnet ')
+      .replace(/[^a-z0-9\p{L}]+/gu,' ').trim()+' ';
+  }
+  function normal(text){
+    return standard(text).replace(/\b(?:wcag|a11y)\b/g,'accessibility').replace(/\bwire ?fram(?:es?|ed)\b/g,'wireframing')
+      .replace(/\bprototyp(?:e|es|ed)\b/g,'prototyping').replace(/\bdesign system\b/g,'design systems')
+      .replace(/\bdesign token\b/g,'design tokens').replace(/\b(?:react|angular|vue) js\b/g,m=>m.split(' ')[0])
+      .replace(/\bnodejs\b/g,'node js').replace(/\bpowerbi\b/g,'power bi').replace(/\bms excel\b/g,'excel')
+      .replace(/\b(?:amazon web services)\b/g,'aws').replace(/\bgoogle cloud(?: platform)?\b/g,'gcp')
+      .replace(/\brest(?:ful)? api\b/g,'rest apis').replace(/\bmodeling\b/g,'modelling')
+      .replace(/\bvisualisation\b/g,'visualization')
+      .replace(/\b(?:recruiting|recruiter)\b/g,'recruitment').replace(/\bllms\b/g,'llm');
+  }
+  const lookup=lexicon.map(name=>[name,normal(name)]);
+  function terms(text){
+    const source=normal(text);
+    return lookup.filter(([,word])=>source.includes(word)).map(([name])=>name);
+  }
+  const aliases=occupations.map(([label,patterns])=>[...new Set([label,...patterns.split('|')].map(standard))]);
+  function classification(title){
+    const t=standard(title);
+    if(/ (?:recruitment|recruiter|talent acquisition) /.test(t))return occupations.findIndex(a=>a[0]==='HR Specialist');
+    if(/ (?:qa automation|test automation|software qa|automation test|quality assurance|software testing) /.test(t))return 0;
+    if(/ (?:salesforce|business intelligence|sap|servicenow|power bi|tableau) developer /.test(t)&&!t.includes(' power bi '))return -1;
+    if(/\b(?:product design|ux|ui|web) (?:engineer|developer)\b/.test(t))return occupations.findIndex(a=>a[0]===(/ ui | web /.test(t)?'Frontend Developer':'Software Engineer'));
+    if(/\b(?:product marketing|marketing manager)\b/.test(t))return occupations.findIndex(a=>a[0]==='Marketing Specialist');
+    return aliases.findIndex(words=>words.some(w=>t.includes(w)));
+  }
+  function infer(text){
+    const skills=terms(text);
+    const lines=text.split(/\n|\s[|•]\s/).map(l=>l.trim()).filter(Boolean);
+    let role='',best=0;
+    for(let i=0;i<Math.min(60,lines.length);i++){
+      const line=lines[i],group=classification(line);
+      if(group<0)continue;
+      const pos=Math.min(...aliases[group].map(w=>standard(line).indexOf(w)).filter(n=>n>=0));
+      const n=100-i*2+((line.length<=65)?30:0)-Math.min(pos||0,50)-(/skills|worked with|collaborat|clients|seeking to hire/i.test(line)?50:0);
+      if(n>best){best=n;role=occupations[group][0]}
+    }
+    const first=lines.slice(0,6).find(l=>l.length<75&&!/[@\d:]/.test(l)&&/\b(?:engineer|developer|technician|designer|analyst|officer|coordinator|architect|specialist|operator|manager|consultant|therapist|scientist|strategist|assistant|supervisor|director|writer|trainer|mechanic|chef|dentist|trainer|photographer|electrician|plumber|journalist|nurse|surgeon|administrator|associate|executive|doctor|manager|physician|designer|producer|animator|editor|clerk|surveyor|librarian|pilot|inspector|receptionist|counsellor|veterinarian|chef|barista|chemist|translator|geologist|developer|tailor|bartender|driver|teacher|coach|planner|stylist|teller|auditor|advisor|programmer|musician|illustrator|artist|scientist|designer|recruiter|advocate|tutor|dentist)\s*$/i.test(l));
+    if(first&&(!role||lines.indexOf(first)<=1||classification(first)===classification(role))&&first.split(/\s+/).length<=7)role=first;
+    if(!role){
+      const ranked=occupations.map(([label,,keywords])=>[label,keywords.split('|').filter(s=>skills.includes(s)).length]).sort((a,b)=>b[1]-a[1]);
+      if(ranked[0][1]>=2)role=ranked[0][0];
+    }
+    // Collect only short items from an explicit skills section, never contact details.
+    for(const line of lines){
+      if(!/^(?:core |technical |key |professional |primary )?(?:skills|tools|competencies|expertise)\s*[:–-]/i.test(line))continue;
+      for(const raw of line.replace(/^.*?[:–-]/,'').split(/[,;|•]/)){
+        const name=raw.trim().slice(0,42);
+        if(name.length>=2&&!/[@:/]|[0-9]{4}/.test(name)&&name.split(' ').length<=4&&!skills.some(s=>normal(s)===normal(name)))skills.push(name);
+      }
+    }
+    const years=text.match(/\b(\d{1,2}(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*(?:(?:of|in|as)\s+|(?:work |professional |industry )?experience\b)/i);
+    return {role,skills:skills.slice(0,90),years:years&&+years[1]<=80?years[1]:''};
+  }
+  function targetRole(title,role){
+    if(!role)return false;
+    const expected=classification(role),observed=classification(title);
+    if(expected>=0&&observed===expected)return true;
+    const tech=['Frontend Developer','Backend Developer','Full Stack Developer','Mobile Developer','Software Engineer'];
+    if(expected>=0&&observed>=0){
+      const a=occupations[expected][0],b=occupations[observed][0];
+      return tech.includes(a)&&tech.includes(b)&&(a==='Software Engineer'||b==='Software Engineer'||a==='Full Stack Developer'||b==='Full Stack Developer');
+    }
+    const key=standard(role).replace(/\b(?:senior|junior|sr|jr|lead|principal|staff)\b/g,' ').replace(/\s+/g,' ').trim();
+    return key.length>1&&standard(title).includes(' '+key+' ');
+  }
+  function assess(j,description,profile){
+    const jd=String(description||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    if(!targetRole(j.role,profile.role)||!indiaJob(j,jd))return null;
+    const years=profile.years===''?null:Number(profile.years);
+    const minimum=requiredYears(j,jd);
+    if(years!=null&&minimum!=null&&years<minimum)return null;
+    if(/\b(?:internship|intern|trainee|fresher)\b/i.test(j.role)&&years>1&&!/intern|trainee|fresher/i.test(profile.role))return null;
+    if(/\b(?:senior|sr|principal|staff|director|head of)\b/i.test(j.role)&&years!=null&&years<2)return null;
+    const review=why=>({fit:null,why,matched:[],missing:[]});
+    if(!jd)return review('A full job description is needed to compare skills.');
+    const text=normal(jd),own=new Set(profile.skills.map(normal));
+    const skills=terms(jd).filter(s=>!['Communication','Collaboration','Problem solving','Engineering','Leadership','Team management','Research','Training','Mentoring','Presentation'].includes(s));
+    for(const skill of profile.skills){
+      const word=normal(skill);
+      if(word.trim()&&text.includes(word)&&!skills.some(s=>normal(s)===word))skills.push(skill);
+    }
+    const matched=skills.filter(s=>own.has(normal(s))),missing=skills.filter(s=>!own.has(normal(s)));
+    if(skills.length<2||!profile.skills.length)return review('Too few recognised skills for a reliable score. Check the job description or edit your skills.');
+    if(!matched.length||(skills.length>=4&&matched.length<2))return null;
+    const why='Matched '+matched.length+' of '+skills.length+' recognised skills.';
+    return {fit:matched.length/skills.length,why,matched,missing,minimum};
+  }
+  const profileKey='profile';
+  let feed={jobs:[]},employers=[],catalog=[],pending=[],resume=null;
+  try{
+    const p=JSON.parse(storage.getItem(profileKey));
+    if(p?.role&&Array.isArray(p.skills))resume=p;
+  }catch{}
+  const experienceYears=()=>resume&&resume.years!==''?Number(resume.years):null;
+  const picker=$('#resumeFile'),dropZone=$('#chooseResume'),fileStatus=$('#fileStatus');
+  let importId=0;
+  function profileSummary(){
+    $('#profileNumber').textContent=slot;
+    $('#profileLabel').textContent=resume?resume.role:'Set up your profile';
+    $('#matchProfile').textContent=resume?'Edit profile':'Upload résumé';
+    $('#resumeTitle').textContent=resume?'Your profile':'Get job matches';
+    $('#resumeDesc').textContent=resume?resume.skills.length+' skills saved on this browser.':'Find jobs based on your experience and skills.';
+  }
+  function populate(p){
+    $('#jobTitle').value=p?.role||'';
+    $('#skills').value=p?.skills.join(', ')||'';
+    $('#years').value=p?.years||'';
+    $('#detected').textContent=p?'Check the title and skills, then update your matches.':'Enter a job title and skills if you don’t have a file.';
+  }
+  function setReading(busy){
+    $('#scoreNow').disabled=busy;
+    dropZone.disabled=busy;
+    dropZone.setAttribute('aria-busy',String(busy));
+  }
+  function fileMessage(message,error=false){
+    fileStatus.textContent=message;fileStatus.dataset.error=String(error);
+  }
+  function applyProfile(){
+    if(dropZone.disabled||!$('#years').reportValidity())return;
+    const role=$('#jobTitle').value.trim(),years=$('#years').value;
+    const skills=[...new Set($('#skills').value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean))].slice(0,90);
+    if(!role||!skills.length){fileMessage('Enter a job title and at least one skill to search.',true);return}
+    if(/@|https?:|[0-9]{6}/i.test([role,...skills].join(' '))){
+      fileMessage('Remove email addresses, web links and contact numbers first.',true);return;
+    }
+    if(years!==''&&(!Number.isFinite(+years)||+years<0||+years>80)){fileMessage('Check the years of experience.',true);return}
+    const next={role,years,skills};
+    try{storage.setItem(profileKey,JSON.stringify(next))}
+    catch{fileMessage('Could not save this profile. Check browser storage.',true);return}
+    resume=next;
+    profileSummary();
+    $('#prefs').close();
+    employers=[];feed={jobs:[]};
+    refresh();
+    navigate('all');
+    refreshSources();
+  }
+  $('#scoreNow').onclick=applyProfile;
+  async function importResume(files){
+    if(dropZone.disabled||!files.length)return;
+    if(files.length!==1){fileMessage('Choose one résumé at a time.',true);return}
+    const version=++importId;
+    setReading(true);
+    fileMessage('Reading your résumé in this browser…');
+    try{
+      const {readResume}=await import('../resume-reader.mjs?v=2');
+      const text=await readResume(files[0]);
+      if(version!==importId)return;
+      const candidate=infer(text);
+      populate(candidate);setReading(false);
+      if(!candidate.role||!candidate.skills.length){
+        fileMessage('Check the fields below. Add the missing job title or skills to start matching.');return;
+      }
+      fileMessage('');
+      applyProfile();
+    }catch(error){
+      if(version===importId)fileMessage(error?.name==='Error'&&/^(Choose |The selected |This (?:file|document) |No readable )/.test(error.message)?error.message:'Could not read this file. Try a different export or enter your profile below.',true);
+    }finally{if(version===importId)setReading(false)}
+  }
+  $('#prefs').addEventListener('close',()=>{
+    ++importId;setReading(false);fileMessage('');picker.value='';dropZone.classList.remove('dragging');
+  });
+  function showResume(){
+    closeMenu();if(sheet.open)sheet.close();if(quick.open)quick.close();
+    $('#syncState').textContent='Your file stays on this device. Only your job title, skills and experience are saved to this profile.';
+    populate(resume);
+    $('#prefs').showModal();
+    $('#chooseResume').focus();
+  }
+  $('#resumeNav').onclick=$('#matchProfile').onclick=showResume;
+  $('#profile').onclick=()=>{
+    openSheet('Workspace '+slot);
+    body.append(el('strong',{},resume?.role||'Your job profile'),
+      el('p',{},'Your profile, saved jobs, notes and applications are stored in this browser. Your link does not transfer your records to other devices.'),
+      button('Edit profile',showResume),el('hr'),button('Clear this workspace',()=>{
+        if(!confirm('Remove this profile, saved jobs, notes and applications from this browser?'))return;
+        storage.clear();location.replace(location.pathname+location.search+'#all');
+      }));
+  };
+  $('#dismiss').onclick=()=>$('#prefs').close();
+  profileSummary();
+  dropZone.onclick=()=>picker.click();
+
+  picker.onchange=()=>{
+    const files=Array.from(picker.files);
+    picker.value='';
+    return importResume(files);
+  };
+  dropZone.ondragover=event=>{
+    event.preventDefault();
+    event.dataTransfer.dropEffect=dropZone.disabled?'none':'copy';
+    if(!dropZone.disabled)dropZone.classList.add('dragging');
+  };
+  dropZone.ondragleave=()=>dropZone.classList.remove('dragging');
+  dropZone.ondrop=event=>{
+    event.preventDefault();
+    dropZone.classList.remove('dragging');
+    return importResume(event.dataTransfer.files);
+  };
+  // Avoid opening a file over the dashboard when a drop misses the target.
+  for(const name of ['dragover','drop'])document.addEventListener(name,event=>{
+    if($('#prefs').open && event.dataTransfer?.types.includes('Files'))event.preventDefault();
+  });
+  $('#begin').onclick=showResume;
+  let cutoff=Number(storage.getItem('minFit')||'0');
+  $('#cutoff').value=String(cutoff);
+  const qualifies=j=>status(j)==='Not applied' && j.fit!=null && j.fit>=cutoff;
+  $('#cutoff').onchange=()=>{
+    cutoff=Number($('#cutoff').value);storage.setItem('minFit',String(cutoff));offset=0;refresh();
+  };
+  function postingKey(raw) {
+    if(!raw)return '';
+    try {
+      const url=new URL(raw);
+      const host=url.hostname.toLowerCase().replace(/^www\./,'');
+      const path=url.pathname.replace(/\/+$/,'');
+      if(/(^|\.)linkedin\.com$/.test(host)){
+        const id=path.match(/\/jobs\/view\/(?:[^/]+-)?(\d+)$/i)?.[1]||url.searchParams.get('currentJobId');
+        return id?'li:'+id:'';
+      }
+      if(/(^|\.)indeed\./.test(host)&&url.searchParams.has('jk'))return 'indeed:'+url.searchParams.get('jk');
+      const gh=url.searchParams.get('gh_jid')||(/(^|\.)greenhouse\.io$/.test(host)&&path.match(/\/jobs\/(\d+)$/)?.[1]);
+      if(gh)return 'gh:'+gh;
+      for(const key of Array.from(url.searchParams.keys())){
+        if(/^(utm_.*|gh_src|ref|refid|source|trackingid|trk|fbclid|gclid|lever-source|ashby_jid_source)$/i.test(key))url.searchParams.delete(key);
+      }
+      url.searchParams.sort();
+      if(!url.search&&/^(?:|\/jobs|\/careers|\/apply)$/i.test(path))return '';
+      return host+path+url.search;
+    }catch{return ''}
+  }
+  function roleKey(j){
+    const words=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    const company=words(j.company).replace(/(?: (?:inc|ltd|limited|pvt|private|llc|gmbh|corp))+$/,'');
+    if(!company||['linkedin alert','unknown','confidential','not stated'].includes(company))return '';
+    const role=words(j.role).replace(/\bsr\b/g,'senior')
+      .replace(/\buser experience\b/g,'ux').replace(/\buser interface\b/g,'ui')
+      .replace(/\bux ui\b/g,'ui ux').replace(/\bproduct designer ui ux\b/g,'product designer')
+      .replace(/\s+(?:remote|hybrid|on site|onsite|india)(?: india)?$/,'').trim();
+    const place=words([j.city,j.location].filter(Boolean).join(' ')).replace(/\bbangalore\b/g,'bengaluru')
+      .replace(/\bgurgaon\b/g,'gurugram').replace(/\bnew delhi\b/g,'delhi');
+    const cities=[...new Set(place.split(' ').filter(w=>indiaPlace.test(w)&&w!=='india'))];
+    const city=cities.filter(w=>!['karnataka','telangana','maharashtra','kerala','gujarat','rajasthan','haryana','odisha','assam'].includes(w)).sort().join('/')||
+      (/\bindia\b/.test(place)?'india':place);
+    return role&&city&&indiaJob(j,'')?company+'|'+role+'|'+city:'';
+  }
+  // Group across sources, even when a third record connects an alert and an employer listing.
+  function uniqueJobs(rows){
+    const groups=new Set(), byKey=new Map();
+    for(const row of rows){
+      const item={...row,id:String(row.id)};
+      const keys=['id:'+item.id,postingKey(item.url),roleKey(item)].filter(Boolean);
+      const hits=[...new Set(keys.map(k=>byKey.get(k)).filter(Boolean))];
+      const group=hits.shift()||{items:[],keys:new Set()};
+      for(const other of hits){
+        group.items.push(...other.items);
+        for(const key of other.keys){group.keys.add(key);byKey.set(key,group)}
+        groups.delete(other);
+      }
+      group.items.push(item);groups.add(group);
+      keys.forEach(key=>{byKey.set(key,group);group.keys.add(key)});
+    }
+    return [...groups].map(({items})=>{
+      const rank=j=>(local[j.id]?.status?100:0)+(status(j)!=='Not applied'?50:0)+(local[j.id]?20:0)
+        +(j.description?5:0)+(j.company!=='LinkedIn alert'?2:0);
+      const first=items.reduce((a,b)=>rank(b)>rank(a)?b:a);
+      const job={...first};
+      // Keep the tracked identity while preferring the employer's current job description.
+      const full=items.find(j=>j.description&&['Greenhouse','Lever','Ashby'].includes(j.source))||items.find(j=>j.description);
+      if(full){
+        job.description=full.description;
+        if(status(job)==='Not applied'&&full.url){job.url=full.url;job.source=full.source}
+      }
+      for(const field of ['city','mode','location','experience','posted','url']){
+        const known=v=>v&&!/^(see listing|not stated|not specified|not read)$/i.test(v);
+        if(!known(job[field]))job[field]=items.find(j=>known(j[field]))?.[field]||job[field];
+      }
+      const dates=items.map(j=>j.foundOn).filter(Boolean).sort();
+      if(dates.length)job.foundOn=dates[0];
+      if(items.length>1){
+        const entry=local[job.id]||{};
+        for(const other of items){
+          const state=local[other.id];
+          if(!state||other.id===job.id)continue;
+          for(const k of ['jd','saved','mail','notes'])if(state[k]!=null&&entry[k]==null)entry[k]=state[k];
+        }
+        if(Object.keys(entry).length)local[job.id]=entry;
+      }
+      return job;
+    });
+  }
+  function refresh() {
+    const stored=Object.values(local).filter(x=>x.job&&(x.status||x.saved||x.jd||x.notes)).map(x=>x.job);
+    catalog=uniqueJobs([...employers,...stored]);
+    pending=[];
+    const jobs=[];
+    for(const j of catalog) {
+      const result=resume?assess(j,local[j.id]?.jd||j.description,resume):null;
+      Object.assign(j,result||{fit:null,why:'',matched:[],missing:[]});
+      if(status(j)!=='Not applied'||qualifies(j)) jobs.push(j);
+      else if(result && result.fit==null) pending.push(j);
+    }
+    DATA={...feed,jobs};
+    renderAll();
+  }
+  function update(j,value) {
+    const entry=local[j.id]||={};
+    entry.job={...j}; entry.status=value;
+    if(['Not applied','Started'].includes(value)) entry.appliedOn=null;
+    else entry.appliedOn ||= j.appliedOn||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+    save();refresh();
+  }
+  const greenhouse={coherehealth:'Cohere Health',starrez:'StarRez',smartsheet:'Smartsheet',karat:'Karat',
+    razorpaysoftwareprivatelimited:'Razorpay',bitgo:'BitGo',mongodb:'MongoDB',okta:'Okta',rubrik:'Rubrik',
+    twilio:'Twilio',databricks:'Databricks',stripe:'Stripe',coinbase:'Coinbase',airbnb:'Airbnb',
+    pay2dc:'PayPay India',tide:'Tide',zscaler:'Zscaler',emergentlabsinc:'Emergent Labs',instead:'Instead',
+    capco:'Capco',saigroup:'SAIGroup',gitlab:'GitLab',cloudflare:'Cloudflare',coursera:'Coursera',
+    grafanalabs:'Grafana Labs',elastic:'Elastic',hackerrank:'HackerRank',workato:'Workato',mixpanel:'Mixpanel'};
+  const lever={cred:'CRED',meesho:'Meesho',paytm:'Paytm',jumpcloud:'JumpCloud',inmobi:'InMobi',porter:'Porter',highspot:'Highspot'};
+  const ashby={deel:'Deel',notion:'Notion',mercor:'Mercor',supabase:'Supabase',replit:'Replit',sentry:'Sentry',zapier:'Zapier',linear:'Linear'};
+  const boards=Object.entries({greenhouse,lever,ashby}).flatMap(([source,names])=>Object.entries(names).map(([slug,company])=>({source,slug,company})));
+  const cached=new Map();
+  function clean(value){
+    return String(value||'').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|amp|#\d+);/gi,' ').replace(/\s+/g,' ').trim();
+  }
+  function requestSignal(signal){
+    if(typeof AbortSignal.any==='function')return AbortSignal.any([signal,AbortSignal.timeout(12000)]);
+    return signal;
+  }
+  async function boardJobs({source,slug,company},profile,signal){
+    const base=source==='greenhouse'?'https://boards-api.greenhouse.io/v1/boards/'+slug+'/jobs':
+      source==='lever'?'https://api.lever.co/v0/postings/'+slug+'?mode=json':
+      'https://api.ashbyhq.com/posting-api/job-board/'+slug;
+    async function get(suffix){
+      const r=await fetch(base+suffix,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:requestSignal(signal)});
+      if(!r.ok)throw Error('Board unavailable');
+      return r.json();
+    }
+    let data;
+    try{data=await get(source==='greenhouse'?'?content=true':'')}
+    catch(e){if(source!=='greenhouse'||signal.aborted)throw e;data=await get('')}
+    const rows=source==='lever'?data:data.jobs;
+    if(!Array.isArray(rows))throw Error();
+    const jobs=[];
+    for(const row of rows){
+      const role=clean(row.title||row.text);
+      if(row.isListed===false||!targetRole(role,profile.role))continue;
+      const location=clean(source==='greenhouse'?row.location?.name:source==='lever'?row.categories?.location:
+        [row.location,...(row.secondaryLocations||[]).map(x=>x.location)].filter(Boolean).join(', '));
+      const url=row.absolute_url||row.hostedUrl||row.jobUrl;
+      if(!safe(url))continue;
+      if(!row.content&&source==='greenhouse'&&Number.isInteger(row.id)&&indiaJob({role,location},'')){
+        try{row.content=(await get('/'+row.id)).content}catch{}
+      }
+      const description=clean(row.content||[row.descriptionPlain,...(row.lists||[]).map(i=>i.content),row.additionalPlain].filter(Boolean).join(' ')).slice(0,18000);
+      if(!indiaJob({role,location},description))continue;
+      const id=source+'-'+slug+'-'+(row.id||url);
+      const date=row.first_published||row.publishedAt||row.createdAt;
+      const foundOn=date&&!isNaN(Date.parse(new Date(date)))?new Date(date).toISOString().slice(0,10):today();
+      const city=location.split(/[,;]/)[0].replace(/^(?:remote|hybrid)\s+(?:in )?/i,'').trim();
+      jobs.push({id,role,company,location:location||'India',city:city||'India',url,description,foundOn,
+        source:source[0].toUpperCase()+source.slice(1),mode:row.workplaceType||(row.isRemote?'Remote':'')});
+    }
+    return jobs;
+  }
+  let searching=false,partial=false,controller=null,checked=0,received=0;
+  async function refreshSources(){
+    if(!resume){showResume();return}
+    controller?.abort();
+    const current=controller=new AbortController(),profile=resume;
+    const queue=boards.slice(),results=new Map();
+    checked=0;received=0;searching=true;partial=false;
+    $('#reloadJobs').disabled=true;
+    const report=()=>{
+      $('#boardState').textContent=searching?'Checking employer boards ('+checked+'/'+boards.length+')':
+        received+' of '+boards.length+' boards responded';
+      employers=[...results.values()].flat();
+      feed.updated=new Date().toISOString();
+      refresh();
+    };
+    report();
+    async function collect(){
+      while(queue.length&&!current.signal.aborted){
+        const board=queue.shift(),key=board.source+'/'+board.slug;
+        try{
+          const rows=await boardJobs(board,profile,current.signal);
+          if(current.signal.aborted)return;
+          received++;results.set(key,rows);cached.set(key,{role:profile.role,rows});
+        }catch{
+          if(current.signal.aborted)return;
+          const prior=cached.get(key);
+          if(prior?.role===profile.role)results.set(key,prior.rows);
+        }
+        checked++;
+        if(checked%5===0||results.get(key)?.length)report();
+      }
+    }
+    await Promise.all(Array.from({length:6},collect));
+    if(current.signal.aborted)return;
+    partial=received<boards.length;searching=false;
+    $('#reloadJobs').disabled=false;
+    report();
+  }
+  $('#today').onclick=()=>{calCursor=null;drawCal()};
+  $('#prev').onclick=()=>moveCalendar(-1);
+  $('#next').onclick=()=>moveCalendar(1);
+  $('#reloadJobs').onclick=()=>refreshSources();
+  const themeRoot=document.documentElement;
+  function themeLabel(){
+    const dark=themeRoot.dataset.theme==='midnight';
+    $('#theme').replaceChildren(icon(dark?'sun':'moon'));
+    $('#theme').title=dark?'Use light mode':'Use dark mode';
+    $('#theme').setAttribute('aria-label',$('#theme').title);
+  }
+  $('#theme').onclick=()=>{
+    const theme=themeRoot.dataset.theme==='midnight'?'forest':'midnight';
+    themeRoot.dataset.theme=theme;
+    try{storage.setItem('theme',theme)}catch{}
+    themeLabel();renderAll();
+  };
+  let resizeTimer;
+  window.addEventListener('resize',()=>{
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(()=>{
+      if(!phone())closeMenu();
+      if(page==='overview')drawActivity();
+      if(page==='insights')insights();
+    },100)
+  });
+  themeLabel();refresh();if(resume)refreshSources();
+})();
+</script>
+</body>
+</html>
