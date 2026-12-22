@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T06:37:05+00:00",
+  "updated": "2026-12-22T07:53:25+00:00",
   "profile": {
     "name": "Yeshwanth Kothula",
     "title": "Senior Product Designer",
@@ -1627,9 +1627,10 @@
       "Ashby"
     ],
     "boards": {
-      "checked": 42,
+      "checked": 41,
       "unavailable": [
         "Ashby/browserstack",
+        "Ashby/deel",
         "Ashby/postman",
         "Ashby/remote",
         "Ashby/rippling",
