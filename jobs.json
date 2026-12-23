@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T18:30:51+00:00",
+  "updated": "2026-12-23T19:36:01+00:00",
   "profile": {
     "name": "Yeshwanth Kothula",
     "title": "Senior Product Designer",
@@ -1627,7 +1627,7 @@
       "Ashby"
     ],
     "boards": {
-      "checked": 39,
+      "checked": 40,
       "unavailable": [
         "Ashby/browserstack",
         "Ashby/deel",
@@ -1653,7 +1653,6 @@
         "Lever/atlan",
         "Lever/dreamsports",
         "Lever/inmobi",
-        "Lever/paytm",
         "Lever/plumhq",
         "Lever/quizizz",
         "Lever/safetyculture",
